@@ -1,0 +1,32 @@
+name: Bug report
+description: Something in Shapeshifter or Mirror behaves wrongly.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you ran, what you expected, and what you got instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      description: The smallest tape, adapter or case file that shows it, and the exact command. Remove any secrets or personal data from tapes first.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: The full output or traceback, pasted as text.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Versions
+      description: Shapeshifter version or commit, Python version, operating system.
+    validations:
+      required: true

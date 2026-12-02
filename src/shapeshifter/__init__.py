@@ -1,0 +1,341 @@
+"""Shapeshifter: prove a port to another language behaves like the original.
+
+Tests passing is not enough for a port. A suite covers the paths someone thought of; real
+calls cover the paths that happen. So the proof is shadowing:
+
+1. `Recorder` wraps chosen functions of the old code (`module:qualname`) while real work
+   runs, and keeps each call's arguments and its result or exception type, as JSON. Calls
+   whose values do not survive JSON are skipped and counted, never guessed.
+2. The tape is replayed on the new implementation through an `Adapter`: any program that
+   reads one JSON request per line on stdin (`{"fn", "args", "kwargs"}`) and answers one
+   JSON line (`{"result": ...}`, `{"error": "TypeName"}` or `{"unsupported": true}`). The
+   new code can be Rust, Go or anything else.
+3. Mismatches are compared with a float tolerance and grouped by function and kind, biggest
+   group first, so each group becomes one task, with the failing calls as its test. The
+   match rate over time is the port's progress line.
+
+What makes a mismatch acceptable is a person's call: a stub that makes outputs match
+without doing the work is not a fix.
+"""
+
+from __future__ import annotations
+
+import functools
+import importlib
+import json
+import math
+import queue
+import subprocess
+import threading
+from collections.abc import Callable, Sequence
+from pathlib import Path
+from typing import Any
+
+from pydantic import BaseModel, Field
+
+from shapeshifter.runner import PlainRunner, Runner, scrubbed_env
+
+REL_TOL, ABS_TOL = 1e-9, 1e-12
+
+
+class Call(BaseModel):
+    fn: str
+    args: list[Any] = Field(default_factory=list)
+    kwargs: dict[str, Any] = Field(default_factory=dict)
+    result: Any = None
+    error: str | None = None
+    # Named module globals (`module:NAME`) as they stood when the call was made; a set is
+    # kept as a sorted list. None when the tape records no state.
+    state: dict[str, Any] | None = None
+
+
+class Result(BaseModel):
+    call: Call
+    ok: bool
+    kind: str  # match | value | error | unsupported | crash | protocol
+    got: Any = None
+    got_error: str | None = None
+    detail: str = ""
+
+
+class Cluster(BaseModel):
+    fn: str
+    kind: str
+    summary: str
+    results: list[Result]
+
+
+# --- recording ------------------------------------------------------------------------------
+
+def _plain(value: Any) -> Any:
+    """`value` through a JSON round trip, or raise TypeError or ValueError. Text that cannot
+    be written as UTF-8 (a lone surrogate) is refused here, before it can break the tape."""
+    text = json.dumps(value, allow_nan=False, ensure_ascii=False)
+    text.encode("utf-8")  # UnicodeEncodeError is a ValueError
+    return json.loads(text)
+
+
+def _state_value(value: Any) -> Any:
+    """A global's value for the tape: sets and frozensets as sorted lists."""
+    if isinstance(value, set | frozenset):
+        return _plain(sorted(value, key=repr))
+    return _plain(value)
+
+
+def _resolve(target: str) -> tuple[Any, str, Callable[..., Any]]:
+    module_name, _, qual = target.partition(":")
+    if not qual:
+        raise ValueError(f"{target!r}: expected module:qualname")
+    owner: Any = importlib.import_module(module_name)
+    *parents, name = qual.split(".")
+    for p in parents:
+        owner = getattr(owner, p)
+    return owner, name, getattr(owner, name)
+
+
+class Recorder:
+    """Record calls to `targets` inside the `with` block. Only the outermost recorded call
+    on a thread is kept, so a target that calls another target is one call, not two."""
+
+    def __init__(self, targets: Sequence[str], *, state: Sequence[str] = ()) -> None:
+        self.targets = list(targets)
+        self.state_names = list(state)
+        self.calls: list[Call] = []
+        self.skipped = 0
+        self._saved: list[tuple[Any, str, Any]] = []
+        self._depth = threading.local()
+        self._lock = threading.Lock()
+
+    def _wrap(self, target: str, fn: Callable[..., Any], *,
+              skip_first: bool = False) -> Callable[..., Any]:
+        """`skip_first`: the wrapped function is a classmethod's, whose first argument is
+        the class; it is passed on but not recorded."""
+        rec = self
+
+        @functools.wraps(fn)
+        def wrapper(*args: Any, **kwargs: Any) -> Any:
+            depth = getattr(rec._depth, "n", 0)
+            rec._depth.n = depth + 1
+            try:
+                if depth:
+                    return fn(*args, **kwargs)
+                try:
+                    a, k = _plain(list(args[1:] if skip_first else args)), _plain(kwargs)
+                except (TypeError, ValueError):
+                    a = k = None
+                before = rec._snapshot()  # the state the call starts from
+                try:
+                    out = fn(*args, **kwargs)
+                except Exception as exc:
+                    rec._keep(target, a, k, error=type(exc).__name__, state=before)
+                    raise
+                try:
+                    res = _plain(out)
+                except (TypeError, ValueError):
+                    a = None
+                    res = None
+                rec._keep(target, a, k, result=res, state=before)
+                return out
+            finally:
+                rec._depth.n = depth
+
+        return wrapper
+
+    def _keep(self, target: str, args: Any, kwargs: Any, *, result: Any = None,
+              error: str | None = None, state: dict[str, Any] | None = None) -> None:
+        with self._lock:
+            if args is None or kwargs is None:
+                self.skipped += 1
+                return
+            self.calls.append(Call(fn=target, args=args, kwargs=kwargs, result=result,
+                                   error=error, state=state))
+
+    def _snapshot(self) -> dict[str, Any] | None:
+        if not self.state_names:
+            return None
+        out: dict[str, Any] = {}
+        for name in self.state_names:
+            owner, attr, _ = _resolve(name) if ":" in name else (None, name, None)
+            try:
+                out[name] = _state_value(getattr(owner, attr))
+            except (TypeError, ValueError, AttributeError):
+                out[name] = None
+        return out
+
+    def __enter__(self) -> Recorder:
+        for t in self.targets:
+            owner, name, fn = _resolve(t)
+            raw = vars(owner).get(name) if isinstance(owner, type) else None
+            if isinstance(raw, classmethod):
+                # Wrap the function, not the bound method, so W.name() still gets W.
+                self._saved.append((owner, name, raw))
+                setattr(owner, name, classmethod(self._wrap(t, raw.__func__,
+                                                            skip_first=True)))
+            elif isinstance(raw, staticmethod):
+                self._saved.append((owner, name, raw))
+                setattr(owner, name, staticmethod(self._wrap(t, raw.__func__)))
+            else:
+                self._saved.append((owner, name, fn))
+                setattr(owner, name, self._wrap(t, fn))
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        for owner, name, fn in reversed(self._saved):
+            setattr(owner, name, fn)
+        self._saved.clear()
+
+
+def save_tape(path: Path | str, calls: Sequence[Call]) -> None:
+    Path(path).write_text("".join(c.model_dump_json() + "\n" for c in calls), encoding="utf-8")
+
+
+def load_tape(path: Path | str) -> list[Call]:
+    # Split on "\n" only: str.splitlines also breaks on U+0085, U+2028 and U+2029, which a
+    # recorded string may hold raw inside its JSON.
+    return [Call.model_validate_json(line)
+            for line in Path(path).read_text(encoding="utf-8").split("\n") if line.strip()]
+
+
+# --- replay ---------------------------------------------------------------------------------
+
+class Adapter:
+    """The new implementation, as a long-running JSON-lines process.
+
+    It starts through `runner` (default: a plain subprocess) with a scrubbed environment:
+    the host variables in `shapeshifter.runner.ENV_ALLOWLIST`, those named in `keep_env`,
+    then `env`. The plain runner does not isolate the program; see `shapeshifter.runner`.
+    """
+
+    def __init__(self, argv: Sequence[str], *, cwd: Path | str | None = None,
+                 timeout_s: float = 30.0, runner: Runner | None = None,
+                 env: dict[str, str] | None = None, keep_env: Sequence[str] = ()) -> None:
+        self.argv, self.cwd, self.timeout_s = list(argv), cwd, timeout_s
+        self.runner: Runner = runner or PlainRunner()
+        self.env = dict(env or {})
+        self.keep_env = list(keep_env)
+
+    def start(self) -> subprocess.Popen[str]:
+        return subprocess.Popen(self.runner.wrap(self.argv), cwd=self.cwd,
+                                env=scrubbed_env(self.env, self.keep_env),
+                                stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                stderr=subprocess.DEVNULL, text=True, bufsize=1)
+
+
+def _close(a: Any, b: Any, path: str = "$") -> str | None:
+    """None when equal (floats within tolerance), else where they first differ."""
+    if isinstance(a, bool) or isinstance(b, bool):
+        return None if a is b or a == b and type(a) is type(b) else path
+    if isinstance(a, int | float) and isinstance(b, int | float):
+        return None if math.isclose(a, b, rel_tol=REL_TOL, abs_tol=ABS_TOL) else path
+    if isinstance(a, dict) and isinstance(b, dict):
+        for key in sorted(set(a) | set(b)):
+            if key not in a or key not in b:
+                return f"{path}.{key}"
+            where = _close(a[key], b[key], f"{path}.{key}")
+            if where:
+                return where
+        return None
+    if isinstance(a, list) and isinstance(b, list):
+        if len(a) != len(b):
+            return f"{path}[len]"
+        for i, (x, y) in enumerate(zip(a, b, strict=True)):
+            where = _close(x, y, f"{path}[{i}]")
+            if where:
+                return where
+        return None
+    return None if a == b else path
+
+
+def _judge(call: Call, answer: dict[str, Any]) -> Result:
+    if answer.get("unsupported"):
+        return Result(call=call, ok=False, kind="unsupported", detail="not implemented")
+    if "error" in answer:
+        got_err = str(answer["error"])
+        if call.error == got_err:
+            return Result(call=call, ok=True, kind="match", got_error=got_err)
+        return Result(call=call, ok=False, kind="error", got_error=got_err,
+                      detail=f"expected {call.error or 'a result'}, got {got_err}")
+    if "result" not in answer:
+        return Result(call=call, ok=False, kind="protocol", detail="no result or error")
+    got = answer["result"]
+    if call.error is not None:
+        return Result(call=call, ok=False, kind="error", got=got,
+                      detail=f"expected {call.error}, got a result")
+    where = _close(call.result, got)
+    if where is None:
+        return Result(call=call, ok=True, kind="match", got=got)
+    return Result(call=call, ok=False, kind="value", got=got, detail=f"differs at {where}")
+
+
+def replay(tape: Sequence[Call], adapter: Adapter) -> list[Result]:
+    proc = adapter.start()
+    assert proc.stdin is not None and proc.stdout is not None
+    lines: queue.Queue[str | None] = queue.Queue()
+
+    def pump() -> None:
+        assert proc.stdout is not None
+        for line in proc.stdout:
+            lines.put_nowait(line)
+        lines.put_nowait(None)
+
+    threading.Thread(target=pump, daemon=True).start()
+    out: list[Result] = []
+    dead = ""
+    try:
+        for call in tape:
+            if dead:
+                out.append(Result(call=call, ok=False, kind="crash", detail=dead))
+                continue
+            try:
+                request: dict[str, Any] = {"fn": call.fn, "args": call.args,
+                                           "kwargs": call.kwargs}
+                if call.state is not None:
+                    request["state"] = call.state
+                proc.stdin.write(json.dumps(request) + "\n")
+                proc.stdin.flush()
+                line = lines.get(timeout=adapter.timeout_s)
+            except (BrokenPipeError, OSError):
+                line = None
+            except queue.Empty:
+                dead = f"no answer within {adapter.timeout_s:g}s"
+                out.append(Result(call=call, ok=False, kind="crash", detail=dead))
+                continue
+            if line is None:
+                dead = f"the implementation exited ({proc.poll()})"
+                out.append(Result(call=call, ok=False, kind="crash", detail=dead))
+                continue
+            try:
+                answer = json.loads(line)
+            except ValueError:
+                out.append(Result(call=call, ok=False, kind="protocol",
+                                  detail=f"not JSON: {line[:80]!r}"))
+                continue
+            out.append(_judge(call, answer if isinstance(answer, dict) else {}))
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+        proc.wait()
+    return out
+
+
+def match_rate(results: Sequence[Result]) -> float:
+    return sum(r.ok for r in results) / len(results) if results else 0.0
+
+
+def cluster(results: Sequence[Result]) -> list[Cluster]:
+    """Failed results grouped by function and kind (and, for errors, the pair of exception
+    types), biggest group first."""
+    groups: dict[tuple[str, str, str], list[Result]] = {}
+    for r in results:
+        if r.ok:
+            continue
+        sub = (f"{r.call.error or 'result'} -> {r.got_error or 'result'}"
+               if r.kind == "error" else r.detail.split(" at ")[-1] if r.kind == "value"
+               else "")
+        groups.setdefault((r.call.fn, r.kind, sub), []).append(r)
+    out = [Cluster(fn=fn, kind=kind,
+                   summary=f"{fn}: {kind}" + (f" ({sub})" if sub else "")
+                   + f", {len(rs)} call(s)", results=rs)
+           for (fn, kind, sub), rs in groups.items()]
+    out.sort(key=lambda c: (-len(c.results), c.fn, c.kind))
+    return out

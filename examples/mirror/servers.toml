@@ -1,0 +1,24 @@
+# Servers for `shapeshifter mirror run --serve examples/mirror/servers.toml`.
+# Each one is started in its own process group with a scrubbed environment, checked at
+# `health` until it answers 200, and stopped when the run ends. Relative paths resolve
+# against this file. Add --wrap "<prefix>" to start them inside bwrap, firejail or docker.
+
+[[server]]
+name = "reference"
+argv = ["python", "-m", "my_reference_server", "--port", "8001"]
+cwd = "."
+port = 8001
+health = "/health"
+startup_timeout = 120
+keep_env = []          # host variables to pass on; names that look like secrets never are
+
+[[server]]
+name = "port"
+argv = ["./target/release/my-port-server", "--port", "8002"]
+cwd = "."
+port = 8002
+health = "/health"
+startup_timeout = 120
+
+[server.env]
+RUST_LOG = "warn"

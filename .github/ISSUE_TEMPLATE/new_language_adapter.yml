@@ -1,0 +1,27 @@
+name: New language adapter
+description: Propose an adapter template for a language ports are written in.
+labels: ["adapter", "enhancement"]
+body:
+  - type: input
+    id: language
+    attributes:
+      label: Language and toolchain
+      description: For example "Java 21 with Maven" or "Ruby 3.3".
+    validations:
+      required: true
+  - type: textarea
+    id: mapping
+    attributes:
+      label: How values map to JSON
+      description: Integers (size, overflow), floats, null, maps with non-string keys, and how errors are named.
+  - type: textarea
+    id: edges
+    attributes:
+      label: Known edge cases
+      description: Regex, Unicode, number formatting or anything else that usually differs from Python.
+  - type: checkboxes
+    id: willing
+    attributes:
+      label: Contribution
+      options:
+        - label: I would like to write this adapter (see CONTRIBUTING.md, "Adding a language adapter").

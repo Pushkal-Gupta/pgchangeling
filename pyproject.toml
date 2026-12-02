@@ -1,0 +1,67 @@
+[project]
+name = "shapeshifter"
+version = "0.1.0"
+description = "Prove a port behaves like the original: record real calls, replay them on the new code, group what differs."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+requires-python = ">=3.11"
+authors = [{ name = "Pushkal Gupta" }]
+keywords = ["porting", "differential-testing", "replay", "verification", "migration"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Testing",
+]
+dependencies = [
+  "httpx>=0.27",
+  "pydantic>=2.7",
+  "typer>=0.12",
+]
+
+[project.optional-dependencies]
+# `shapeshifter record` runs the target project's tests under the recorder.
+record = ["pytest>=8"]
+
+[project.urls]
+Homepage = "https://github.com/Pushkal-Gupta/shapeshifter"
+Issues = "https://github.com/Pushkal-Gupta/shapeshifter/issues"
+
+[project.scripts]
+shapeshifter = "shapeshifter.cli:main"
+
+[dependency-groups]
+dev = [
+  "pytest>=8",
+  "ruff>=0.6",
+  "mypy>=1.11",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/shapeshifter"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["typer.Option", "typer.Argument"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.mypy]
+strict = true
+files = ["src/shapeshifter"]
+mypy_path = "src"
