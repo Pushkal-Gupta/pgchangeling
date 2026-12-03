@@ -12,7 +12,7 @@ from _mirror_fakes import (
     rust_main_server,
 )
 
-from shapeshifter.mirror import (
+from pgchangeling.mirror import (
     compare_runs,
     load_run,
     mirror_main,
@@ -51,8 +51,8 @@ def test_delta_report_is_ascii() -> None:
 
 
 def test_report_survives_hostile_values() -> None:
-    from shapeshifter.mirror import CaseResult, MirrorCase, Outcome
-    from shapeshifter.mirror.compare import compare_case
+    from pgchangeling.mirror import CaseResult, MirrorCase, Outcome
+    from pgchangeling.mirror.compare import compare_case
 
     text = "a | b ` c \u2014 robust\nnext"
     case = MirrorCase(name="weird", path="/v1/completions", body={"prompt": text})

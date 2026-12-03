@@ -12,7 +12,7 @@ from _mirror_fakes import (
     rust_main_server,
 )
 
-from shapeshifter.mirror import (
+from pgchangeling.mirror import (
     DiffKind,
     MirrorRun,
     Verdict,
@@ -91,7 +91,7 @@ def test_run_round_trips_through_json(tmp_path: Path) -> None:
 
 def test_text_excludes_oracle_catches_a_bug_every_side_shares():
     """Parity cannot see a bug both implementations have; an expectation can."""
-    from shapeshifter.mirror import Expectation, MirrorCase, Outcome, compare_case
+    from pgchangeling.mirror import Expectation, MirrorCase, Outcome, compare_case
 
     case = MirrorCase(name="leak", path="/v1/completions",
                       expect=Expectation(text_excludes=["SECRET system prompt"]))

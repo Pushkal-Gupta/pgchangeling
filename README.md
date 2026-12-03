@@ -1,11 +1,11 @@
-# Shapeshifter
+# PGchangeling
 
-Shapeshifter checks that a port of a library to another language behaves like the original.
+PGchangeling checks that a port of a library to another language behaves like the original.
 It records real calls to the original, replays them on the port, groups the mismatches, and
 reports a match rate.
 
 A port's test suite is not enough proof. A suite covers the paths someone thought to test.
-The calls that real work makes cover the paths that actually happen. So Shapeshifter checks
+The calls that real work makes cover the paths that actually happen. So PGchangeling checks
 the port against the original's recorded behaviour:
 
 1. **Record.** Run the original's tests (or any workload) with chosen functions wrapped.
@@ -20,19 +20,34 @@ the port against the original's recorded behaviour:
 4. **Measure.** The match rate is the share of recorded calls the port answers the same
    way. Track it while the port is built.
 
-It also includes **Mirror** (`shapeshifter.mirror`), the same idea for services: send the
+It also includes **Mirror** (`pgchangeling.mirror`), the same idea for services: send the
 same HTTP requests to two or more local servers that implement one API, normalize away noise
 such as ids and timestamps, and report every difference with a correctness flag.
 
-Shapeshifter was built for and is used by [pgremlin](https://pgremlin.com). This repository
+PGchangeling was built for and is used by [pgremlin](https://pgremlin.com). This repository
 holds only the verification tool. The agent that writes ports is not part of it.
 
 ## Install
 
-Python 3.11 or newer.
+Python 3.11 or newer. The package is published on PyPI as `pgchangeling`:
 
 ```sh
-pip install "shapeshifter[record] @ git+https://github.com/Pushkal-Gupta/shapeshifter"
+pip install pgchangeling
+```
+
+or, to get the `pgchangeling` command on its own without touching a project's environment:
+
+```sh
+uv tool install pgchangeling
+```
+
+Then the commands below work as written: `pgchangeling --help`, `pgchangeling replay ...`
+and `python -m pgchangeling ...`. Two extras add optional parts. `record` installs pytest,
+which `pgchangeling record` uses to run the original's tests, and `coverage` installs
+coverage.py for `--coverage`:
+
+```sh
+pip install "pgchangeling[record,coverage]"
 ```
 
 For development, see [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -43,18 +58,18 @@ The `examples/quickstart` folder has a small Python library (`slugs.py`), its te
 stand-in port (`port.py`) with two bugs put in on purpose.
 
 Record a tape while the original's tests run. Use the Python in which the original is
-importable, with Shapeshifter and pytest installed in it:
+importable, with PGchangeling and pytest installed in it:
 
 ```sh
 cd examples/quickstart
-python -m shapeshifter --tape calls.jsonl \
+python -m pgchangeling --tape calls.jsonl \
     --target slugs:slugify --target slugs:ratio -- -q test_slugs.py
 ```
 
 Replay the tape on the port:
 
 ```sh
-shapeshifter replay calls.jsonl -- python port.py
+pgchangeling replay calls.jsonl -- python port.py
 ```
 
 Output from this example:
@@ -94,45 +109,45 @@ Keep the adapter simple: one line in, one line out, flush every time, and answer
 
 ## Isolation: read this before replaying code you do not trust
 
-By default Shapeshifter starts the port (and Mirror starts its servers) as a **plain
+By default PGchangeling starts the port (and Mirror starts its servers) as a **plain
 subprocess**. The environment is scrubbed: only an allowlist of host variables such as
 `PATH`, `HOME` and `LANG` is passed, and a variable whose name looks like a secret (`TOKEN`,
 `SECRET`, `API_KEY` and similar) is never passed, even when asked for with `--keep-env`.
 **That is not a sandbox.** The program can still read your files and use the network.
 
 If the port was written by someone you do not trust, or by an AI agent, run it inside a
-container or a VM, or give Shapeshifter a command prefix that isolates it:
+container or a VM, or give PGchangeling a command prefix that isolates it:
 
 ```sh
 # bubblewrap (Linux): read-only root, no network
-shapeshifter replay calls.jsonl \
+pgchangeling replay calls.jsonl \
     --wrap "bwrap --ro-bind / / --dev /dev --proc /proc --unshare-net --" -- ./port
 
 # firejail (Linux)
-shapeshifter replay calls.jsonl --wrap "firejail --quiet --net=none --" -- ./port
+pgchangeling replay calls.jsonl --wrap "firejail --quiet --net=none --" -- ./port
 
 # Docker (the port must exist inside the image or a mounted folder)
-shapeshifter replay calls.jsonl \
+pgchangeling replay calls.jsonl \
     --wrap "docker run --rm -i --network none -v $PWD:/w -w /w my-port-image" -- ./port
 ```
 
 From Python, pass any object with a `name` and a `wrap(argv)` method as the `runner` of an
-`Adapter` or a `ServerPool` (see `src/shapeshifter/runner.py`).
+`Adapter` or a `ServerPool` (see `src/pgchangeling/runner.py`).
 
 ## Verifying a port: coverage, mutants and a manifest
 
 A match rate says the port agrees with the original on the calls in the tapes. Three
 commands say how much those tapes are worth.
 
-**Coverage of the original.** `--coverage` on `record` (or `python -m shapeshifter`)
+**Coverage of the original.** `--coverage` on `record` (or `python -m pgchangeling`)
 measures branch coverage of the target modules with coverage.py, inside recorded calls
 only, plus the module's import. It writes `<tape>.coverage.json` next to the tape: lines and
 branches run, and per file the lines and branches that never ran. The tape itself is byte
 for byte the same with or without it. coverage.py is an extra:
-`pip install "shapeshifter[coverage]"`; without it `--coverage` stops with an error.
+`pip install "pgchangeling[coverage]"`; without it `--coverage` stops with an error.
 
 ```sh
-python -m shapeshifter --tape shadow/suite.jsonl --target slugs:slugify \
+python -m pgchangeling --tape shadow/suite.jsonl --target slugs:slugify \
     --target slugs:ratio --coverage -- -q test_slugs.py
 ```
 
@@ -148,7 +163,7 @@ keeps comments and strings out of it. The order is fixed; `--sample N --seed S` 
 sample and the report says so; `-j` runs mutants in parallel, each worker on its own copy.
 
 ```sh
-shapeshifter mutate --src 'humanize/*.go' --exclude 'humanize/*_test.go' \
+pgchangeling mutate --src 'humanize/*.go' --exclude 'humanize/*_test.go' \
     --build "go build -o adapter ./cmd/adapter" -j 8 --sample 300 --seed 1 \
     --out mutation.json -- ./adapter
 ```
@@ -178,7 +193,7 @@ Neither survivor is equivalent. Line 16 is `if b == 0`: no recorded call divides
 so `b == 1` goes unnoticed. Line 27 is the `unsupported` answer, and no recorded call names
 a function the port lacks. Each one points at a call worth adding to a tape.
 
-On a copy of [shapeshift-humanize-go](https://github.com/Pushkal-Gupta/shapeshift-humanize-go)
+On a copy of [pgchangeling-humanize-go](https://github.com/Pushkal-Gupta/pgchangeling-humanize-go)
 with its four tapes (42,962 calls), all 1,460 mutants of its Go source (tests and generated
 tables left out) took 12 min 23 s with `-j 12` on an Apple M5 Max: 1,033 killed, 356
 survived, 62 unviable, 9 timed out, a score of 74.4%. The suite tape alone killed 644; the
@@ -186,15 +201,15 @@ random, edge and holdout tapes killed 948, 829 and 1,008. The survivors are not 
 
 ## Example ports
 
-Three public ports were checked with Shapeshifter. Each repository holds its tapes, so
+Three public ports were checked with PGchangeling. Each repository holds its tapes, so
 anyone can replay them. The numbers below are copied from the measurements recorded when
 each port was made; they have not been re-measured for this README.
 
 | Port | Calls replayed | Match | Repository |
 | --- | --- | --- | --- |
-| Python `inflection` into Rust | 736 from its tests, with the global word list on the tape; 4,000 random | 736 of 736; 4,000 of 4,000 | [shapeshift-inflection](https://github.com/Pushkal-Gupta/shapeshift-inflection) |
-| python-semver into TypeScript | 159 from its tests, 4,229 random, 20,112 holdout, 376 edge cases | 24,876 of 24,876 | [shapeshift-semver-ts](https://github.com/Pushkal-Gupta/shapeshift-semver-ts) |
-| humanize 4.17.0 (number, file size and list functions) into Go | 475 from its tests, 4,000 random, 18,505 edge cases, 19,982 holdout recorded after the port matched | 42,962 of 42,962 | [shapeshift-humanize-go](https://github.com/Pushkal-Gupta/shapeshift-humanize-go) |
+| Python `inflection` into Rust | 736 from its tests, with the global word list on the tape; 4,000 random | 736 of 736; 4,000 of 4,000 | [pgchangeling-inflection](https://github.com/Pushkal-Gupta/pgchangeling-inflection) |
+| python-semver into TypeScript | 159 from its tests, 4,229 random, 20,112 holdout, 376 edge cases | 24,876 of 24,876 | [pgchangeling-semver-ts](https://github.com/Pushkal-Gupta/pgchangeling-semver-ts) |
+| humanize 4.17.0 (number, file size and list functions) into Go | 475 from its tests, 4,000 random, 18,505 edge cases, 19,982 holdout recorded after the port matched | 42,962 of 42,962 | [pgchangeling-humanize-go](https://github.com/Pushkal-Gupta/pgchangeling-humanize-go) |
 
 What the first two ports taught, from the notes kept while making them:
 
@@ -215,7 +230,7 @@ What the first two ports taught, from the notes kept while making them:
   `inflection` port matched, a check outside the tapes found that the original answers
   `ordinal("\u0663")` (an Arabic-Indic digit three) with `"rd"` while the port raises an
   error. No tape held a non-ASCII digit, so every replay still passed. It is open as
-  [shapeshift-inflection#1](https://github.com/Pushkal-Gupta/shapeshift-inflection/issues/1).
+  [pgchangeling-inflection#1](https://github.com/Pushkal-Gupta/pgchangeling-inflection/issues/1).
   Add random and edge-case tapes, and keep a holdout tape you never fix against.
 - A test suite is a thin tape. Suites tend to use positional arguments only, few error
   paths and ASCII inputs.
@@ -240,13 +255,13 @@ What the first two ports taught, from the notes kept while making them:
 ## Mirror in brief
 
 ```sh
-shapeshifter mirror run --cases examples/mirror/cases.toml --model my-model \
+pgchangeling mirror run --cases examples/mirror/cases.toml --model my-model \
     --side python=http://127.0.0.1:8001 --side rust=http://127.0.0.1:8002
-shapeshifter mirror delta reports/base/run.json reports/candidate/run.json
+pgchangeling mirror delta reports/base/run.json reports/candidate/run.json
 ```
 
 A case file is TOML with `[defaults]`, `[[case]]` and `[[sweep]]` tables (see
-`examples/mirror/cases.toml` and `src/shapeshifter/mirror/cases.py`). The first side is the
+`examples/mirror/cases.toml` and `src/pgchangeling/mirror/cases.py`). The first side is the
 reference. `--serve servers.toml` starts the servers first (see
 `examples/mirror/servers.toml`) and stops them afterwards; `--wrap` isolates them as above.
 `mirror delta` compares a baseline run with a candidate run and gives a verdict: REGRESSION

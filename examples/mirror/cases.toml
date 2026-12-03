@@ -1,5 +1,5 @@
 # A Mirror case file for an OpenAI-style completions API.
-# Run: shapeshifter mirror run --cases examples/mirror/cases.toml --model my-model \
+# Run: pgchangeling mirror run --cases examples/mirror/cases.toml --model my-model \
 #        --side a=http://127.0.0.1:8001 --side b=http://127.0.0.1:8002
 
 [defaults]

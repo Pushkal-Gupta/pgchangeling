@@ -9,9 +9,9 @@ Typical use::
 
 from __future__ import annotations
 
-from shapeshifter.mirror.cases import Expectation, MirrorCase, load_cases, parse_cases
-from shapeshifter.mirror.compare import compare_case, compare_runs
-from shapeshifter.mirror.models import (
+from pgchangeling.mirror.cases import Expectation, MirrorCase, load_cases, parse_cases
+from pgchangeling.mirror.compare import compare_case, compare_runs
+from pgchangeling.mirror.models import (
     CaseResult,
     DiffKind,
     Discrepancy,
@@ -21,9 +21,9 @@ from shapeshifter.mirror.models import (
     Verdict,
     verdict_for,
 )
-from shapeshifter.mirror.normalize import normalize_json, parse_path
-from shapeshifter.mirror.render import render_markdown
-from shapeshifter.mirror.runner import (
+from pgchangeling.mirror.normalize import normalize_json, parse_path
+from pgchangeling.mirror.render import render_markdown
+from pgchangeling.mirror.runner import (
     UnsafeTargetError,
     check_local_url,
     load_run,

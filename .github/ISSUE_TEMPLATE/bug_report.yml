@@ -1,5 +1,5 @@
 name: Bug report
-description: Something in Shapeshifter or Mirror behaves wrongly.
+description: Something in PGchangeling or Mirror behaves wrongly.
 labels: ["bug"]
 body:
   - type: textarea
@@ -27,6 +27,6 @@ body:
     id: version
     attributes:
       label: Versions
-      description: Shapeshifter version or commit, Python version, operating system.
+      description: PGchangeling version or commit, Python version, operating system.
     validations:
       required: true

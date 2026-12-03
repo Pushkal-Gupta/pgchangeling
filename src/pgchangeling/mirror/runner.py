@@ -18,10 +18,10 @@ from urllib.parse import urlsplit
 
 import httpx
 
-from shapeshifter.mirror.cases import MirrorCase, load_cases
-from shapeshifter.mirror.compare import case_rules, compare_case
-from shapeshifter.mirror.models import CaseResult, MirrorRun, Outcome
-from shapeshifter.mirror.render import render_markdown
+from pgchangeling.mirror.cases import MirrorCase, load_cases
+from pgchangeling.mirror.compare import case_rules, compare_case
+from pgchangeling.mirror.models import CaseResult, MirrorRun, Outcome
+from pgchangeling.mirror.render import render_markdown
 
 LOCAL_HOSTS = frozenset({"127.0.0.1", "localhost"})
 MAX_TEXT = 20_000

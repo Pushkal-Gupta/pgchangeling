@@ -9,7 +9,7 @@ from _mirror_fakes import (
     rust_main_server,
 )
 
-from shapeshifter.mirror import (
+from pgchangeling.mirror import (
     DiffKind,
     MirrorCase,
     UnsafeTargetError,

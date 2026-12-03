@@ -1,7 +1,7 @@
 """Start and stop the servers a Mirror run compares.
 
 A `ServerSpec` describes one server process (for example two implementations of the same
-HTTP API). `ServerPool` starts every spec through a `Runner` (shapeshifter.runner) with a
+HTTP API). `ServerPool` starts every spec through a `Runner` (pgchangeling.runner) with a
 scrubbed environment, each in its own process group, waits for its health endpoint, and on
 exit terminates every process group it created: SIGTERM, then SIGKILL after a grace period.
 
@@ -27,9 +27,9 @@ from typing import IO, Self
 import httpx
 from pydantic import BaseModel, Field, model_validator
 
-from shapeshifter.runner import PlainRunner, Runner, scrubbed_env
+from pgchangeling.runner import PlainRunner, Runner, scrubbed_env
 
-DEFAULT_LOG_DIR = Path(tempfile.gettempdir()) / "shapeshifter" / "mirror-logs"
+DEFAULT_LOG_DIR = Path(tempfile.gettempdir()) / "pgchangeling" / "mirror-logs"
 DEFAULT_KILL_TIMEOUT = 20.0
 LOG_TAIL_LINES = 60
 
@@ -193,7 +193,7 @@ class ServerPool:
         self._logs[spec.name] = log
         argv = self.runner.wrap(spec.argv)
         log.write(
-            f"# shapeshifter: argv={argv!r} cwd={spec.cwd} runner: {self.runner.name}\n".encode()
+            f"# pgchangeling: argv={argv!r} cwd={spec.cwd} runner: {self.runner.name}\n".encode()
         )
         log.flush()
         self.processes[spec.name] = subprocess.Popen(

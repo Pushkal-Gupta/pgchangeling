@@ -13,9 +13,9 @@ and reporters are credited unless they ask not to be.
 
 Only the latest release gets security fixes.
 
-## What Shapeshifter does and does not protect against
+## What PGchangeling does and does not protect against
 
-Shapeshifter runs programs: the port under replay, the original's test suite while
+PGchangeling runs programs: the port under replay, the original's test suite while
 recording, and the servers Mirror starts. By default it starts them as **plain
 subprocesses**. Before starting one it scrubs the environment: only an allowlist of host
 variables (such as `PATH`, `HOME` and `LANG`) is passed, and a variable whose name looks like

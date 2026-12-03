@@ -1,4 +1,4 @@
-"""Shapeshifter's verification tools: coverage while recording, mutation by replay, and the
+"""PGchangeling's verification tools: coverage while recording, mutation by replay, and the
 verification manifest."""
 
 from __future__ import annotations
@@ -11,12 +11,12 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from shapeshifter import Call, load_tape, save_tape
-from shapeshifter import manifest as mf
-from shapeshifter import mutate as mu
-from shapeshifter.__main__ import main as record_main
-from shapeshifter.cli import app
-from shapeshifter.cover import coverage_path
+from pgchangeling import Call, load_tape, save_tape
+from pgchangeling import manifest as mf
+from pgchangeling import mutate as mu
+from pgchangeling.__main__ import main as record_main
+from pgchangeling.cli import app
+from pgchangeling.cover import coverage_path
 
 # --- coverage while recording ---------------------------------------------------------------
 

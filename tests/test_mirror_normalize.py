@@ -1,6 +1,6 @@
 import pytest
 
-from shapeshifter.mirror import normalize_json, parse_path
+from pgchangeling.mirror import normalize_json, parse_path
 
 
 def test_ids_become_positional_placeholders_and_shared_ids_stay_equal() -> None:
@@ -78,7 +78,7 @@ def test_parse_path() -> None:
 
 
 def test_null_field_counts_as_absent_but_null_list_items_stay():
-    from shapeshifter.mirror import normalize_json
+    from pgchangeling.mirror import normalize_json
 
     a, rules = normalize_json({"error": None, "output": [{"phase": None, "text": "x"}],
                                "top": [None, {"a": 1.0}]})

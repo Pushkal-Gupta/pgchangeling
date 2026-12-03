@@ -13,14 +13,14 @@ from pathlib import Path
 import httpx
 import pytest
 
-from shapeshifter.mirror.serve import (
+from pgchangeling.mirror.serve import (
     PortInUseError,
     ServerPool,
     ServerSpec,
     ServerStartError,
     load_server_specs,
 )
-from shapeshifter.runner import PrefixRunner
+from pgchangeling.runner import PrefixRunner
 
 FAKE = textwrap.dedent(
     """

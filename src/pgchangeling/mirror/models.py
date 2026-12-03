@@ -8,7 +8,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-from shapeshifter.mirror.cases import MirrorCase
+from pgchangeling.mirror.cases import MirrorCase
 
 
 class Verdict(StrEnum):

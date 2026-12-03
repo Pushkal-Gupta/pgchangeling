@@ -1,4 +1,4 @@
-"""Shapeshifter: record calls to the old code, replay them on the new, cluster mismatches."""
+"""PGchangeling: record calls to the old code, replay them on the new, cluster mismatches."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from shapeshifter import (
+from pgchangeling import (
     Adapter,
     Call,
     Recorder,
@@ -153,7 +153,7 @@ def test_a_crashing_adapter_marks_the_rest_failed(tmp_path: Path) -> None:
 def test_cli_replay_reports_rate_and_groups(tmp_path: Path) -> None:
     from typer.testing import CliRunner
 
-    from shapeshifter.cli import app
+    from pgchangeling.cli import app
 
     impl = tmp_path / "newimpl.py"
     impl.write_text(NEW_IMPL)
@@ -172,7 +172,7 @@ def test_cli_replay_reports_rate_and_groups(tmp_path: Path) -> None:
 
 def test_record_main_runs_pytest_under_the_recorder(tmp_path: Path,
                                                     monkeypatch: pytest.MonkeyPatch) -> None:
-    from shapeshifter.__main__ import main
+    from pgchangeling.__main__ import main
 
     (tmp_path / "mylib.py").write_text("def double(x):\n    return 2 * x\n")
     (tmp_path / "test_mylib.py").write_text(
@@ -277,7 +277,7 @@ def test_a_tape_with_unicode_line_separators_in_its_values_loads(tmp_path: Path)
 
 
 def test_the_headline_never_rounds_a_mismatch_away() -> None:
-    from shapeshifter.cli import _line
+    from pgchangeling.cli import _line
 
     line = _line(3998 / 4000, 4000)
     assert "100.0%" not in line and "3,998 of 4,000" in line
@@ -287,7 +287,7 @@ def test_the_headline_never_rounds_a_mismatch_away() -> None:
 def test_cli_record_runs_the_recorder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     from typer.testing import CliRunner
 
-    from shapeshifter.cli import app
+    from pgchangeling.cli import app
 
     (tmp_path / "reclib.py").write_text("def inc(x):\n    return x + 1\n")
     (tmp_path / "test_reclib.py").write_text(
@@ -307,7 +307,7 @@ def test_cli_record_can_import_from_the_current_directory(
         tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     from typer.testing import CliRunner
 
-    from shapeshifter.cli import app
+    from pgchangeling.cli import app
 
     (tmp_path / "cwdlib.py").write_text("def neg(x):\n    return -x\n")
     (tmp_path / "test_cwdlib.py").write_text(
@@ -324,7 +324,7 @@ def test_cli_record_can_import_from_the_current_directory(
 def test_cli_record_passes_coverage_on(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     from typer.testing import CliRunner
 
-    from shapeshifter.cli import app
+    from pgchangeling.cli import app
 
     (tmp_path / "covcli.py").write_text("def inc(x):\n    return x + 1\n")
     (tmp_path / "test_covcli.py").write_text(
@@ -340,3 +340,29 @@ def test_cli_record_passes_coverage_on(tmp_path: Path, monkeypatch: pytest.Monke
 
     cov = _json.loads((tmp_path / "t.coverage.json").read_text())
     assert cov["scope"] == ["covcli"] and cov["lines"] == [2, 2]
+
+
+def test_whole_numbers_compare_exactly_and_huge_ints_never_crash(tmp_path: Path) -> None:
+    impl = tmp_path / "echo.py"
+    impl.write_text(textwrap.dedent('''
+        import json, sys
+        for line in sys.stdin:
+            req = json.loads(line)
+            sys.stdout.write(json.dumps({"result": req["kwargs"]["answer"]}) + "\\n")
+            sys.stdout.flush()
+    '''))
+    big = 2**53 + 1  # the first whole number a float cannot hold
+    huge = 10**400  # past 1e308, so it cannot become a float at all
+    cases = [
+        (big, big, True),
+        (big, big - 1, False),  # within the float tolerance, but a different number
+        (huge, huge, True),
+        (huge, huge + 1, False),
+        (huge, 1e308, False),  # comparing it with a float must not raise OverflowError
+        (1e308, huge, False),
+        (3, 3.0, True),  # an int and a float still compare within the tolerance
+    ]
+    tape = [Call(fn="m:f", kwargs={"answer": got}, result=want) for want, got, _ in cases]
+    results = replay(tape, Adapter([sys.executable, str(impl)], timeout_s=10))
+    assert [r.ok for r in results] == [ok for _, _, ok in cases]
+    assert all(r.kind in ("match", "value") for r in results)

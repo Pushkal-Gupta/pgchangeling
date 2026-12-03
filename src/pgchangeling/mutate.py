@@ -465,7 +465,7 @@ def run(plan: Plan, *, sample: int | None = None, seed: int = 0, jobs: int = 1,
     tapes = _Tapes(plan.root, plan.tapes)
     jobs = max(1, min(jobs, len(chosen) or 1))
     outcomes: list[Outcome] = []
-    with tempfile.TemporaryDirectory(prefix="shapeshift-mutate-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="pgchangeling-mutate-") as tmp:
         work = Path(tmp) / "base"
         _copy_tree(plan, work)
         if plan.build:
@@ -500,7 +500,7 @@ def report(plan: Plan, every: Sequence[Mutant], outcomes: Sequence[Outcome],
     by_tape = {p.as_posix(): sum(1 for o in outcomes if p.as_posix() in o.killed_by)
                for p in plan.tapes}
     summary: dict[str, Any] = {
-        "tool": "shapeshift mutate",
+        "tool": "pgchangeling mutate",
         "driven_by": "tape replay only",
         "mutants": len(outcomes),
         **count,

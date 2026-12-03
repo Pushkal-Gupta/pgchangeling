@@ -166,7 +166,7 @@ def register(app: typer.Typer) -> None:
         mut = None
         if mutation:
             mut = json.loads(mutation.read_text(encoding="utf-8"))["mutation"]
-        slug = port or root.name.removeprefix("shapeshift-")
+        slug = port or root.name.removeprefix("pgchangeling-")
         try:
             doc = mf.write(root / file, port=slug, tapes=entries, coverage=covs or None,
                            mutation=mut)

@@ -11,8 +11,8 @@ import json
 from datetime import datetime
 from typing import Any
 
-from shapeshifter.mirror.compare import normalized_view
-from shapeshifter.mirror.models import CaseResult, Discrepancy, MirrorDelta, MirrorRun
+from pgchangeling.mirror.compare import normalized_view
+from pgchangeling.mirror.models import CaseResult, Discrepancy, MirrorDelta, MirrorRun
 
 EXCERPT_LINES = 40
 

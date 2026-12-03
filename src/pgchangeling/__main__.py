@@ -1,11 +1,11 @@
 """Record a tape while a test suite runs, in the target project's own Python:
 
-    python -m shapeshifter --tape calls.jsonl --target pkg.mod:fn \\
+    python -m pgchangeling --tape calls.jsonl --target pkg.mod:fn \\
         [--state pkg.mod:GLOBAL] [--coverage] -- -q tests/
 
-Runs `pytest.main` with the arguments after `--` inside a `Recorder`. Shapeshifter and
-pytest must be importable in that interpreter (for example `pip install shapeshifter` in the
-project's virtual environment). `shapeshifter record ...` does the same.
+Runs `pytest.main` with the arguments after `--` inside a `Recorder`. PGchangeling and
+pytest must be importable in that interpreter (for example `pip install pgchangeling` in the
+project's virtual environment). `pgchangeling record ...` does the same.
 """
 
 from __future__ import annotations
@@ -15,8 +15,8 @@ import sys
 from contextlib import AbstractContextManager, nullcontext
 from typing import Any
 
-from shapeshifter import Recorder, save_tape
-from shapeshifter.cover import (
+from pgchangeling import Recorder, save_tape
+from pgchangeling.cover import (
     CoverageMissing,
     CoverageProbe,
     coverage_path,
@@ -31,7 +31,7 @@ def main(argv: list[str] | None = None) -> int:
     if "--" in argv:
         i = argv.index("--")
         argv, rest = argv[:i], argv[i + 1:]
-    p = argparse.ArgumentParser(prog="python -m shapeshifter")
+    p = argparse.ArgumentParser(prog="python -m pgchangeling")
     p.add_argument("--tape", required=True)
     p.add_argument("--target", action="append", required=True,
                    help="module:qualname of a function to record (repeatable)")

@@ -6,15 +6,15 @@ import json
 import re
 from typing import Any
 
-from shapeshifter.mirror.cases import MirrorCase
-from shapeshifter.mirror.models import (
+from pgchangeling.mirror.cases import MirrorCase
+from pgchangeling.mirror.models import (
     DiffKind,
     Discrepancy,
     MirrorDelta,
     MirrorRun,
     Outcome,
 )
-from shapeshifter.mirror.normalize import Normalizer
+from pgchangeling.mirror.normalize import Normalizer
 
 ABSENT = "<absent>"
 REPR_LIMIT = 80

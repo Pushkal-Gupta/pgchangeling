@@ -1,4 +1,4 @@
-"""Shapeshifter: prove a port to another language behaves like the original.
+"""PGchangeling: prove a port to another language behaves like the original.
 
 Tests passing is not enough for a port. A suite covers the paths someone thought of; real
 calls cover the paths that happen. So the proof is shadowing:
@@ -34,7 +34,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-from shapeshifter.runner import PlainRunner, Runner, scrubbed_env
+from pgchangeling.runner import PlainRunner, Runner, scrubbed_env
 
 REL_TOL, ABS_TOL = 1e-9, 1e-12
 
@@ -209,8 +209,8 @@ class Adapter:
     """The new implementation, as a long-running JSON-lines process.
 
     It starts through `runner` (default: a plain subprocess) with a scrubbed environment:
-    the host variables in `shapeshifter.runner.ENV_ALLOWLIST`, those named in `keep_env`,
-    then `env`. The plain runner does not isolate the program; see `shapeshifter.runner`.
+    the host variables in `pgchangeling.runner.ENV_ALLOWLIST`, those named in `keep_env`,
+    then `env`. The plain runner does not isolate the program; see `pgchangeling.runner`.
     """
 
     def __init__(self, argv: Sequence[str], *, cwd: Path | str | None = None,

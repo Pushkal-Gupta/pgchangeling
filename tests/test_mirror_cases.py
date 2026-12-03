@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 from _mirror_fakes import CASES_TOML
 
-from shapeshifter.mirror import MirrorCase, load_cases, parse_cases
+from pgchangeling.mirror import MirrorCase, load_cases, parse_cases
 
 
 def test_load_cases_applies_defaults_and_expands_sweeps(tmp_path: Path) -> None:
@@ -77,7 +77,7 @@ def test_invalid_case_files_are_rejected(toml_text: str) -> None:
 def test_body_key_is_not_silently_dropped():
     import pytest as _pytest
 
-    from shapeshifter.mirror import parse_cases
+    from pgchangeling.mirror import parse_cases
 
     with _pytest.raises(ValueError, match="json"):
         parse_cases('[[case]]\nname = "x"\npath = "/v1/completions"\nbody = { prompt = "Hi" }\n')

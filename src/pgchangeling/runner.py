@@ -1,4 +1,4 @@
-"""How Shapeshifter starts the programs it checks: a port under replay, or a server for Mirror.
+"""How PGchangeling starts the programs it checks: a port under replay, or a server for Mirror.
 
 By default a program runs as a plain subprocess with a scrubbed environment. That is NOT a
 sandbox: the program can read your files and reach the network like any other process you

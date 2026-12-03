@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from shapeshifter import Adapter, Call, replay
-from shapeshifter.runner import (
+from pgchangeling import Adapter, Call, replay
+from pgchangeling.runner import (
     PlainRunner,
     PrefixRunner,
     Runner,
@@ -95,8 +95,8 @@ def test_adapter_starts_the_port_through_the_runner(tmp_path: Path) -> None:
 def test_cli_replay_accepts_a_wrap_prefix(tmp_path: Path) -> None:
     from typer.testing import CliRunner
 
-    from shapeshifter import save_tape
-    from shapeshifter.cli import app
+    from pgchangeling import save_tape
+    from pgchangeling.cli import app
 
     impl = tmp_path / "check.py"
     impl.write_text(textwrap.dedent('''

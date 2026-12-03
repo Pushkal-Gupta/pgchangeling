@@ -32,7 +32,7 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from shapeshifter.mirror.normalize import parse_path
+from pgchangeling.mirror.normalize import parse_path
 
 METHODS = frozenset({"GET", "POST"})
 MODEL_PLACEHOLDER = "{model}"

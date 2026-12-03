@@ -1,4 +1,4 @@
-"""The `shapeshifter` command: record a tape, replay it on a port, and run Mirror."""
+"""The `pgchangeling` command: record a tape, replay it on a port, and run Mirror."""
 
 from __future__ import annotations
 
@@ -10,12 +10,12 @@ from pathlib import Path
 
 import typer
 
-from shapeshifter import Adapter, cluster, load_tape, match_rate, replay
-from shapeshifter.runner import runner_from
-from shapeshifter.verify_cli import register
+from pgchangeling import Adapter, cluster, load_tape, match_rate, replay
+from pgchangeling.runner import runner_from
+from pgchangeling.verify_cli import register
 
 app = typer.Typer(no_args_is_help=True,
-                  help="Shapeshifter: prove a port by replaying real calls on the new code.")
+                  help="PGchangeling: prove a port by replaying real calls on the new code.")
 mirror_app = typer.Typer(no_args_is_help=True,
                          help="Mirror: differential runs across local HTTP servers.")
 app.add_typer(mirror_app, name="mirror")
@@ -62,7 +62,7 @@ def record_cmd(
 
     Run it with the target project's own Python, where the code under test is importable.
     """
-    from shapeshifter.__main__ import main
+    from pgchangeling.__main__ import main
 
     # As `python -m` does: the current directory is importable, so local targets resolve.
     if "" not in sys.path and os.getcwd() not in sys.path:
@@ -81,7 +81,7 @@ def record_cmd(
 
 @app.command("replay")
 def replay_cmd(
-    tape: Path = typer.Argument(..., help="Tape from `shapeshifter record`"),
+    tape: Path = typer.Argument(..., help="Tape from `pgchangeling record`"),
     command: list[str] = typer.Argument(..., help="The new implementation, after --"),
     out: Path | None = typer.Option(None, help="Write the full report as JSON"),
     timeout: float = typer.Option(30.0, help="Seconds to wait for each answer"),
@@ -133,8 +133,8 @@ def mirror_run(
     wrap: str | None = typer.Option(None, help=WRAP_HELP),
 ) -> None:
     """Send every case to every side and report where they disagree."""
-    from shapeshifter.mirror import load_cases, render_markdown, run_cases, run_to_json
-    from shapeshifter.mirror.serve import ServerPool, load_server_specs
+    from pgchangeling.mirror import load_cases, render_markdown, run_cases, run_to_json
+    from pgchangeling.mirror.serve import ServerPool, load_server_specs
 
     selected = load_cases(cases)
     if tag:
@@ -167,7 +167,7 @@ def mirror_run(
 def mirror_delta(baseline: Path, candidate: Path,
                  out: Path = typer.Option(Path("reports/mirror/delta.md"))) -> None:
     """Compare two saved runs: what a candidate fixed, introduced and left alone."""
-    from shapeshifter.mirror import compare_runs, load_run, render_markdown
+    from pgchangeling.mirror import compare_runs, load_run, render_markdown
 
     delta = compare_runs(load_run(baseline), load_run(candidate))
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -178,7 +178,7 @@ def mirror_delta(baseline: Path, candidate: Path,
 
 
 def main() -> None:
-    app(prog_name="shapeshifter")
+    app(prog_name="pgchangeling")
 
 
 if __name__ == "__main__":
