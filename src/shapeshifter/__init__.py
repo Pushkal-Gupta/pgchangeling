@@ -28,6 +28,7 @@ import queue
 import subprocess
 import threading
 from collections.abc import Callable, Sequence
+from contextlib import AbstractContextManager, nullcontext
 from pathlib import Path
 from typing import Any
 
@@ -95,11 +96,16 @@ def _resolve(target: str) -> tuple[Any, str, Callable[..., Any]]:
 
 class Recorder:
     """Record calls to `targets` inside the `with` block. Only the outermost recorded call
-    on a thread is kept, so a target that calls another target is one call, not two."""
+    on a thread is kept, so a target that calls another target is one call, not two.
 
-    def __init__(self, targets: Sequence[str], *, state: Sequence[str] = ()) -> None:
+    `around`, when given, makes a context manager that each recorded (outermost) call runs
+    inside; the coverage probe uses it. It never changes what the tape holds."""
+
+    def __init__(self, targets: Sequence[str], *, state: Sequence[str] = (),
+                 around: Callable[[], AbstractContextManager[Any]] | None = None) -> None:
         self.targets = list(targets)
         self.state_names = list(state)
+        self._around = around or nullcontext
         self.calls: list[Call] = []
         self.skipped = 0
         self._saved: list[tuple[Any, str, Any]] = []
@@ -125,7 +131,8 @@ class Recorder:
                     a = k = None
                 before = rec._snapshot()  # the state the call starts from
                 try:
-                    out = fn(*args, **kwargs)
+                    with rec._around():
+                        out = fn(*args, **kwargs)
                 except Exception as exc:
                     rec._keep(target, a, k, error=type(exc).__name__, state=before)
                     raise
@@ -225,8 +232,13 @@ def _close(a: Any, b: Any, path: str = "$") -> str | None:
     """None when equal (floats within tolerance), else where they first differ."""
     if isinstance(a, bool) or isinstance(b, bool):
         return None if a is b or a == b and type(a) is type(b) else path
+    if isinstance(a, int) and isinstance(b, int):
+        return None if a == b else path  # exactly: past 2**53 a float would blur them
     if isinstance(a, int | float) and isinstance(b, int | float):
-        return None if math.isclose(a, b, rel_tol=REL_TOL, abs_tol=ABS_TOL) else path
+        try:
+            return None if math.isclose(a, b, rel_tol=REL_TOL, abs_tol=ABS_TOL) else path
+        except OverflowError:  # an int too big for a float cannot equal a float
+            return path
     if isinstance(a, dict) and isinstance(b, dict):
         for key in sorted(set(a) | set(b)):
             if key not in a or key not in b:

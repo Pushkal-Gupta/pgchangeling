@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "shadow/verification.json",
+  "description": "What was measured about a port: its tapes and their counts, coverage of the original, mutation testing of the port, faults put in on purpose, known divergences and speed. A field that was not measured is left out.",
+  "type": "object",
+  "required": ["port", "tapes"],
+  "properties": {
+    "port": {"type": "string"},
+    "upstream": {
+      "type": "object",
+      "properties": {
+        "package": {"type": "string"},
+        "version": {"type": "string"},
+        "commit": {"type": "string"},
+        "python": {"type": "string"},
+        "license": {"type": "string"},
+        "source": {"type": "string"}
+      }
+    },
+    "toolchain": {"type": "string"},
+    "harness": {
+      "type": "object",
+      "properties": {"repo": {"type": "string"}, "commit": {"type": "string"}}
+    },
+    "comparison": {"type": "array", "items": {"type": "string"}},
+    "tapes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["file", "role", "sha256", "calls"],
+        "properties": {
+          "file": {"type": "string"},
+          "role": {"type": "string", "enum": ["suite", "random", "holdout", "edge", "fuzz"]},
+          "sha256": {"type": "string"},
+          "calls": {"type": "integer"},
+          "matched": {"type": "integer"},
+          "seed": {"type": ["integer", "string", "null"]},
+          "origin": {"type": "string"}
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "properties": {
+        "tool": {"type": "string"},
+        "scope": {"type": "array", "items": {"type": "string"}},
+        "lines": {"type": "array", "items": {"type": "integer"}},
+        "branches": {"type": "array", "items": {"type": "integer"}},
+        "by_tape": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "lines": {"type": "array", "items": {"type": "integer"}},
+              "branches": {"type": "array", "items": {"type": "integer"}}
+            }
+          }
+        },
+        "missed": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "mutation": {
+      "type": "object",
+      "properties": {
+        "tool": {"type": "string"},
+        "driven_by": {"type": "string"},
+        "mutants": {"type": "integer"},
+        "killed": {"type": "integer"},
+        "survived": {"type": "integer"},
+        "unviable": {"type": "integer"},
+        "timeout": {"type": "integer"},
+        "score": {"type": ["number", "null"]},
+        "by_tape": {"type": "object", "additionalProperties": {"type": "integer"}},
+        "sampled": {
+          "type": "object",
+          "properties": {
+            "from": {"type": "integer"},
+            "taken": {"type": "integer"},
+            "seed": {"type": "integer"}
+          }
+        },
+        "survivors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["where", "change"],
+            "properties": {
+              "where": {"type": "string"},
+              "change": {"type": "string"},
+              "why": {"type": "string"}
+            }
+          }
+        }
+      }
+    },
+    "faults": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["change"],
+        "properties": {
+          "change": {"type": "string"},
+          "caught_by": {"type": "array", "items": {"type": "string"}},
+          "calls_failed": {"type": "integer"}
+        }
+      }
+    },
+    "divergences": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["what"],
+        "properties": {"what": {"type": "string"}, "why": {"type": "string"}}
+      }
+    },
+    "benchmark": {
+      "type": "object",
+      "properties": {
+        "in_process": {"type": "string"},
+        "replay_overhead": {"type": "string"},
+        "machine": {"type": "string"}
+      }
+    },
+    "reproduce": {"type": "string"},
+    "verified": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"}
+  }
+}

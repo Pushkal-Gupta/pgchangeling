@@ -12,12 +12,14 @@ import typer
 
 from shapeshifter import Adapter, cluster, load_tape, match_rate, replay
 from shapeshifter.runner import runner_from
+from shapeshifter.verify_cli import register
 
 app = typer.Typer(no_args_is_help=True,
                   help="Shapeshifter: prove a port by replaying real calls on the new code.")
 mirror_app = typer.Typer(no_args_is_help=True,
                          help="Mirror: differential runs across local HTTP servers.")
 app.add_typer(mirror_app, name="mirror")
+register(app)
 
 WRAP_HELP = ("Command prefix that isolates the program, e.g. \"bwrap --ro-bind / / --dev /dev "
              "--unshare-net --\" or \"docker run --rm -i image\". Without it the program runs "
@@ -49,6 +51,11 @@ def record_cmd(
     target: list[str] = typer.Option(..., help="module:qualname to record (repeatable)"),
     state: list[str] = typer.Option([], help="module:NAME of a global to keep with each "
                                              "call (repeatable)"),
+    coverage: bool = typer.Option(False, "--coverage", help="Also measure branch coverage "
+                                  "of the target modules inside recorded calls, into "
+                                  "<tape>.coverage.json (needs the coverage extra)"),
+    cover: list[str] = typer.Option([], help="Another module or package to measure with "
+                                             "--coverage (repeatable)"),
     pytest_args: list[str] = typer.Argument(None, help="Arguments for pytest, after --"),
 ) -> None:
     """Record a tape while pytest runs.
@@ -65,6 +72,10 @@ def record_cmd(
         argv += ["--target", t]
     for s in state:
         argv += ["--state", s]
+    if coverage:
+        argv.append("--coverage")
+    for c in cover:
+        argv += ["--cover", c]
     raise typer.Exit(main([*argv, "--", *(pytest_args or [])]))
 
 

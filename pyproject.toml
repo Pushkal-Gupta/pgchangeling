@@ -26,6 +26,8 @@ dependencies = [
 [project.optional-dependencies]
 # `shapeshifter record` runs the target project's tests under the recorder.
 record = ["pytest>=8"]
+# `shapeshifter record --coverage` measures branch coverage of the original.
+coverage = ["coverage>=7.6"]
 
 [project.urls]
 Homepage = "https://github.com/Pushkal-Gupta/shapeshifter"
@@ -36,6 +38,7 @@ shapeshifter = "shapeshifter.cli:main"
 
 [dependency-groups]
 dev = [
+  "coverage>=7.6",
   "pytest>=8",
   "ruff>=0.6",
   "mypy>=1.11",

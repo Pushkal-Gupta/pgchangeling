@@ -119,6 +119,71 @@ shapeshifter replay calls.jsonl \
 From Python, pass any object with a `name` and a `wrap(argv)` method as the `runner` of an
 `Adapter` or a `ServerPool` (see `src/shapeshifter/runner.py`).
 
+## Verifying a port: coverage, mutants and a manifest
+
+A match rate says the port agrees with the original on the calls in the tapes. Three
+commands say how much those tapes are worth.
+
+**Coverage of the original.** `--coverage` on `record` (or `python -m shapeshifter`)
+measures branch coverage of the target modules with coverage.py, inside recorded calls
+only, plus the module's import. It writes `<tape>.coverage.json` next to the tape: lines and
+branches run, and per file the lines and branches that never ran. The tape itself is byte
+for byte the same with or without it. coverage.py is an extra:
+`pip install "shapeshifter[coverage]"`; without it `--coverage` stops with an error.
+
+```sh
+python -m shapeshifter --tape shadow/suite.jsonl --target slugs:slugify \
+    --target slugs:ratio --coverage -- -q test_slugs.py
+```
+
+**Mutants of the port.** `mutate` changes the port's source one place at a time on a copy
+of the tree (the original files are never touched), rebuilds it, and replays every tape. A
+mutant is killed when a call that matched on the unchanged port fails; one whose build
+fails is unviable and left out of the score; one that stops answering within `--timeout` is
+counted as a timeout. The changes are the same in every language: `<` and `<=`, `>` and
+`>=`, `==` and `!=` flipped; `+` and `-`, `*` and `/` swapped; `&&` and `||`, `and` and
+`or` swapped; `true` and `false` swapped; integer literals plus and minus one; a unary `!`
+or `not` removed. A small lexer per language (Python, Go, Rust, TypeScript and JavaScript)
+keeps comments and strings out of it. The order is fixed; `--sample N --seed S` runs a
+sample and the report says so; `-j` runs mutants in parallel, each worker on its own copy.
+
+```sh
+shapeshifter mutate --src 'humanize/*.go' --exclude 'humanize/*_test.go' \
+    --build "go build -o adapter ./cmd/adapter" -j 8 --sample 300 --seed 1 \
+    --out mutation.json -- ./adapter
+```
+
+A surviving mutant is either equivalent (the change does not alter behaviour) or a call the
+tapes are missing. The report lists each one; a person decides which, and writes it down.
+
+**The manifest.** `manifest write` records, in `shadow/verification.json`, each tape's
+sha256, its calls and how many the port matched (by replaying it, given the port's command
+after `--`, or from `replay --out` reports with `--report tape=report.json`). `--coverage`
+merges the coverage files and `--mutation mutation.json` the mutation report. Fields a
+person wrote (a tape's origin and seed, divergences, a survivor's reason) are kept.
+`manifest check` fails when a tape's hash or call count changed, or, given the command, when
+the matched count did. The schema ships in the package (`verification.schema.json`).
+
+On the quickstart example, with the two bugs left in, these commands give:
+
+```text
+5 mutant(s): 3 killed, 2 survived, 0 unviable, 0 timed out; score 60.0%
+  shadow/suite.jsonl kills 3
+  survived: port.py:16 '0' -> '1'
+  survived: port.py:27 'True' -> 'False'
+shadow/suite.jsonl (suite): 5 calls, 3 matched
+```
+
+Neither survivor is equivalent. Line 16 is `if b == 0`: no recorded call divides by one,
+so `b == 1` goes unnoticed. Line 27 is the `unsupported` answer, and no recorded call names
+a function the port lacks. Each one points at a call worth adding to a tape.
+
+On a copy of [shapeshift-humanize-go](https://github.com/Pushkal-Gupta/shapeshift-humanize-go)
+with its four tapes (42,962 calls), all 1,460 mutants of its Go source (tests and generated
+tables left out) took 12 min 23 s with `-j 12` on an Apple M5 Max: 1,033 killed, 356
+survived, 62 unviable, 9 timed out, a score of 74.4%. The suite tape alone killed 644; the
+random, edge and holdout tapes killed 948, 829 and 1,008. The survivors are not reviewed yet.
+
 ## Example ports
 
 Three public ports were checked with Shapeshifter. Each repository holds its tapes, so

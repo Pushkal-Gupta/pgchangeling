@@ -319,3 +319,24 @@ def test_cli_record_can_import_from_the_current_directory(
                                    "--", "-q", "-p", "no:cacheprovider", "test_cwdlib.py"])
     assert res.exit_code == 0, res.output
     assert [c.result for c in load_tape(tmp_path / "t.jsonl")] == [-1]
+
+
+def test_cli_record_passes_coverage_on(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from typer.testing import CliRunner
+
+    from shapeshifter.cli import app
+
+    (tmp_path / "covcli.py").write_text("def inc(x):\n    return x + 1\n")
+    (tmp_path / "test_covcli.py").write_text(
+        "import covcli\n\ndef test_inc():\n    assert covcli.inc(1) == 2\n")
+    monkeypatch.syspath_prepend(str(tmp_path))
+    monkeypatch.chdir(tmp_path)
+    sys.modules.pop("covcli", None)
+    res = CliRunner().invoke(app, ["record", "--tape", "t.jsonl", "--target", "covcli:inc",
+                                   "--coverage", "--", "-q", "-p", "no:cacheprovider",
+                                   "test_covcli.py"])
+    assert res.exit_code == 0, res.output
+    import json as _json
+
+    cov = _json.loads((tmp_path / "t.coverage.json").read_text())
+    assert cov["scope"] == ["covcli"] and cov["lines"] == [2, 2]
