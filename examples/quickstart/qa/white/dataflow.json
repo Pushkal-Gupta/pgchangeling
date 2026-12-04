@@ -1,0 +1,67 @@
+{
+  "defs": [
+    {
+      "def": "entry",
+      "has_use": true,
+      "hit": true,
+      "id": "slugs:slugify:sep@entry",
+      "var": "sep"
+    },
+    {
+      "def": "entry",
+      "has_use": true,
+      "hit": true,
+      "id": "slugs:slugify:text@entry",
+      "var": "text"
+    },
+    {
+      "def": "entry",
+      "has_use": true,
+      "hit": true,
+      "id": "slugs:ratio:a@entry",
+      "var": "a"
+    },
+    {
+      "def": "entry",
+      "has_use": true,
+      "hit": true,
+      "id": "slugs:ratio:b@entry",
+      "var": "b"
+    }
+  ],
+  "pairs": [
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "slugs:slugify:sep@entry->L5",
+      "kind": "c-use",
+      "use": "L5",
+      "var": "sep"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "slugs:slugify:text@entry->L5",
+      "kind": "c-use",
+      "use": "L5",
+      "var": "text"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "slugs:ratio:a@entry->L9",
+      "kind": "c-use",
+      "use": "L9",
+      "var": "a"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "slugs:ratio:b@entry->L9",
+      "kind": "c-use",
+      "use": "L9",
+      "var": "b"
+    }
+  ],
+  "unreached": []
+}

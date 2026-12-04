@@ -1,0 +1,1581 @@
+{
+  "defs": [
+    {
+      "def": "entry",
+      "has_use": true,
+      "hit": true,
+      "id": "pgchangeling:_close:a@entry",
+      "var": "a"
+    },
+    {
+      "def": "entry",
+      "has_use": true,
+      "hit": true,
+      "id": "pgchangeling:_close:b@entry",
+      "var": "b"
+    },
+    {
+      "def": "L253",
+      "has_use": true,
+      "hit": true,
+      "id": "pgchangeling:_close:i@L253",
+      "var": "i"
+    },
+    {
+      "def": "L243",
+      "has_use": true,
+      "hit": true,
+      "id": "pgchangeling:_close:key@L243",
+      "var": "key"
+    },
+    {
+      "def": "entry",
+      "has_use": true,
+      "hit": true,
+      "id": "pgchangeling:_close:path@entry",
+      "var": "path"
+    },
+    {
+      "def": "L254",
+      "has_use": true,
+      "hit": true,
+      "id": "pgchangeling:_close:where@L254",
+      "var": "where"
+    },
+    {
+      "def": "L246",
+      "has_use": true,
+      "hit": true,
+      "id": "pgchangeling:_close:where@L246",
+      "var": "where"
+    },
+    {
+      "def": "L253",
+      "has_use": true,
+      "hit": true,
+      "id": "pgchangeling:_close:x@L253",
+      "var": "x"
+    },
+    {
+      "def": "L253",
+      "has_use": true,
+      "hit": true,
+      "id": "pgchangeling:_close:y@L253",
+      "var": "y"
+    },
+    {
+      "def": "entry",
+      "has_use": true,
+      "hit": true,
+      "id": "pgchangeling:_judge:answer@entry",
+      "var": "answer"
+    },
+    {
+      "def": "entry",
+      "has_use": true,
+      "hit": true,
+      "id": "pgchangeling:_judge:call@entry",
+      "var": "call"
+    },
+    {
+      "def": "L272",
+      "has_use": true,
+      "hit": true,
+      "id": "pgchangeling:_judge:got@L272",
+      "var": "got"
+    },
+    {
+      "def": "L265",
+      "has_use": true,
+      "hit": true,
+      "id": "pgchangeling:_judge:got_err@L265",
+      "var": "got_err"
+    },
+    {
+      "def": "L276",
+      "has_use": true,
+      "hit": true,
+      "id": "pgchangeling:_judge:where@L276",
+      "var": "where"
+    },
+    {
+      "def": "entry",
+      "has_use": true,
+      "hit": true,
+      "id": "pgchangeling:replay:adapter@entry",
+      "var": "adapter"
+    },
+    {
+      "def": "L320",
+      "has_use": true,
+      "hit": true,
+      "id": "pgchangeling:replay:answer@L320",
+      "var": "answer"
+    },
+    {
+      "def": "L297",
+      "has_use": true,
+      "hit": true,
+      "id": "pgchangeling:replay:call@L297",
+      "var": "call"
+    },
+    {
+      "def": "L316",
+      "has_use": true,
+      "hit": true,
+      "id": "pgchangeling:replay:dead@L316",
+      "var": "dead"
+    },
+    {
+      "def": "L312",
+      "has_use": true,
+      "hit": true,
+      "id": "pgchangeling:replay:dead@L312",
+      "var": "dead"
+    },
+    {
+      "def": "L295",
+      "has_use": true,
+      "hit": true,
+      "id": "pgchangeling:replay:dead@L295",
+      "var": "dead"
+    },
+    {
+      "def": "L310",
+      "has_use": true,
+      "hit": false,
+      "id": "pgchangeling:replay:line@L310",
+      "var": "line"
+    },
+    {
+      "def": "L308",
+      "has_use": true,
+      "hit": true,
+      "id": "pgchangeling:replay:line@L308",
+      "var": "line"
+    },
+    {
+      "def": "L285",
+      "has_use": true,
+      "hit": true,
+      "id": "pgchangeling:replay:lines@L285",
+      "var": "lines"
+    },
+    {
+      "def": "L294",
+      "has_use": true,
+      "hit": true,
+      "id": "pgchangeling:replay:out@L294",
+      "var": "out"
+    },
+    {
+      "def": "L283",
+      "has_use": true,
+      "hit": true,
+      "id": "pgchangeling:replay:proc@L283",
+      "var": "proc"
+    },
+    {
+      "def": "L302",
+      "has_use": true,
+      "hit": true,
+      "id": "pgchangeling:replay:request@L302",
+      "var": "request"
+    },
+    {
+      "def": "entry",
+      "has_use": true,
+      "hit": true,
+      "id": "pgchangeling:replay:tape@entry",
+      "var": "tape"
+    },
+    {
+      "def": "entry",
+      "has_use": true,
+      "hit": true,
+      "id": "pgchangeling:match_rate:results@entry",
+      "var": "results"
+    },
+    {
+      "def": "L340",
+      "has_use": true,
+      "hit": true,
+      "id": "pgchangeling:cluster:groups@L340",
+      "var": "groups"
+    },
+    {
+      "def": "L348",
+      "has_use": true,
+      "hit": true,
+      "id": "pgchangeling:cluster:out@L348",
+      "var": "out"
+    },
+    {
+      "def": "L341",
+      "has_use": true,
+      "hit": true,
+      "id": "pgchangeling:cluster:r@L341",
+      "var": "r"
+    },
+    {
+      "def": "entry",
+      "has_use": true,
+      "hit": true,
+      "id": "pgchangeling:cluster:results@entry",
+      "var": "results"
+    },
+    {
+      "def": "L344",
+      "has_use": true,
+      "hit": true,
+      "id": "pgchangeling:cluster:sub@L344",
+      "var": "sub"
+    },
+    {
+      "def": "entry",
+      "has_use": true,
+      "hit": true,
+      "id": "pgchangeling:load_tape:path@entry",
+      "var": "path"
+    },
+    {
+      "def": "entry",
+      "has_use": true,
+      "hit": true,
+      "id": "pgchangeling.runner:is_sensitive:name@entry",
+      "var": "name"
+    }
+  ],
+  "pairs": [
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:a@entry->L258",
+      "kind": "c-use",
+      "use": "L258",
+      "var": "a"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:a@entry->L250->L258",
+      "kind": "p-use",
+      "use": "L250->L258",
+      "var": "a"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:a@entry->L250->L251",
+      "kind": "p-use",
+      "use": "L250->L251",
+      "var": "a"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:a@entry->L253",
+      "kind": "c-use",
+      "use": "L253",
+      "var": "a"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:a@entry->L251->L253",
+      "kind": "p-use",
+      "use": "L251->L253",
+      "var": "a"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:a@entry->L251->L252",
+      "kind": "p-use",
+      "use": "L251->L252",
+      "var": "a"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:a@entry->L242->L250",
+      "kind": "p-use",
+      "use": "L242->L250",
+      "var": "a"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:a@entry->L242->L243",
+      "kind": "p-use",
+      "use": "L242->L243",
+      "var": "a"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:a@entry->L243",
+      "kind": "c-use",
+      "use": "L243",
+      "var": "a"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:a@entry->L246",
+      "kind": "c-use",
+      "use": "L246",
+      "var": "a"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:a@entry->L244->L246",
+      "kind": "p-use",
+      "use": "L244->L246",
+      "var": "a"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:a@entry->L244->L245",
+      "kind": "p-use",
+      "use": "L244->L245",
+      "var": "a"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:a@entry->L237->L242",
+      "kind": "p-use",
+      "use": "L237->L242",
+      "var": "a"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:a@entry->L237->L238",
+      "kind": "p-use",
+      "use": "L237->L238",
+      "var": "a"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:a@entry->L239",
+      "kind": "c-use",
+      "use": "L239",
+      "var": "a"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:a@entry->L235->L237",
+      "kind": "p-use",
+      "use": "L235->L237",
+      "var": "a"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:a@entry->L235->L236",
+      "kind": "p-use",
+      "use": "L235->L236",
+      "var": "a"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:a@entry->L236",
+      "kind": "c-use",
+      "use": "L236",
+      "var": "a"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:a@entry->L233->L235",
+      "kind": "p-use",
+      "use": "L233->L235",
+      "var": "a"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:a@entry->L233->L234",
+      "kind": "p-use",
+      "use": "L233->L234",
+      "var": "a"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:a@entry->L234",
+      "kind": "c-use",
+      "use": "L234",
+      "var": "a"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:b@entry->L258",
+      "kind": "c-use",
+      "use": "L258",
+      "var": "b"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:b@entry->L250->L258",
+      "kind": "p-use",
+      "use": "L250->L258",
+      "var": "b"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:b@entry->L250->L251",
+      "kind": "p-use",
+      "use": "L250->L251",
+      "var": "b"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:b@entry->L253",
+      "kind": "c-use",
+      "use": "L253",
+      "var": "b"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:b@entry->L251->L253",
+      "kind": "p-use",
+      "use": "L251->L253",
+      "var": "b"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:b@entry->L251->L252",
+      "kind": "p-use",
+      "use": "L251->L252",
+      "var": "b"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:b@entry->L242->L250",
+      "kind": "p-use",
+      "use": "L242->L250",
+      "var": "b"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:b@entry->L242->L243",
+      "kind": "p-use",
+      "use": "L242->L243",
+      "var": "b"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:b@entry->L243",
+      "kind": "c-use",
+      "use": "L243",
+      "var": "b"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:b@entry->L246",
+      "kind": "c-use",
+      "use": "L246",
+      "var": "b"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:b@entry->L244->L246",
+      "kind": "p-use",
+      "use": "L244->L246",
+      "var": "b"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:b@entry->L244->L245",
+      "kind": "p-use",
+      "use": "L244->L245",
+      "var": "b"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:b@entry->L237->L242",
+      "kind": "p-use",
+      "use": "L237->L242",
+      "var": "b"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:b@entry->L237->L238",
+      "kind": "p-use",
+      "use": "L237->L238",
+      "var": "b"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:b@entry->L239",
+      "kind": "c-use",
+      "use": "L239",
+      "var": "b"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:b@entry->L235->L237",
+      "kind": "p-use",
+      "use": "L235->L237",
+      "var": "b"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:b@entry->L235->L236",
+      "kind": "p-use",
+      "use": "L235->L236",
+      "var": "b"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:b@entry->L236",
+      "kind": "c-use",
+      "use": "L236",
+      "var": "b"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:b@entry->L233->L235",
+      "kind": "p-use",
+      "use": "L233->L235",
+      "var": "b"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:b@entry->L233->L234",
+      "kind": "p-use",
+      "use": "L233->L234",
+      "var": "b"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:b@entry->L234",
+      "kind": "c-use",
+      "use": "L234",
+      "var": "b"
+    },
+    {
+      "def": "L253",
+      "hit": true,
+      "id": "pgchangeling:_close:i@L253->L254",
+      "kind": "c-use",
+      "use": "L254",
+      "var": "i"
+    },
+    {
+      "def": "L243",
+      "hit": true,
+      "id": "pgchangeling:_close:key@L243->L246",
+      "kind": "c-use",
+      "use": "L246",
+      "var": "key"
+    },
+    {
+      "def": "L243",
+      "hit": true,
+      "id": "pgchangeling:_close:key@L243->L244->L246",
+      "kind": "p-use",
+      "use": "L244->L246",
+      "var": "key"
+    },
+    {
+      "def": "L243",
+      "hit": true,
+      "id": "pgchangeling:_close:key@L243->L244->L245",
+      "kind": "p-use",
+      "use": "L244->L245",
+      "var": "key"
+    },
+    {
+      "def": "L243",
+      "hit": true,
+      "id": "pgchangeling:_close:key@L243->L245",
+      "kind": "c-use",
+      "use": "L245",
+      "var": "key"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:path@entry->L258",
+      "kind": "c-use",
+      "use": "L258",
+      "var": "path"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:path@entry->L254",
+      "kind": "c-use",
+      "use": "L254",
+      "var": "path"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:path@entry->L252",
+      "kind": "c-use",
+      "use": "L252",
+      "var": "path"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:path@entry->L246",
+      "kind": "c-use",
+      "use": "L246",
+      "var": "path"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:path@entry->L245",
+      "kind": "c-use",
+      "use": "L245",
+      "var": "path"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:path@entry->L241",
+      "kind": "c-use",
+      "use": "L241",
+      "var": "path"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:path@entry->L239",
+      "kind": "c-use",
+      "use": "L239",
+      "var": "path"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:path@entry->L236",
+      "kind": "c-use",
+      "use": "L236",
+      "var": "path"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_close:path@entry->L234",
+      "kind": "c-use",
+      "use": "L234",
+      "var": "path"
+    },
+    {
+      "def": "L254",
+      "hit": true,
+      "id": "pgchangeling:_close:where@L254->L255->L253",
+      "kind": "p-use",
+      "use": "L255->L253",
+      "var": "where"
+    },
+    {
+      "def": "L254",
+      "hit": true,
+      "id": "pgchangeling:_close:where@L254->L255->L256",
+      "kind": "p-use",
+      "use": "L255->L256",
+      "var": "where"
+    },
+    {
+      "def": "L254",
+      "hit": true,
+      "id": "pgchangeling:_close:where@L254->L256",
+      "kind": "c-use",
+      "use": "L256",
+      "var": "where"
+    },
+    {
+      "def": "L246",
+      "hit": true,
+      "id": "pgchangeling:_close:where@L246->L247->L243",
+      "kind": "p-use",
+      "use": "L247->L243",
+      "var": "where"
+    },
+    {
+      "def": "L246",
+      "hit": true,
+      "id": "pgchangeling:_close:where@L246->L247->L248",
+      "kind": "p-use",
+      "use": "L247->L248",
+      "var": "where"
+    },
+    {
+      "def": "L246",
+      "hit": true,
+      "id": "pgchangeling:_close:where@L246->L248",
+      "kind": "c-use",
+      "use": "L248",
+      "var": "where"
+    },
+    {
+      "def": "L253",
+      "hit": true,
+      "id": "pgchangeling:_close:x@L253->L254",
+      "kind": "c-use",
+      "use": "L254",
+      "var": "x"
+    },
+    {
+      "def": "L253",
+      "hit": true,
+      "id": "pgchangeling:_close:y@L253->L254",
+      "kind": "c-use",
+      "use": "L254",
+      "var": "y"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_judge:answer@entry->L272",
+      "kind": "c-use",
+      "use": "L272",
+      "var": "answer"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_judge:answer@entry->L270->L272",
+      "kind": "p-use",
+      "use": "L270->L272",
+      "var": "answer"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_judge:answer@entry->L270->L271",
+      "kind": "p-use",
+      "use": "L270->L271",
+      "var": "answer"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_judge:answer@entry->L264->L270",
+      "kind": "p-use",
+      "use": "L264->L270",
+      "var": "answer"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_judge:answer@entry->L264->L265",
+      "kind": "p-use",
+      "use": "L264->L265",
+      "var": "answer"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_judge:answer@entry->L265",
+      "kind": "c-use",
+      "use": "L265",
+      "var": "answer"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_judge:answer@entry->L262->L264",
+      "kind": "p-use",
+      "use": "L262->L264",
+      "var": "answer"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_judge:answer@entry->L262->L263",
+      "kind": "p-use",
+      "use": "L262->L263",
+      "var": "answer"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_judge:call@entry->L279",
+      "kind": "c-use",
+      "use": "L279",
+      "var": "call"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_judge:call@entry->L278",
+      "kind": "c-use",
+      "use": "L278",
+      "var": "call"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_judge:call@entry->L276",
+      "kind": "c-use",
+      "use": "L276",
+      "var": "call"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_judge:call@entry->L273->L276",
+      "kind": "p-use",
+      "use": "L273->L276",
+      "var": "call"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_judge:call@entry->L273->L274",
+      "kind": "p-use",
+      "use": "L273->L274",
+      "var": "call"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_judge:call@entry->L274",
+      "kind": "c-use",
+      "use": "L274",
+      "var": "call"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_judge:call@entry->L271",
+      "kind": "c-use",
+      "use": "L271",
+      "var": "call"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_judge:call@entry->L268",
+      "kind": "c-use",
+      "use": "L268",
+      "var": "call"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_judge:call@entry->L266->L268",
+      "kind": "p-use",
+      "use": "L266->L268",
+      "var": "call"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_judge:call@entry->L266->L267",
+      "kind": "p-use",
+      "use": "L266->L267",
+      "var": "call"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_judge:call@entry->L267",
+      "kind": "c-use",
+      "use": "L267",
+      "var": "call"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:_judge:call@entry->L263",
+      "kind": "c-use",
+      "use": "L263",
+      "var": "call"
+    },
+    {
+      "def": "L272",
+      "hit": true,
+      "id": "pgchangeling:_judge:got@L272->L279",
+      "kind": "c-use",
+      "use": "L279",
+      "var": "got"
+    },
+    {
+      "def": "L272",
+      "hit": true,
+      "id": "pgchangeling:_judge:got@L272->L278",
+      "kind": "c-use",
+      "use": "L278",
+      "var": "got"
+    },
+    {
+      "def": "L272",
+      "hit": true,
+      "id": "pgchangeling:_judge:got@L272->L276",
+      "kind": "c-use",
+      "use": "L276",
+      "var": "got"
+    },
+    {
+      "def": "L272",
+      "hit": true,
+      "id": "pgchangeling:_judge:got@L272->L274",
+      "kind": "c-use",
+      "use": "L274",
+      "var": "got"
+    },
+    {
+      "def": "L265",
+      "hit": true,
+      "id": "pgchangeling:_judge:got_err@L265->L268",
+      "kind": "c-use",
+      "use": "L268",
+      "var": "got_err"
+    },
+    {
+      "def": "L265",
+      "hit": true,
+      "id": "pgchangeling:_judge:got_err@L265->L266->L268",
+      "kind": "p-use",
+      "use": "L266->L268",
+      "var": "got_err"
+    },
+    {
+      "def": "L265",
+      "hit": true,
+      "id": "pgchangeling:_judge:got_err@L265->L266->L267",
+      "kind": "p-use",
+      "use": "L266->L267",
+      "var": "got_err"
+    },
+    {
+      "def": "L265",
+      "hit": true,
+      "id": "pgchangeling:_judge:got_err@L265->L267",
+      "kind": "c-use",
+      "use": "L267",
+      "var": "got_err"
+    },
+    {
+      "def": "L276",
+      "hit": true,
+      "id": "pgchangeling:_judge:where@L276->L279",
+      "kind": "c-use",
+      "use": "L279",
+      "var": "where"
+    },
+    {
+      "def": "L276",
+      "hit": true,
+      "id": "pgchangeling:_judge:where@L276->L277->L279",
+      "kind": "p-use",
+      "use": "L277->L279",
+      "var": "where"
+    },
+    {
+      "def": "L276",
+      "hit": true,
+      "id": "pgchangeling:_judge:where@L276->L277->L278",
+      "kind": "p-use",
+      "use": "L277->L278",
+      "var": "where"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:replay:adapter@entry->L312",
+      "kind": "c-use",
+      "use": "L312",
+      "var": "adapter"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:replay:adapter@entry->L308",
+      "kind": "c-use",
+      "use": "L308",
+      "var": "adapter"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:replay:adapter@entry->L283",
+      "kind": "c-use",
+      "use": "L283",
+      "var": "adapter"
+    },
+    {
+      "def": "L320",
+      "hit": true,
+      "id": "pgchangeling:replay:answer@L320->L325",
+      "kind": "c-use",
+      "use": "L325",
+      "var": "answer"
+    },
+    {
+      "def": "L297",
+      "hit": true,
+      "id": "pgchangeling:replay:call@L297->L325",
+      "kind": "c-use",
+      "use": "L325",
+      "var": "call"
+    },
+    {
+      "def": "L297",
+      "hit": true,
+      "id": "pgchangeling:replay:call@L297->L322",
+      "kind": "c-use",
+      "use": "L322",
+      "var": "call"
+    },
+    {
+      "def": "L297",
+      "hit": true,
+      "id": "pgchangeling:replay:call@L297->L317",
+      "kind": "c-use",
+      "use": "L317",
+      "var": "call"
+    },
+    {
+      "def": "L297",
+      "hit": true,
+      "id": "pgchangeling:replay:call@L297->L313",
+      "kind": "c-use",
+      "use": "L313",
+      "var": "call"
+    },
+    {
+      "def": "L297",
+      "hit": true,
+      "id": "pgchangeling:replay:call@L297->L304->L306",
+      "kind": "p-use",
+      "use": "L304->L306",
+      "var": "call"
+    },
+    {
+      "def": "L297",
+      "hit": true,
+      "id": "pgchangeling:replay:call@L297->L304->L305",
+      "kind": "p-use",
+      "use": "L304->L305",
+      "var": "call"
+    },
+    {
+      "def": "L297",
+      "hit": true,
+      "id": "pgchangeling:replay:call@L297->L305",
+      "kind": "c-use",
+      "use": "L305",
+      "var": "call"
+    },
+    {
+      "def": "L297",
+      "hit": true,
+      "id": "pgchangeling:replay:call@L297->L302",
+      "kind": "c-use",
+      "use": "L302",
+      "var": "call"
+    },
+    {
+      "def": "L297",
+      "hit": true,
+      "id": "pgchangeling:replay:call@L297->L299",
+      "kind": "c-use",
+      "use": "L299",
+      "var": "call"
+    },
+    {
+      "def": "L316",
+      "hit": true,
+      "id": "pgchangeling:replay:dead@L316->L317",
+      "kind": "c-use",
+      "use": "L317",
+      "var": "dead"
+    },
+    {
+      "def": "L316",
+      "hit": false,
+      "id": "pgchangeling:replay:dead@L316->L298->L301",
+      "kind": "p-use",
+      "use": "L298->L301",
+      "var": "dead"
+    },
+    {
+      "def": "L316",
+      "hit": true,
+      "id": "pgchangeling:replay:dead@L316->L298->L299",
+      "kind": "p-use",
+      "use": "L298->L299",
+      "var": "dead"
+    },
+    {
+      "def": "L316",
+      "hit": true,
+      "id": "pgchangeling:replay:dead@L316->L299",
+      "kind": "c-use",
+      "use": "L299",
+      "var": "dead"
+    },
+    {
+      "def": "L312",
+      "hit": true,
+      "id": "pgchangeling:replay:dead@L312->L313",
+      "kind": "c-use",
+      "use": "L313",
+      "var": "dead"
+    },
+    {
+      "def": "L312",
+      "hit": false,
+      "id": "pgchangeling:replay:dead@L312->L298->L301",
+      "kind": "p-use",
+      "use": "L298->L301",
+      "var": "dead"
+    },
+    {
+      "def": "L312",
+      "hit": true,
+      "id": "pgchangeling:replay:dead@L312->L298->L299",
+      "kind": "p-use",
+      "use": "L298->L299",
+      "var": "dead"
+    },
+    {
+      "def": "L312",
+      "hit": true,
+      "id": "pgchangeling:replay:dead@L312->L299",
+      "kind": "c-use",
+      "use": "L299",
+      "var": "dead"
+    },
+    {
+      "def": "L295",
+      "hit": true,
+      "id": "pgchangeling:replay:dead@L295->L298->L301",
+      "kind": "p-use",
+      "use": "L298->L301",
+      "var": "dead"
+    },
+    {
+      "def": "L295",
+      "hit": false,
+      "id": "pgchangeling:replay:dead@L295->L298->L299",
+      "kind": "p-use",
+      "use": "L298->L299",
+      "var": "dead"
+    },
+    {
+      "def": "L295",
+      "hit": false,
+      "id": "pgchangeling:replay:dead@L295->L299",
+      "kind": "c-use",
+      "use": "L299",
+      "var": "dead"
+    },
+    {
+      "def": "L310",
+      "hit": false,
+      "id": "pgchangeling:replay:line@L310->L322",
+      "kind": "c-use",
+      "use": "L322",
+      "var": "line"
+    },
+    {
+      "def": "L310",
+      "hit": false,
+      "id": "pgchangeling:replay:line@L310->L320",
+      "kind": "c-use",
+      "use": "L320",
+      "var": "line"
+    },
+    {
+      "def": "L310",
+      "hit": false,
+      "id": "pgchangeling:replay:line@L310->L315->L319",
+      "kind": "p-use",
+      "use": "L315->L319",
+      "var": "line"
+    },
+    {
+      "def": "L310",
+      "hit": false,
+      "id": "pgchangeling:replay:line@L310->L315->L316",
+      "kind": "p-use",
+      "use": "L315->L316",
+      "var": "line"
+    },
+    {
+      "def": "L308",
+      "hit": true,
+      "id": "pgchangeling:replay:line@L308->L322",
+      "kind": "c-use",
+      "use": "L322",
+      "var": "line"
+    },
+    {
+      "def": "L308",
+      "hit": true,
+      "id": "pgchangeling:replay:line@L308->L320",
+      "kind": "c-use",
+      "use": "L320",
+      "var": "line"
+    },
+    {
+      "def": "L308",
+      "hit": true,
+      "id": "pgchangeling:replay:line@L308->L315->L319",
+      "kind": "p-use",
+      "use": "L315->L319",
+      "var": "line"
+    },
+    {
+      "def": "L308",
+      "hit": true,
+      "id": "pgchangeling:replay:line@L308->L315->L316",
+      "kind": "p-use",
+      "use": "L315->L316",
+      "var": "line"
+    },
+    {
+      "def": "L285",
+      "hit": true,
+      "id": "pgchangeling:replay:lines@L285->L308",
+      "kind": "c-use",
+      "use": "L308",
+      "var": "lines"
+    },
+    {
+      "def": "L294",
+      "hit": true,
+      "id": "pgchangeling:replay:out@L294->L330",
+      "kind": "c-use",
+      "use": "L330",
+      "var": "out"
+    },
+    {
+      "def": "L294",
+      "hit": true,
+      "id": "pgchangeling:replay:out@L294->L325",
+      "kind": "c-use",
+      "use": "L325",
+      "var": "out"
+    },
+    {
+      "def": "L294",
+      "hit": true,
+      "id": "pgchangeling:replay:out@L294->L322",
+      "kind": "c-use",
+      "use": "L322",
+      "var": "out"
+    },
+    {
+      "def": "L294",
+      "hit": true,
+      "id": "pgchangeling:replay:out@L294->L317",
+      "kind": "c-use",
+      "use": "L317",
+      "var": "out"
+    },
+    {
+      "def": "L294",
+      "hit": true,
+      "id": "pgchangeling:replay:out@L294->L313",
+      "kind": "c-use",
+      "use": "L313",
+      "var": "out"
+    },
+    {
+      "def": "L294",
+      "hit": true,
+      "id": "pgchangeling:replay:out@L294->L299",
+      "kind": "c-use",
+      "use": "L299",
+      "var": "out"
+    },
+    {
+      "def": "L283",
+      "hit": true,
+      "id": "pgchangeling:replay:proc@L283->L329",
+      "kind": "c-use",
+      "use": "L329",
+      "var": "proc"
+    },
+    {
+      "def": "L283",
+      "hit": true,
+      "id": "pgchangeling:replay:proc@L283->L327->L329",
+      "kind": "p-use",
+      "use": "L327->L329",
+      "var": "proc"
+    },
+    {
+      "def": "L283",
+      "hit": true,
+      "id": "pgchangeling:replay:proc@L283->L327->L328",
+      "kind": "p-use",
+      "use": "L327->L328",
+      "var": "proc"
+    },
+    {
+      "def": "L283",
+      "hit": true,
+      "id": "pgchangeling:replay:proc@L283->L328",
+      "kind": "c-use",
+      "use": "L328",
+      "var": "proc"
+    },
+    {
+      "def": "L283",
+      "hit": true,
+      "id": "pgchangeling:replay:proc@L283->L316",
+      "kind": "c-use",
+      "use": "L316",
+      "var": "proc"
+    },
+    {
+      "def": "L283",
+      "hit": true,
+      "id": "pgchangeling:replay:proc@L283->L307",
+      "kind": "c-use",
+      "use": "L307",
+      "var": "proc"
+    },
+    {
+      "def": "L283",
+      "hit": true,
+      "id": "pgchangeling:replay:proc@L283->L306",
+      "kind": "c-use",
+      "use": "L306",
+      "var": "proc"
+    },
+    {
+      "def": "L283",
+      "hit": true,
+      "id": "pgchangeling:replay:proc@L283->L284",
+      "kind": "c-use",
+      "use": "L284",
+      "var": "proc"
+    },
+    {
+      "def": "L302",
+      "hit": true,
+      "id": "pgchangeling:replay:request@L302->L306",
+      "kind": "c-use",
+      "use": "L306",
+      "var": "request"
+    },
+    {
+      "def": "L302",
+      "hit": true,
+      "id": "pgchangeling:replay:request@L302->L305",
+      "kind": "c-use",
+      "use": "L305",
+      "var": "request"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:replay:tape@entry->L297",
+      "kind": "c-use",
+      "use": "L297",
+      "var": "tape"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:match_rate:results@entry->L334",
+      "kind": "c-use",
+      "use": "L334",
+      "var": "results"
+    },
+    {
+      "def": "L340",
+      "hit": true,
+      "id": "pgchangeling:cluster:groups@L340->L348",
+      "kind": "c-use",
+      "use": "L348",
+      "var": "groups"
+    },
+    {
+      "def": "L340",
+      "hit": true,
+      "id": "pgchangeling:cluster:groups@L340->L347",
+      "kind": "c-use",
+      "use": "L347",
+      "var": "groups"
+    },
+    {
+      "def": "L348",
+      "hit": true,
+      "id": "pgchangeling:cluster:out@L348->L353",
+      "kind": "c-use",
+      "use": "L353",
+      "var": "out"
+    },
+    {
+      "def": "L348",
+      "hit": true,
+      "id": "pgchangeling:cluster:out@L348->L352",
+      "kind": "c-use",
+      "use": "L352",
+      "var": "out"
+    },
+    {
+      "def": "L341",
+      "hit": true,
+      "id": "pgchangeling:cluster:r@L341->L347",
+      "kind": "c-use",
+      "use": "L347",
+      "var": "r"
+    },
+    {
+      "def": "L341",
+      "hit": true,
+      "id": "pgchangeling:cluster:r@L341->L344",
+      "kind": "c-use",
+      "use": "L344",
+      "var": "r"
+    },
+    {
+      "def": "L341",
+      "hit": true,
+      "id": "pgchangeling:cluster:r@L341->L342->L344",
+      "kind": "p-use",
+      "use": "L342->L344",
+      "var": "r"
+    },
+    {
+      "def": "L341",
+      "hit": true,
+      "id": "pgchangeling:cluster:r@L341->L342->L343",
+      "kind": "p-use",
+      "use": "L342->L343",
+      "var": "r"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:cluster:results@entry->L341",
+      "kind": "c-use",
+      "use": "L341",
+      "var": "results"
+    },
+    {
+      "def": "L344",
+      "hit": true,
+      "id": "pgchangeling:cluster:sub@L344->L347",
+      "kind": "c-use",
+      "use": "L347",
+      "var": "sub"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling:load_tape:path@entry->L202",
+      "kind": "c-use",
+      "use": "L202",
+      "var": "path"
+    },
+    {
+      "def": "entry",
+      "hit": true,
+      "id": "pgchangeling.runner:is_sensitive:name@entry->L44",
+      "kind": "c-use",
+      "use": "L44",
+      "var": "name"
+    }
+  ],
+  "unreached": [
+    {
+      "def": "L316",
+      "id": "pgchangeling:replay:dead@L316->L298->L301",
+      "kind": "p-use",
+      "reason": "dead is set to a non-empty message (no answer within ..., the implementation exited (...)) and never cleared, so once set it is always truthy at this test.",
+      "use": "L298->L301",
+      "var": "dead"
+    },
+    {
+      "def": "L312",
+      "id": "pgchangeling:replay:dead@L312->L298->L301",
+      "kind": "p-use",
+      "reason": "dead is set to a non-empty message (no answer within ..., the implementation exited (...)) and never cleared, so once set it is always truthy at this test.",
+      "use": "L298->L301",
+      "var": "dead"
+    },
+    {
+      "def": "L295",
+      "id": "pgchangeling:replay:dead@L295->L298->L299",
+      "kind": "p-use",
+      "reason": "dead starts as the empty string, which is falsy, so its initial value never takes the crash branch.",
+      "use": "L298->L299",
+      "var": "dead"
+    },
+    {
+      "def": "L295",
+      "id": "pgchangeling:replay:dead@L295->L299",
+      "kind": "c-use",
+      "reason": "dead starts as the empty string, which is falsy, so its initial value never takes the crash branch.",
+      "use": "L299",
+      "var": "dead"
+    },
+    {
+      "def": "L310",
+      "id": "pgchangeling:replay:line@L310->L322",
+      "kind": "c-use",
+      "reason": "line is set to None only in the BrokenPipeError handler, and None always takes the crash branch at line 315, so it never reaches json.loads() or the protocol message.",
+      "use": "L322",
+      "var": "line"
+    },
+    {
+      "def": "L310",
+      "id": "pgchangeling:replay:line@L310->L320",
+      "kind": "c-use",
+      "reason": "line is set to None only in the BrokenPipeError handler, and None always takes the crash branch at line 315, so it never reaches json.loads() or the protocol message.",
+      "use": "L320",
+      "var": "line"
+    },
+    {
+      "def": "L310",
+      "id": "pgchangeling:replay:line@L310->L315->L319",
+      "kind": "p-use",
+      "reason": "line is set to None only in the BrokenPipeError handler, and None always takes the crash branch at line 315, so it never reaches json.loads() or the protocol message.",
+      "use": "L315->L319",
+      "var": "line"
+    },
+    {
+      "def": "L310",
+      "id": "pgchangeling:replay:line@L310->L315->L316",
+      "kind": "p-use",
+      "reason": "The port has already exited when the request is written, so the write fails (BrokenPipeError) instead of the read finding end-of-file. Which of the two happens first is up to the OS's scheduling, not the input, so no tape can choose it; both give the same crash verdict (the implementation exited), which the tapes check.",
+      "use": "L315->L316",
+      "var": "line"
+    }
+  ]
+}

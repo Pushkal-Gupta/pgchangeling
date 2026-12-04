@@ -1,0 +1,1020 @@
+# Release-testing spec for pgchangeling itself, in the format of pgchangeling.qa.spec.
+#
+# pgchangeling has no upstream original. Its units are its own replay and compare
+# functions: _close (comparing a recorded value with the port's), _judge (the verdict on one
+# answer), match_rate, cluster, load_tape, replay (with a real Adapter and a real child
+# process) and runner.is_sensitive. The oracle is its documented behaviour, written out as
+# an independent second implementation in qa/oracle/documented.py (README, CHANGELOG and
+# docstrings, quoted there). Every case is recorded on that module and replayed on the real
+# functions through qa/port/serve.py and qa/port/units.py; the port side is the source tree
+# here and the installed wheel for the artifact technique.
+
+[package]
+name = "pgchangeling"
+version = "0.3.0"
+language = "python"
+upstream = "none: the documented behaviour (qa/oracle/documented.py)"
+upstream_version = "README, CHANGELOG and docstrings of 0.3.0"
+original_path = "qa/oracle"
+port_cmd = ["python", "qa/port/serve.py"]
+port_src = ["src/pgchangeling/__init__.py", "src/pgchangeling/runner.py"]
+readme = "README.md"
+log = "CHANGELOG.md"
+
+[artifact]
+# The wheel (uv build), installed into a fresh environment; serve.py and units.py are copied
+# next to it, and import pgchangeling from that environment, never from src/. QA_ROOT is
+# this repository (qa/run.sh sets it).
+prepare = 'cp "$QA_ROOT/qa/port/serve.py" "$QA_ROOT/qa/port/units.py" "$QA_ROOT/qa/port/toy.py" .'
+serve = ["python", "serve.py"]
+
+[security]
+memory_mb = 2048
+big_timeout_s = 60
+
+[depth]
+low = 10
+medium = 30
+high = 60
+
+[white]
+# The real functions are measured (qa/white_harness.py replays every tape through
+# qa/port/units.py while coverage.py and the engine's instrumenter watch them).
+port_dir = "src/pgchangeling"
+port_sources = ["__init__.py", "runner.py"]
+
+[white.reasons]
+# Each item the tapes cannot reach, with why (ids as qa/white/<technique>.json lists them).
+"src/pgchangeling/__init__.py:310" = "The port has already exited when the request is written, so the write fails (BrokenPipeError) instead of the read finding end-of-file. Which of the two happens first is up to the OS's scheduling, not the input, so no tape can choose it; both give the same crash verdict (the implementation exited), which the tapes check."
+"pgchangeling:replay:dead@L316->L298->L301" = "dead is set to a non-empty message (no answer within ..., the implementation exited (...)) and never cleared, so once set it is always truthy at this test."
+"pgchangeling:replay:dead@L312->L298->L301" = "dead is set to a non-empty message (no answer within ..., the implementation exited (...)) and never cleared, so once set it is always truthy at this test."
+"pgchangeling:replay:dead@L295->L298->L299" = "dead starts as the empty string, which is falsy, so its initial value never takes the crash branch."
+"pgchangeling:replay:dead@L295->L299" = "dead starts as the empty string, which is falsy, so its initial value never takes the crash branch."
+"pgchangeling:replay:line@L310->L322" = "line is set to None only in the BrokenPipeError handler, and None always takes the crash branch at line 315, so it never reaches json.loads() or the protocol message."
+"pgchangeling:replay:line@L310->L320" = "line is set to None only in the BrokenPipeError handler, and None always takes the crash branch at line 315, so it never reaches json.loads() or the protocol message."
+"pgchangeling:replay:line@L310->L315->L319" = "line is set to None only in the BrokenPipeError handler, and None always takes the crash branch at line 315, so it never reaches json.loads() or the protocol message."
+"pgchangeling:replay:line@L310->L315->L316" = "The port has already exited when the request is written, so the write fails (BrokenPipeError) instead of the read finding end-of-file. Which of the two happens first is up to the OS's scheduling, not the input, so no tape can choose it; both give the same crash verdict (the implementation exited), which the tapes check."
+"pgchangeling:_close@L234d1c2:true" = "In the bool branch, two equal values of the same type are both bools, and True and False are singletons, so a == b with the same type implies a is b: the vector (a is b false, a == b true, same type true) cannot occur, and neither later condition can flip the outcome on its own."
+"pgchangeling:_close@L234d1:FTT" = "In the bool branch, two equal values of the same type are both bools, and True and False are singletons, so a == b with the same type implies a is b: the vector (a is b false, a == b true, same type true) cannot occur, and neither later condition can flip the outcome on its own."
+"pgchangeling:_close@L234d1c1:mcdc" = "In the bool branch, two equal values of the same type are both bools, and True and False are singletons, so a == b with the same type implies a is b: the vector (a is b false, a == b true, same type true) cannot occur, and neither later condition can flip the outcome on its own."
+"pgchangeling:_close@L234d1c2:mcdc" = "In the bool branch, two equal values of the same type are both bools, and True and False are singletons, so a == b with the same type implies a is b: the vector (a is b false, a == b true, same type true) cannot occur, and neither later condition can flip the outcome on its own."
+"pgchangeling:_judge@L269d3c1:false" = "The right operand of this or is a non-empty string constant, always truthy, so it is never false and the or is a value choice whose truth never changes; both operands are seen evaluated (the left one true and false), which is what the verdict text depends on."
+"pgchangeling:_judge@L269d3:FF" = "The right operand of this or is a non-empty string constant, always truthy, so it is never false and the or is a value choice whose truth never changes; both operands are seen evaluated (the left one true and false), which is what the verdict text depends on."
+"pgchangeling:_judge@L269d3c0:mcdc" = "The right operand of this or is a non-empty string constant, always truthy, so it is never false and the or is a value choice whose truth never changes; both operands are seen evaluated (the left one true and false), which is what the verdict text depends on."
+"pgchangeling:_judge@L269d3c1:mcdc" = "The right operand of this or is a non-empty string constant, always truthy, so it is never false and the or is a value choice whose truth never changes; both operands are seen evaluated (the left one true and false), which is what the verdict text depends on."
+"pgchangeling:cluster@L344d2c1:false" = "The right operand of this or is a non-empty string constant, always truthy, so it is never false and the or is a value choice whose truth never changes; both operands are seen evaluated (the left one true and false), which is what the verdict text depends on."
+"pgchangeling:cluster@L344d2:FF" = "The right operand of this or is a non-empty string constant, always truthy, so it is never false and the or is a value choice whose truth never changes; both operands are seen evaluated (the left one true and false), which is what the verdict text depends on."
+"pgchangeling:cluster@L344d2c0:mcdc" = "The right operand of this or is a non-empty string constant, always truthy, so it is never false and the or is a value choice whose truth never changes; both operands are seen evaluated (the left one true and false), which is what the verdict text depends on."
+"pgchangeling:cluster@L344d2c1:mcdc" = "The right operand of this or is a non-empty string constant, always truthy, so it is never false and the or is a value choice whose truth never changes; both operands are seen evaluated (the left one true and false), which is what the verdict text depends on."
+"pgchangeling:cluster@L344d3c1:false" = "The right operand of this or is a non-empty string constant, always truthy, so it is never false and the or is a value choice whose truth never changes; both operands are seen evaluated (the left one true and false), which is what the verdict text depends on."
+"pgchangeling:cluster@L344d3:FF" = "The right operand of this or is a non-empty string constant, always truthy, so it is never false and the or is a value choice whose truth never changes; both operands are seen evaluated (the left one true and false), which is what the verdict text depends on."
+"pgchangeling:cluster@L344d3c0:mcdc" = "The right operand of this or is a non-empty string constant, always truthy, so it is never false and the or is a value choice whose truth never changes; both operands are seen evaluated (the left one true and false), which is what the verdict text depends on."
+"pgchangeling:cluster@L344d3c1:mcdc" = "The right operand of this or is a non-empty string constant, always truthy, so it is never false and the or is a value choice whose truth never changes; both operands are seen evaluated (the left one true and false), which is what the verdict text depends on."
+"pgchangeling:replay@L284d0c0:false" = "Adapter.start() opens the port with stdin=PIPE and stdout=PIPE, so subprocess.Popen always sets both; the assert only narrows the types for mypy and can never be false."
+"pgchangeling:replay@L284d0c1:false" = "Adapter.start() opens the port with stdin=PIPE and stdout=PIPE, so subprocess.Popen always sets both; the assert only narrows the types for mypy and can never be false."
+"pgchangeling:replay@L284d0:F-" = "Adapter.start() opens the port with stdin=PIPE and stdout=PIPE, so subprocess.Popen always sets both; the assert only narrows the types for mypy and can never be false."
+"pgchangeling:replay@L284d0:TF" = "Adapter.start() opens the port with stdin=PIPE and stdout=PIPE, so subprocess.Popen always sets both; the assert only narrows the types for mypy and can never be false."
+"pgchangeling:replay@L284d0c0:mcdc" = "Adapter.start() opens the port with stdin=PIPE and stdout=PIPE, so subprocess.Popen always sets both; the assert only narrows the types for mypy and can never be false."
+"pgchangeling:replay@L284d0c1:mcdc" = "Adapter.start() opens the port with stdin=PIPE and stdout=PIPE, so subprocess.Popen always sets both; the assert only narrows the types for mypy and can never be false."
+
+
+# Static analysis: ruff (the engine's strict rule set, run --isolated) and mypy --strict on
+# the measured modules. Each finding is fixed or suppressed here with its reason.
+[[white.static_suppress]]
+rule = "E501"
+reason = "ruff --isolated checks 88 characters; this project's limit is 100 (pyproject.toml, [tool.ruff] line-length), which its own ruff check enforces, and every line is within it."
+[[white.static_suppress]]
+rule = "ANN401"
+reason = "Recorded arguments and results are arbitrary JSON values (any of null, bool, int, float, str, list, dict), so Any is the exact type of the values compared and recorded."
+[[white.static_suppress]]
+rule = "PLR0913"
+reason = "Adapter.__init__ takes keyword options a caller sets one at a time (cwd, timeout, runner, env, keep_env), and Recorder._keep takes the parts of one recorded call (target, arguments, result, error, state); bundling them into an options object would change the public API or add a type used once."
+[[white.static_suppress]]
+rule = "PLR0911"
+reason = "_close and _judge return one verdict per case of the comparison (bool, whole numbers, numbers, overflow, dict, list, other; unsupported, error, protocol, value, match); each return is one documented rule, and folding them would hide which rule decided."
+[[white.static_suppress]]
+rule = "S101"
+reason = "The two asserts narrow Popen's Optional pipes for mypy; Adapter.start() always opens both pipes, so they cannot fail (the white-box reasons record that their false side is unreachable)."
+[[white.static_suppress]]
+rule = "S603"
+reason = "Running the port's own command is the point of Adapter.start(): the argv is the one the person gave on the command line, passed as a list (no shell), in a scrubbed environment, and the README's Isolation section says it is not a sandbox."
+[[white.static_suppress]]
+rule = "TRY003"
+reason = "The messages are short and specific to the one call site (an invalid target, an empty wrap prefix); a custom exception class for each would add types callers would have to learn for no gain."
+[[white.static_suppress]]
+rule = "EM101"
+path = "runner.py"
+reason = "The same raise as the TRY003 one: a short literal message at its only call site, kept inline so the traceback shows it."
+[[white.static_suppress]]
+rule = "EM102"
+path = "__init__.py"
+reason = "The same raise as the TRY003 one: the message names the target that was given, kept inline so the traceback shows it."
+[[white.static_suppress]]
+rule = "PTH119"
+path = "runner.py"
+reason = "os.path.basename() is kept on purpose: for a prefix written with a trailing slash it gives an empty name where Path.name would drop the slash, and the runner's name is shown in reports, so changing it would change output for no fix."
+
+# ---------------------------------------------------------------------------------------
+# close(a, b): None when equal, else the path of the first difference
+[[function]]
+target = "documented:close"
+source = "qa/oracle/documented.py"
+risk = { likelihood = 3, impact = 3 }
+
+  [[function.param]]
+  name = "a"
+  type = "any"
+  nominal = 1.5
+    [[function.param.class]]
+    name = "whole number"
+    values = [0, 7, -3, { "$json" = "9007199254740993" }, { "$json" = "100000000000000000000000000000" }]
+    [[function.param.class]]
+    name = "float"
+    values = [1.5, 0.1, -0.0, 1e300, 5e-324, 1e-13]
+    [[function.param.class]]
+    name = "bool"
+    values = [true, false]
+    [[function.param.class]]
+    name = "string"
+    values = ["", "a", "1"]
+    [[function.param.class]]
+    name = "null"
+    values = [{ "$json" = "null" }]
+    [[function.param.class]]
+    name = "list"
+    values = [[], [1, 2.5, "x"], [[1], { k = 1 }]]
+    [[function.param.class]]
+    name = "dict"
+    values = [{}, { a = 1, b = [1.5] }, { "$json" = "{\"x\": null}" }]
+
+  [[function.param]]
+  name = "b"
+  type = "any"
+  nominal = 1.5000000001
+    [[function.param.class]]
+    name = "whole number"
+    values = [0, 7, 8, { "$json" = "9007199254740992" }, { "$json" = "100000000000000000000000000001" }]
+    [[function.param.class]]
+    name = "float within tolerance"
+    values = [1.5000000001, 0.1000000000000001, 0.0, 1e300, 0.0, 2e-13]
+    [[function.param.class]]
+    name = "float outside tolerance"
+    values = [1.5001, 0.11, 1e-11]
+    [[function.param.class]]
+    name = "bool"
+    values = [true, false]
+    [[function.param.class]]
+    name = "string"
+    values = ["", "a", "1"]
+    [[function.param.class]]
+    name = "null"
+    values = [{ "$json" = "null" }]
+    [[function.param.class]]
+    name = "list"
+    values = [[], [1, 2.5, "x"], [1, 2.5]]
+    [[function.param.class]]
+    name = "dict"
+    values = [{}, { a = 1, b = [1.5000000001] }, { a = 1 }]
+
+  [[function.rule]]
+  name = "two whole numbers compare exactly"
+  when = { a = "whole number", b = "whole number" }
+  expect = "result"
+  [[function.rule]]
+  name = "a float within tolerance matches"
+  when = { a = "float", b = "float within tolerance" }
+  expect = "result"
+  [[function.rule]]
+  name = "a float outside tolerance differs"
+  when = { a = "float", b = "float outside tolerance" }
+  expect = "result"
+  [[function.rule]]
+  name = "a bool is not a number"
+  when = { a = "bool", b = "whole number" }
+  expect = "result"
+  [[function.rule]]
+  name = "a whole number against a float uses the tolerance"
+  when = { a = "whole number", b = "float within tolerance" }
+  expect = "result"
+  [[function.rule]]
+  name = "lists compare length, then items"
+  when = { a = "list", b = "list" }
+  expect = "result"
+  [[function.rule]]
+  name = "dicts compare keys, then values"
+  when = { a = "dict", b = "dict" }
+  expect = "result"
+  [[function.rule]]
+  name = "null equals only null"
+  when = { a = "null", b = "whole number" }
+  expect = "result"
+  [[function.rule]]
+  name = "a string against a number differs"
+  when = { a = "string", b = "whole number" }
+  expect = "result"
+
+  [[function.errorguess]]
+  args = [{ "$json" = "9007199254740993" }, { "$json" = "9007199254740992" }]
+  why = "2**53 + 1 and 2**53 are equal as floats; whole numbers compare exactly (CHANGELOG 0.2.0)"
+  [[function.errorguess]]
+  args = [{ "$json" = "1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000" }, 1e308]
+  why = "a whole number past the float range against a float is a mismatch, not a crash (CHANGELOG 0.2.0)"
+  [[function.errorguess]]
+  args = [1, 1.0]
+  why = "a whole number and an equal float"
+  [[function.errorguess]]
+  args = [true, 1]
+  why = "true is not 1"
+  [[function.errorguess]]
+  args = [0.0, 1e-12]
+  why = "the absolute tolerance, exactly at the edge"
+  [[function.errorguess]]
+  args = [0.0, 1.0000000000000002e-12]
+  why = "just past the absolute tolerance"
+  [[function.errorguess]]
+  args = [{ a = 1 }, { b = 1 }]
+  why = "a key only on one side: the path names the first key in sorted order"
+  [[function.errorguess]]
+  args = [{ b = 1, a = 2 }, { b = 2, a = 3 }]
+  why = "two keys differ: the sorted first one is reported"
+  [[function.errorguess]]
+  args = [[1, [2, [3]]], [1, [2, [4]]]]
+  why = "a deep path"
+  [[function.errorguess]]
+  args = [{ a = 1, b = 2, c = 3, d = 4 }, { a = 1, b = 2, c = 3, d = 5 }]
+  why = "a difference in the fourth key, after three equal ones"
+  [[function.errorguess]]
+  args = [{ "x at y" = 1 }, { "x at y" = 2 }]
+  why = "a key with the words ' at ' in it, which a later split on ' at ' could cut"
+
+# ---------------------------------------------------------------------------------------
+# judge(call, answer): the verdict on one answer
+[[function]]
+target = "documented:judge"
+source = "qa/oracle/documented.py"
+risk = { likelihood = 3, impact = 3 }
+
+  [[function.param]]
+  name = "call"
+  type = "dict"
+  nominal = { fn = "m:f", result = 3 }
+    [[function.param.class]]
+    name = "recorded result"
+    values = [{ fn = "m:f", result = 3 }, { fn = "m:f", result = [1.5, "a"] }, { fn = "m:f", result = { k = 1 } }]
+    [[function.param.class]]
+    name = "recorded null result"
+    values = [{ fn = "m:f" }]
+    [[function.param.class]]
+    name = "recorded error"
+    values = [{ fn = "m:f", error = "ValueError" }, { fn = "m:f", error = "KeyError" }]
+
+  [[function.param]]
+  name = "answer"
+  type = "any"
+  nominal = { result = 3 }
+    [[function.param.class]]
+    name = "same result"
+    values = [{ result = 3 }, { result = 3.0000000001 }]
+    [[function.param.class]]
+    name = "different result"
+    values = [{ result = 4 }, { result = "3" }, { result = [1.5, "b"] }]
+    [[function.param.class]]
+    name = "null result"
+    values = [{ "$json" = "{\"result\": null}" }]
+    [[function.param.class]]
+    name = "same error"
+    values = [{ error = "ValueError" }]
+    [[function.param.class]]
+    name = "other error"
+    values = [{ error = "TypeError" }, { error = "valueerror" }]
+    [[function.param.class]]
+    name = "unsupported"
+    values = [{ unsupported = true }]
+    [[function.param.class]]
+    name = "neither"
+    valid = false
+    values = [{}, { reslt = 3 }, [3], "3", 3]
+
+  [[function.rule]]
+  name = "a matching result matches"
+  when = { call = "recorded result", answer = "same result" }
+  expect = "result"
+  [[function.rule]]
+  name = "a different result is a value mismatch"
+  when = { call = "recorded result", answer = "different result" }
+  expect = "result"
+  [[function.rule]]
+  name = "an error where a result was recorded"
+  when = { call = "recorded result", answer = "same error" }
+  expect = "result"
+  [[function.rule]]
+  name = "a result where an error was recorded"
+  when = { call = "recorded error", answer = "same result" }
+  expect = "result"
+  [[function.rule]]
+  name = "the same exception name matches"
+  when = { call = "recorded error", answer = "same error" }
+  expect = "result"
+  [[function.rule]]
+  name = "another exception name, or another case, is an error mismatch"
+  when = { call = "recorded error", answer = "other error" }
+  expect = "result"
+  [[function.rule]]
+  name = "unsupported wins"
+  when = { call = "recorded error", answer = "unsupported" }
+  expect = "result"
+  [[function.rule]]
+  name = "an answer with neither is a protocol failure"
+  when = { call = "recorded result", answer = "neither" }
+  expect = "result"
+  [[function.rule]]
+  name = "a null result matches a recorded null"
+  when = { call = "recorded null result", answer = "null result" }
+  expect = "result"
+
+  [[function.errorguess]]
+  args = [{ fn = "m:f", result = 1 }, { unsupported = false, result = 1 }]
+  why = "unsupported false is not unsupported"
+  [[function.errorguess]]
+  args = [{ fn = "m:f", error = "E" }, { error = "E", result = 1 }]
+  why = "both error and result: the error is read"
+  [[function.errorguess]]
+  args = [{ fn = "m:f", result = 1 }, { error = 5 }]
+  why = "an exception name that is not a string"
+  [[function.errorguess]]
+  args = [{ fn = "m:f", error = "" }, { error = "" }]
+  why = "an empty exception name"
+
+# ---------------------------------------------------------------------------------------
+# match_rate(oks)
+[[function]]
+target = "documented:match_rate"
+source = "qa/oracle/documented.py"
+risk = { likelihood = 1, impact = 3 }
+
+  [[function.param]]
+  name = "oks"
+  type = "list"
+  nominal = [true, false, true]
+  min_len = 0
+  max_len = 6
+    [[function.param.class]]
+    name = "none"
+    values = [[]]
+    [[function.param.class]]
+    name = "all match"
+    values = [[true], [true, true, true]]
+    [[function.param.class]]
+    name = "none match"
+    values = [[false], [false, false]]
+    [[function.param.class]]
+    name = "some match"
+    values = [[true, false], [true, false, true], [false, true, true, true, true, true, true]]
+
+  [[function.rule]]
+  name = "no calls: 0"
+  when = { oks = "none" }
+  expect = "result"
+  [[function.rule]]
+  name = "all: 1"
+  when = { oks = "all match" }
+  expect = "result"
+  [[function.rule]]
+  name = "a share"
+  when = { oks = "some match" }
+  expect = "result"
+
+# ---------------------------------------------------------------------------------------
+# cluster(results)
+[[function]]
+target = "documented:cluster"
+source = "qa/oracle/documented.py"
+risk = { likelihood = 2, impact = 3 }
+
+  [[function.param]]
+  name = "results"
+  type = "list"
+  nominal = [{ fn = "m:f", ok = false, kind = "value", where = "$" }]
+    [[function.param.class]]
+    name = "no failures"
+    values = [[], [{ fn = "m:f", ok = true, kind = "match" }]]
+    [[function.param.class]]
+    name = "one group"
+    values = [[{ fn = "m:f", ok = false, kind = "value", where = "$" }, { fn = "m:f", ok = false, kind = "value", where = "$" }]]
+    [[function.param.class]]
+    name = "groups by function and kind"
+    values = [[{ fn = "m:b", ok = false, kind = "crash" }, { fn = "m:a", ok = false, kind = "unsupported" }, { fn = "m:a", ok = false, kind = "unsupported" }, { fn = "m:a", ok = false, kind = "crash" }]]
+    [[function.param.class]]
+    name = "errors by exception pair"
+    values = [[{ fn = "m:f", ok = false, kind = "error", error = "ValueError", got_error = "TypeError" }, { fn = "m:f", ok = false, kind = "error", got_error = "KeyError" }, { fn = "m:f", ok = false, kind = "error", error = "ValueError" }, { fn = "m:f", ok = false, kind = "error", error = "ValueError", got_error = "TypeError" }]]
+    [[function.param.class]]
+    name = "values by path"
+    values = [[{ fn = "m:f", ok = false, kind = "value", where = "$.a" }, { fn = "m:f", ok = false, kind = "value", where = "$[0]" }, { fn = "m:f", ok = false, kind = "value", where = "$.a" }]]
+    [[function.param.class]]
+    name = "ties"
+    values = [[{ fn = "m:z", ok = false, kind = "crash" }, { fn = "m:a", ok = false, kind = "value", where = "$" }, { fn = "m:a", ok = false, kind = "protocol" }]]
+
+  [[function.rule]]
+  name = "nothing failed: no groups"
+  when = { results = "no failures" }
+  expect = "result"
+  [[function.rule]]
+  name = "biggest group first"
+  when = { results = "groups by function and kind" }
+  expect = "result"
+  [[function.rule]]
+  name = "errors split by exception pair"
+  when = { results = "errors by exception pair" }
+  expect = "result"
+  [[function.rule]]
+  name = "equal sizes: by function, then kind"
+  when = { results = "ties" }
+  expect = "result"
+
+  [[function.errorguess]]
+  args = [[{ fn = "m:f", ok = false, kind = "value", where = "$.x at y" }, { fn = "m:f", ok = false, kind = "value", where = "$.q at y" }]]
+  why = "paths whose keys hold ' at ' must stay two groups"
+  [[function.errorguess]]
+  args = [[{ fn = "m:f", ok = false, kind = "value", where = "$" }, { fn = "m:f", ok = false, kind = "value", where = "$.a" }]]
+  why = "the whole value and one key are different places"
+
+# ---------------------------------------------------------------------------------------
+# parse_tape(text): load_tape on a file holding the text
+[[function]]
+target = "documented:parse_tape"
+source = "qa/oracle/documented.py"
+risk = { likelihood = 2, impact = 3 }
+
+  [[function.param]]
+  name = "text"
+  type = "str"
+  nominal = "{\"fn\": \"m:f\", \"args\": [1], \"result\": 2}\n"
+    [[function.param.class]]
+    name = "calls"
+    values = ["{\"fn\": \"m:f\", \"args\": [1], \"result\": 2}\n", "{\"fn\": \"m:f\"}\n{\"fn\": \"m:g\", \"error\": \"E\", \"kwargs\": {\"k\": 1}}", "{\"fn\": \"m:f\", \"state\": {\"m:X\": [1]}}\n"]
+    [[function.param.class]]
+    name = "blank lines"
+    values = ["", "\n\n", "  \n{\"fn\": \"m:f\"}\n \t\n"]
+    [[function.param.class]]
+    name = "raw line separators inside strings"
+    values = ["{\"fn\": \"m:f\", \"result\": \"a\u2028b\"}\n", "{\"fn\": \"m:f\", \"result\": \"a\u0085b\u2029c\"}\n", "{\"fn\": \"m:f\", \"result\": \"a\rb\"}\n"]
+    [[function.param.class]]
+    name = "not a call"
+    valid = false
+    values = ["not json\n", "[1, 2]\n", "{\"args\": []}\n", "{\"fn\": 3}\n", "{\"fn\": \"m:f\", \"args\": {}}\n", "{\"fn\": \"m:f\", \"error\": 5}\n"]
+
+  [[function.rule]]
+  name = "a call per line"
+  when = { text = "calls" }
+  expect = "result"
+  [[function.rule]]
+  name = "U+2028 and friends do not split a line"
+  when = { text = "raw line separators inside strings" }
+  expect = "result"
+  [[function.rule]]
+  name = "a line that is not a call"
+  when = { text = "not a call" }
+  expect = "error:ValidationError"
+
+# ---------------------------------------------------------------------------------------
+# is_sensitive(name)
+[[function]]
+target = "documented:is_sensitive"
+source = "qa/oracle/documented.py"
+risk = { likelihood = 2, impact = 3 }
+
+  [[function.param]]
+  name = "name"
+  type = "str"
+  nominal = "GITHUB_TOKEN"
+    [[function.param.class]]
+    name = "secret word"
+    values = ["GITHUB_TOKEN", "AWS_SECRET_ACCESS_KEY", "DB_PASSWORD", "OPENAI_API_KEY", "MY_APIKEY", "SESSION_ID", "COOKIE_JAR", "PRIVATE", "OAUTH", "passwd", "credentials"]
+    [[function.param.class]]
+    name = "ordinary"
+    values = ["PATH", "HOME", "LANG", "TOKE", "API-KEY", "", "ACCESS-KEY"]
+    [[function.param.class]]
+    name = "mixed case"
+    values = ["Api_Key", "sEsSiOn", "authorization"]
+    [[function.param.class]]
+    name = "non-ASCII"
+    values = ["T\u00d6KEN", "\u0131TOKEN", "PASS\u0057ORD"]
+
+  [[function.rule]]
+  name = "a secret word anywhere"
+  when = { name = "secret word" }
+  expect = "result"
+  [[function.rule]]
+  name = "any case"
+  when = { name = "mixed case" }
+  expect = "result"
+
+  [[function.errorguess]]
+  args = ["\u0130_TOKEN"]
+  why = "a dotted capital I before the word"
+  [[function.errorguess]]
+  args = ["S\u017fESSION"]
+  why = "a long s upper-cases to S"
+  [[function.errorguess]]
+  args = ["sessio\u0144"]
+  why = "a near miss"
+
+# ---------------------------------------------------------------------------------------
+# replay(calls, lines): a real replay against a child that answers with the scripted lines
+[[function]]
+target = "documented:replay"
+source = "qa/oracle/documented.py"
+risk = { likelihood = 3, impact = 3 }
+
+  [[function.param]]
+  name = "calls"
+  type = "list"
+  nominal = [{ fn = "m:f", result = 1 }, { fn = "m:f", error = "E" }]
+    [[function.param.class]]
+    name = "two calls"
+    values = [[{ fn = "m:f", result = 1 }, { fn = "m:f", error = "E" }]]
+    [[function.param.class]]
+    name = "calls with module state"
+    values = [[{ fn = "m:f", result = 1, state = { "m:SEEN" = [1, 2] } }, { fn = "m:f", error = "E", state = {} }]]
+    [[function.param.class]]
+    name = "no calls"
+    values = [[]]
+
+  [[function.param]]
+  name = "lines"
+  type = "list"
+  nominal = ["{\"result\": 1}", "{\"error\": \"E\"}"]
+    [[function.param.class]]
+    name = "right answers"
+    values = [["{\"result\": 1}", "{\"error\": \"E\"}"]]
+    [[function.param.class]]
+    name = "wrong answers"
+    values = [["{\"result\": 2}", "{\"unsupported\": true}"], ["{\"error\": \"E\"}", "{\"result\": 1}"]]
+    [[function.param.class]]
+    name = "not JSON, or not an object"
+    values = [["oops", "[1]"], ["", " "]]
+    [[function.param.class]]
+    name = "the port stops"
+    values = [["<exit>", "{\"error\": \"E\"}"], ["{\"result\": 1}", "<exit>"]]
+    [[function.param.class]]
+    name = "the port goes quiet"
+    values = [["<silent>", "{\"error\": \"E\"}"]]
+    [[function.param.class]]
+    name = "a line break inside an answer"
+    valid = false
+    values = [["{\"result\": 1}\n{\"result\": 2}", "x"], ["a\rb", "x"]]
+    [[function.param.class]]
+    name = "a line too few"
+    valid = false
+    values = [["{\"result\": 1}"]]
+
+  [[function.errorguess]]
+  args = [[], []]
+  why = "an empty tape: the port is started and stopped with nothing sent"
+
+  [[function.rule]]
+  name = "right answers match"
+  when = { calls = "two calls", lines = "right answers" }
+  expect = "result"
+  [[function.rule]]
+  name = "after an exit every call is a crash"
+  when = { calls = "two calls", lines = "the port stops" }
+  expect = "result"
+  [[function.rule]]
+  name = "after a silence every call is a crash"
+  when = { calls = "two calls", lines = "the port goes quiet" }
+  expect = "result"
+  [[function.rule]]
+  name = "a line that is not an answer is a protocol failure"
+  when = { calls = "two calls", lines = "not JSON, or not an object" }
+  expect = "result"
+  [[function.errorguess]]
+  args = [[{ fn = "m:f", result = { "m:SEEN" = [1] }, state = { "m:SEEN" = [1] } }, { fn = "m:f", result = "<no state>" }], ["<echo-state>", "<echo-state>"]]
+  why = "a call recorded with state sends it; one recorded without sends none"
+  [[function.errorguess]]
+  args = [[{ fn = "m:f", result = "<no state>", state = {} }], ["<echo-state>"]]
+  why = "an empty state is still sent"
+
+  [[function.rule]]
+  name = "module state is sent with the call and does not change the verdict"
+  when = { calls = "calls with module state", lines = "right answers" }
+  expect = "result"
+  [[function.rule]]
+  name = "scripted lines must be one line each"
+  when = { calls = "two calls", lines = "a line break inside an answer" }
+  expect = "error:ValueError"
+  [[function.rule]]
+  name = "one scripted line per call"
+  when = { calls = "two calls", lines = "a line too few" }
+  expect = "error:ValueError"
+
+
+# ---------------------------------------------------------------------------------------
+# record(steps, state): what a Recorder writes while steps call the toy module
+[[function]]
+target = "documented:record"
+source = "qa/oracle/documented.py"
+risk = { likelihood = 2, impact = 3 }
+
+  [[function.param]]
+  name = "steps"
+  type = "list"
+  nominal = [{ fn = "f", args = [1] }]
+    [[function.param.class]]
+    name = "plain calls"
+    values = [[{ fn = "f", args = [1] }, { fn = "f", args = ["a", 2] }, { fn = "f", args = [3], kwargs = { y = 4 } }], [{ fn = "f", kwargs = { x = 1 } }]]
+    [[function.param.class]]
+    name = "a nested call"
+    values = [[{ fn = "f", args = [-2] }, { fn = "f", args = [-1], kwargs = { y = 9 } }]]
+    [[function.param.class]]
+    name = "an exception"
+    values = [[{ fn = "f", args = ["boom"] }, { fn = "f", args = [] }, { fn = "twice", args = [{ a = 1 }] }]]
+    [[function.param.class]]
+    name = "results that do not survive JSON"
+    values = [[{ fn = "f", args = ["nan"] }, { fn = "f", args = ["surrogate"] }, { fn = "f", args = ["set"] }, { fn = "f", args = [1] }]]
+    [[function.param.class]]
+    name = "class and static methods"
+    values = [[{ fn = "make", args = [3] }, { fn = "twice", args = ["ab"] }, { fn = "twice", args = [2.5] }]]
+    [[function.param.class]]
+    name = "none"
+    values = [[]]
+    [[function.param.class]]
+    name = "an unknown function"
+    valid = false
+    values = [[{ fn = "g", args = [1] }]]
+
+  [[function.param]]
+  name = "state"
+  type = "bool"
+  nominal = false
+
+  [[function.rule]]
+  name = "each outermost call is kept with its arguments and result"
+  when = { steps = "plain calls" }
+  expect = "result"
+  [[function.rule]]
+  name = "a call made inside a recorded call is not kept"
+  when = { steps = "a nested call", state = "true" }
+  expect = "result"
+  [[function.rule]]
+  name = "an exception is kept by its type name"
+  when = { steps = "an exception" }
+  expect = "result"
+  [[function.rule]]
+  name = "values that do not survive JSON are skipped and counted"
+  when = { steps = "results that do not survive JSON", state = "true" }
+  expect = "result"
+  [[function.rule]]
+  name = "a classmethod's class is not recorded"
+  when = { steps = "class and static methods" }
+  expect = "result"
+
+# ---------------------------------------------------------------------------------------
+# roundtrip(calls): save_tape, then load_tape
+[[function]]
+target = "documented:roundtrip"
+source = "qa/oracle/documented.py"
+risk = { likelihood = 1, impact = 3 }
+
+  [[function.param]]
+  name = "calls"
+  type = "list"
+  nominal = [{ fn = "m:f", args = [1], result = 2 }]
+    [[function.param.class]]
+    name = "calls"
+    values = [[{ fn = "m:f", args = [1], result = 2 }, { fn = "m:g", kwargs = { k = "\u2028" }, error = "E", state = { "m:X" = [1] } }], []]
+    [[function.param.class]]
+    name = "not a call"
+    valid = false
+    values = [[{ args = [] }], [{ fn = "m:f", args = 3 }]]
+
+  [[function.rule]]
+  name = "calls come back as they went in"
+  when = { calls = "calls" }
+  expect = "result"
+  [[function.rule]]
+  name = "a call without a function name is refused"
+  when = { calls = "not a call" }
+  expect = "error:ValidationError"
+
+# ---------------------------------------------------------------------------------------
+# scrubbed(host, extra, keep): the environment a port gets
+[[function]]
+target = "documented:scrubbed"
+source = "qa/oracle/documented.py"
+risk = { likelihood = 2, impact = 3 }
+
+  [[function.param]]
+  name = "host"
+  type = "dict"
+  nominal = { PATH = "/bin", HOME = "/h", GH_TOKEN = "t", FOO = "1" }
+    [[function.param.class]]
+    name = "allowlisted and others"
+    values = [{ PATH = "/bin", HOME = "/h", GH_TOKEN = "t", FOO = "1" }, { LANG = "C", TZ = "UTC", AWS_SECRET_ACCESS_KEY = "k" }]
+    [[function.param.class]]
+    name = "empty"
+    values = [{}]
+
+  [[function.param]]
+  name = "extra"
+  type = "dict"
+  nominal = {}
+    [[function.param.class]]
+    name = "none"
+    values = [{}]
+    [[function.param.class]]
+    name = "plain and secret"
+    values = [{ A = 1, MY_SECRET = "s", PATH = "/override" }, { SESSION_ID = "x", B = true }]
+
+  [[function.param]]
+  name = "keep"
+  type = "list"
+  nominal = []
+    [[function.param.class]]
+    name = "none"
+    values = [[]]
+    [[function.param.class]]
+    name = "kept names"
+    values = [["FOO"], ["GH_TOKEN", "FOO", "MISSING"]]
+
+  [[function.rule]]
+  name = "only the allowlist passes by default"
+  when = { host = "allowlisted and others", extra = "none", keep = "none" }
+  expect = "result"
+  [[function.rule]]
+  name = "a kept name passes unless it looks like a secret"
+  when = { host = "allowlisted and others", keep = "kept names" }
+  expect = "result"
+  [[function.rule]]
+  name = "extra values pass, as text, unless secret"
+  when = { extra = "plain and secret" }
+  expect = "result"
+
+# ---------------------------------------------------------------------------------------
+# wrap(prefix, argv): the argv a PrefixRunner starts
+[[function]]
+target = "documented:wrap"
+source = "qa/oracle/documented.py"
+risk = { likelihood = 1, impact = 3 }
+
+  [[function.param]]
+  name = "prefix"
+  type = "any"
+  nominal = "bwrap --ro-bind / / --"
+    [[function.param.class]]
+    name = "a shell string"
+    values = ["bwrap --ro-bind / / --", "firejail --quiet --net=none --", "docker run -v '/a b:/w' img"]
+    [[function.param.class]]
+    name = "a list of words"
+    values = [["firejail", "--quiet"]]
+    [[function.param.class]]
+    name = "empty"
+    valid = false
+    values = ["", "   ", []]
+
+  [[function.param]]
+  name = "argv"
+  type = "list"
+  nominal = ["./port", "--flag"]
+
+  [[function.rule]]
+  name = "an empty prefix is refused"
+  when = { prefix = "empty" }
+  expect = "error:ValueError"
+  [[function.rule]]
+  name = "a string is split like a shell would"
+  when = { prefix = "a shell string" }
+  expect = "result"
+
+# ---------------------------------------------------------------------------------------
+# The replay session as a state machine: no session -> alive -> dead. A port that exits or
+# goes quiet leaves the session dead, and every later call is a crash.
+
+[[machine]]
+name = "replay session"
+initial = "none"
+states = ["none", "alive", "dead"]
+reset = { fn = "documented:session_reset" }
+
+  [[machine.transition]]
+  from = "none"
+  event = "send without a session"
+  to = "none"
+  call = { fn = "documented:session_send", args = [{ fn = "m:f", result = 1 }, "{\"result\": 1}"], expect = "error:RuntimeError" }
+  [[machine.transition]]
+  from = "none"
+  event = "start"
+  to = "alive"
+  call = { fn = "documented:session_start" }
+  [[machine.transition]]
+  from = "alive"
+  event = "a right answer"
+  to = "alive"
+  call = { fn = "documented:session_send", args = [{ fn = "m:f", result = 1 }, "{\"result\": 1}"] }
+  [[machine.transition]]
+  from = "alive"
+  event = "a wrong answer"
+  to = "alive"
+  call = { fn = "documented:session_send", args = [{ fn = "m:f", result = 1 }, "{\"result\": 2}"] }
+  [[machine.transition]]
+  from = "alive"
+  event = "a line that is not JSON"
+  to = "alive"
+  call = { fn = "documented:session_send", args = [{ fn = "m:f", result = 1 }, "nope"] }
+  [[machine.transition]]
+  from = "alive"
+  event = "the port exits"
+  to = "dead"
+  call = { fn = "documented:session_send", args = [{ fn = "m:f", result = 1 }, "<exit>"] }
+  [[machine.transition]]
+  from = "alive"
+  event = "the port goes quiet"
+  to = "dead"
+  call = { fn = "documented:session_send", args = [{ fn = "m:f", result = 1 }, "<silent>"] }
+  [[machine.transition]]
+  from = "dead"
+  event = "a right answer after death"
+  to = "dead"
+  call = { fn = "documented:session_send", args = [{ fn = "m:f", result = 1 }, "{\"result\": 1}"] }
+  [[machine.transition]]
+  from = "dead"
+  event = "start again"
+  to = "alive"
+  call = { fn = "documented:session_start" }
+  [[machine.transition]]
+  from = "alive"
+  event = "reset"
+  to = "none"
+  call = { fn = "documented:session_reset" }
+
+# ---------------------------------------------------------------------------------------
+# Use cases: what a person does with a port.
+
+[[usecase]]
+name = "replay a tape, read the match rate and the groups"
+steps = [
+  { fn = "documented:parse_tape", args = ["{\"fn\": \"m:f\", \"args\": [1], \"result\": 2}\n{\"fn\": \"m:f\", \"args\": [0], \"error\": \"ZeroDivisionError\"}\n"], expect = "result" },
+  { fn = "documented:replay", args = [[{ fn = "m:f", result = 2 }, { fn = "m:f", error = "ZeroDivisionError" }], ["{\"result\": 2.0000000001}", "{\"result\": 0}"]], expect = "result" },
+  { fn = "documented:match_rate", args = [[true, false]], expect = "result" },
+  { fn = "documented:cluster", args = [[{ fn = "m:f", ok = true, kind = "match" }, { fn = "m:f", ok = false, kind = "error", error = "ZeroDivisionError" }]], expect = "result" },
+]
+
+[[usecase]]
+name = "a port that crashes half way"
+steps = [
+  { fn = "documented:session_start", expect = "result" },
+  { fn = "documented:session_send", args = [{ fn = "m:f", result = 1 }, "{\"result\": 1}"], expect = "result" },
+  { fn = "documented:session_send", args = [{ fn = "m:g", result = [1, 2] }, "{\"result\": [1, 3]}"], expect = "result" },
+  { fn = "documented:session_send", args = [{ fn = "m:h", error = "KeyError" }, "<exit>"], expect = "result" },
+  { fn = "documented:session_send", args = [{ fn = "m:h", error = "KeyError" }, "{\"error\": \"KeyError\"}"], expect = "result" },
+  { fn = "documented:session_reset", expect = "result" },
+]
+
+[[usecase]]
+name = "check which variables reach the port"
+steps = [
+  { fn = "documented:is_sensitive", args = ["PATH"], expect = "result" },
+  { fn = "documented:is_sensitive", args = ["NPM_TOKEN"], expect = "result" },
+  { fn = "documented:is_sensitive", args = ["HOME"], expect = "result" },
+]
+
+# ---------------------------------------------------------------------------------------
+# Defect patterns: pgchangeling's own history (CHANGELOG.md) and known bug classes.
+
+[[pattern]]
+name = "whole numbers compare exactly (CHANGELOG 0.2.0, Fixed)"
+class = "bigint"
+why = "Before 0.2.0 two whole numbers went through the float tolerance, so 2**53 + 1 matched 2**53."
+cases = [
+  { fn = "documented:close", args = [{ "$json" = "9007199254740993" }, { "$json" = "9007199254740992" }] },
+  { fn = "documented:close", args = [{ "$json" = "18446744073709551616" }, { "$json" = "18446744073709551617" }] },
+  { fn = "documented:close", args = [{ "$json" = "-9223372036854775809" }, { "$json" = "-9223372036854775809" }] },
+  { fn = "documented:close", args = [[{ "$json" = "9007199254740993" }], [{ "$json" = "9007199254740992" }]] },
+  { fn = "documented:judge", args = [{ fn = "m:f", result = { "$json" = "9007199254740993" } }, { result = { "$json" = "9007199254740992" } }] },
+]
+
+[[pattern]]
+name = "a whole number past the float range against a float (CHANGELOG 0.2.0, Fixed)"
+class = "float"
+why = "Comparing 10**400 with a float raised OverflowError and crashed the replay."
+cases = [
+  { fn = "documented:close", args = [{ "$json" = "1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000" }, 1.0] },
+  { fn = "documented:close", args = [1.0, { "$json" = "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000" }] },
+  { fn = "documented:judge", args = [{ fn = "m:f", result = 1.5 }, { result = { "$json" = "100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000" } }] },
+]
+
+[[pattern]]
+name = "float tolerance: relative 1e-9, absolute 1e-12 (README Limits)"
+class = "float"
+why = "Rounding and the two tolerances are the usual place a comparison goes wrong."
+cases = [
+  { fn = "documented:close", args = [0.1, 0.30000000000000004] },
+  { fn = "documented:close", args = [0.30000000000000004, 0.3] },
+  { fn = "documented:close", args = [1e9, 1000000001.0] },
+  { fn = "documented:close", args = [1e9, 1000000000.9] },
+  { fn = "documented:close", args = [-0.0, 0.0] },
+  { fn = "documented:close", args = [5e-324, 0.0] },
+  { fn = "documented:close", args = [1.7976931348623157e308, 1.7976931348623155e308] },
+  { fn = "documented:close", args = [-1.0, 1.0] },
+  { fn = "documented:close", args = [1.0, 1.000000005] },
+  { fn = "documented:close", args = [1.0, 1.0000000009] },
+  { fn = "documented:close", args = [100.0, 100.0000005] },
+]
+
+[[pattern]]
+name = "true and false are not equal, nor 1 and 0"
+class = "bigint"
+why = "In Python True == 1 and bool is a subclass of int; JSON true is not the number 1."
+cases = [
+  { fn = "documented:close", args = [true, false] },
+  { fn = "documented:close", args = [false, true] },
+  { fn = "documented:close", args = [[true], [true]] },
+  { fn = "documented:close", args = [false, 0] },
+]
+
+[[pattern]]
+name = "tapes split on \\n only (load_tape)"
+class = "unicode"
+why = "str.splitlines() also breaks on U+0085, U+2028, U+2029, \\r, \\v, \\f and U+001C to U+001E; a recorded string may hold them raw."
+cases = [
+  { fn = "documented:parse_tape", args = ["{\"fn\": \"m:f\", \"result\": \"\u000b\u000c\u001c\u001d\u001e\"}\n"] },
+  { fn = "documented:parse_tape", args = ["{\"fn\": \"m:f\", \"result\": \"\u2029\"}\r\n{\"fn\": \"m:g\"}"] },
+  { fn = "documented:parse_tape", args = ["\ufeff{\"fn\": \"m:f\"}\n"] },
+  { fn = "documented:parse_tape", args = ["{\"fn\": \"m:\u00e9\", \"args\": [\"\U0001d11e\"]}\n"] },
+]
+
+[[pattern]]
+name = "secret names in any case and script"
+class = "locale"
+why = "Upper-casing is locale-free in Python, but dotless i, long s and the like change under it."
+cases = [
+  { fn = "documented:is_sensitive", args = ["\u0131token"] },
+  { fn = "documented:is_sensitive", args = ["toKen"] },
+  { fn = "documented:is_sensitive", args = ["\u017fecret"] },
+  { fn = "documented:is_sensitive", args = ["passwor\u0111"] },
+  { fn = "documented:is_sensitive", args = ["AUTH\u200b"] },
+]
+
+[[pattern]]
+name = "the secret-name regex on long names"
+class = "regex"
+why = "The name is searched with an alternation; a long name must not be slow."
+cases = [
+  { fn = "documented:is_sensitive", args = ["AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA_TOKEN"] },
+  { fn = "documented:is_sensitive", args = ["API_API_API_API_API_API_API_API_API_API_API_API_API_API_API_API_API_API_API_API_"] },
+]
+
+[[pattern]]
+name = "error names compare exactly, by name only (README Limits)"
+class = "unicode"
+why = "Case, whitespace and look-alike letters in an exception name must not match."
+cases = [
+  { fn = "documented:judge", args = [{ fn = "m:f", error = "ValueError" }, { error = "ValueError " }] },
+  { fn = "documented:judge", args = [{ fn = "m:f", error = "ValueError" }, { error = "Valu\u0435Error" }] },
+  { fn = "documented:judge", args = [{ fn = "m:f", error = "\u00c9rror" }, { error = "\u00c9rror" }] },
+]
+
+# ---------------------------------------------------------------------------------------
+# Surviving mutants (pgchangeling mutate over port_src, driven by every tape), each with why no
+# tape can kill it. The others that survived the first run got cases (record, roundtrip,
+# scrubbed, wrap, the state echo, the tolerance and bool patterns) and are killed.
+[[survivor]]
+where = "src/pgchangeling/__init__.py:124"
+change = "'+' -> '-'"
+class = "equivalent"
+why = "The nesting depth only feeds a truth test (if depth:); 0 + 1 and 0 - 1 are both truthy and the depth is restored in finally, so outermost and nested calls are told apart as before."
+[[survivor]]
+where = "src/pgchangeling/__init__.py:124"
+change = "'1' -> '2'"
+class = "equivalent"
+why = "The nesting depth only feeds a truth test (if depth:); 1 and 2 are both truthy and the depth is restored in finally, so outermost and nested calls are told apart as before."
+[[survivor]]
+where = "src/pgchangeling/__init__.py:228"
+change = "'1' -> '2'"
+class = "equivalent"
+why = "bufsize only sets the pipes' buffering; replay() flushes after every request and reads whole lines, so no answer depends on it."
+[[survivor]]
+where = "src/pgchangeling/__init__.py:228"
+change = "'1' -> '0'"
+class = "equivalent"
+why = "bufsize only sets the pipes' buffering; replay() flushes after every request and reads whole lines, so no answer depends on it."
+[[survivor]]
+where = "src/pgchangeling/__init__.py:234"
+change = "'or' -> 'and'"
+class = "equivalent"
+why = "In the bool branch, two bools of the same type that are equal are the same object (True and False are singletons), so a is b and (a == b and type(a) is type(b)) are always both true or both false, and or and and agree."
+[[survivor]]
+where = "src/pgchangeling/__init__.py:253"
+change = "'True' -> 'False'"
+class = "equivalent"
+why = "The lists' lengths are compared on the line before, so zip() over two lists of equal length gives the same pairs with or without strict."
+[[survivor]]
+where = "src/pgchangeling/__init__.py:284"
+change = "'and' -> 'or'"
+class = "equivalent"
+why = "Adapter.start() opens both pipes, so both conditions of the assert are always true and and/or agree."
+[[survivor]]
+where = "src/pgchangeling/__init__.py:293"
+change = "'True' -> 'False'"
+class = "equivalent"
+why = "The reader thread ends when the port's stdout closes, which the finally block makes sure of (it kills the port and waits for it), so whether the thread is a daemon changes no answer."

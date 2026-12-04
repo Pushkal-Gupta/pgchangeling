@@ -1,0 +1,456 @@
+{
+  "package": "slugs-port",
+  "version": "0.0.0",
+  "language": "python",
+  "upstream": {
+    "package": "slugs",
+    "version": "0.0.0"
+  },
+  "techniques": [
+    {
+      "id": "ep",
+      "family": "black",
+      "applies": true,
+      "why_not": "",
+      "side": "both",
+      "cases": 21,
+      "passed": 15,
+      "tape": "shadow/qa/ep.jsonl",
+      "metric": {
+        "name": "cases matching the original",
+        "hit": 15,
+        "total": 21
+      },
+      "bar": "every generated case runs on the original, meets any outcome the spec states, and the port gives the same answer",
+      "ok": false,
+      "notes": "mismatch slugs:slugify args [\"a  b\"]: value differs at $\nmismatch slugs:slugify args [\" lead\"]: value differs at $\nmismatch slugs:slugify args [\"trail \"]: value differs at $\nmismatch slugs:slugify args [\"tab\\tsep\"]: value differs at $\nmismatch slugs:ratio args [6, 0]: error expected ZeroDivisionError, got ValueError\nand 1 more mismatch(es)"
+    },
+    {
+      "id": "bva",
+      "family": "black",
+      "applies": true,
+      "why_not": "",
+      "side": "both",
+      "cases": 13,
+      "passed": 13,
+      "tape": "shadow/qa/bva.jsonl",
+      "metric": {
+        "name": "cases matching the original",
+        "hit": 13,
+        "total": 13
+      },
+      "bar": "every generated case runs on the original, meets any outcome the spec states, and the port gives the same answer",
+      "ok": true,
+      "notes": ""
+    },
+    {
+      "id": "decision",
+      "family": "black",
+      "applies": true,
+      "why_not": "",
+      "side": "both",
+      "cases": 4,
+      "passed": 2,
+      "tape": "shadow/qa/decision.jsonl",
+      "metric": {
+        "name": "cases matching the original",
+        "hit": 2,
+        "total": 4
+      },
+      "bar": "every generated case runs on the original, meets any outcome the spec states, and the port gives the same answer",
+      "ok": false,
+      "notes": "mismatch slugs:slugify args [\"a  b\"]: value differs at $\nmismatch slugs:ratio args [6, 0]: error expected ZeroDivisionError, got ValueError"
+    },
+    {
+      "id": "state",
+      "family": "black",
+      "applies": false,
+      "why_not": "The quickstart functions keep no state between calls, so there are no states or transitions to walk.",
+      "side": "both",
+      "cases": 0,
+      "passed": 0,
+      "tape": "",
+      "metric": {
+        "name": "",
+        "hit": 0,
+        "total": 0
+      },
+      "bar": "",
+      "ok": false,
+      "notes": ""
+    },
+    {
+      "id": "usecase",
+      "family": "black",
+      "applies": true,
+      "why_not": "",
+      "side": "both",
+      "cases": 2,
+      "passed": 1,
+      "tape": "shadow/qa/usecase.jsonl",
+      "metric": {
+        "name": "cases matching the original",
+        "hit": 1,
+        "total": 2
+      },
+      "bar": "every generated case runs on the original, meets any outcome the spec states, and the port gives the same answer",
+      "ok": false,
+      "notes": "mismatch slugs:slugify args [\"Release Notes  2026\"]: value differs at $"
+    },
+    {
+      "id": "errorguess",
+      "family": "black",
+      "applies": true,
+      "why_not": "",
+      "side": "both",
+      "cases": 31,
+      "passed": 28,
+      "tape": "shadow/qa/errorguess.jsonl",
+      "metric": {
+        "name": "cases matching the original",
+        "hit": 28,
+        "total": 31
+      },
+      "bar": "every generated case runs on the original, meets any outcome the spec states, and the port gives the same answer",
+      "ok": false,
+      "notes": "1 case(s) excluded because the original's arguments or result cannot be written to a JSON tape (inf, NaN, bytes, objects): slugs:ratio guess b=5e-324\nmismatch slugs:slugify args [\" \"]: value differs at $\nmismatch slugs:slugify args [\"x\\r\\n\"]: value differs at $\nmismatch slugs:ratio args [6, -0.0]: error expected ZeroDivisionError, got ValueError"
+    },
+    {
+      "id": "pairwise",
+      "family": "black",
+      "applies": true,
+      "why_not": "",
+      "side": "both",
+      "cases": 16,
+      "passed": 10,
+      "tape": "shadow/qa/pairwise.jsonl",
+      "metric": {
+        "name": "value pairs covered by the rows",
+        "hit": 16,
+        "total": 16
+      },
+      "bar": "every generated case runs on the original, meets any outcome the spec states, and the port gives the same answer",
+      "ok": false,
+      "notes": "the rows cover 16 of 16 value pairs\nmismatch slugs:slugify args [\"a  b\", \"-\"]: value differs at $\nmismatch slugs:slugify args [\"a  b\", \"_\"]: value differs at $\nmismatch slugs:ratio args [0.0, 0]: error expected ZeroDivisionError, got ValueError\nmismatch slugs:ratio args [-1000001.0, 0]: error expected ZeroDivisionError, got ValueError\nmismatch slugs:ratio args [1000001.0, 0]: error expected ZeroDivisionError, got ValueError\nand 1 more mismatch(es)"
+    },
+    {
+      "id": "fuzz",
+      "family": "black",
+      "applies": true,
+      "why_not": "",
+      "side": "both",
+      "cases": 195,
+      "passed": 121,
+      "tape": "shadow/qa/fuzz.jsonl",
+      "metric": {
+        "name": "cases matching the original",
+        "hit": 121,
+        "total": 195
+      },
+      "bar": "every generated case runs on the original, meets any outcome the spec states, and the port gives the same answer",
+      "ok": false,
+      "notes": "seed 0, 100 case(s) per function\nminimal failing case for slugs:slugify (value): args [\" \"] kwargs {}\nminimal failing case for slugs:ratio (error): args [0.0, 0.0] kwargs {}\n5 case(s) excluded because the original's arguments or result cannot be written to a JSON tape (inf, NaN, bytes, objects): slugs:ratio fuzz 1, slugs:ratio fuzz 4, slugs:ratio fuzz 7 ...\nmismatch slugs:slugify args [\" lea\\u00e9d\"]: value differs at $\nmismatch slugs:slugify args [\"9 \", \"-\"]: value differs at $\nmismatch slugs:slugify args [\"\\\\:,\\u0300\\\\\\u00a0\\uff21\\u00e9Z\\t1\\uff21\\n.:b\\\\1;\\u00df-\\n: value differs at $\nmismatch slugs:slugify args [\"\\\"\\u00e9\\u0130/ a\\u2028Z\\nc\\\\9:\\u0660\\u00e9'\", \"--\"]: value differs at $\nmismatch slugs:slugify args [\"\\n -\\u0130ZYZ.;\"]: value differs at $\nand 69 more mismatch(es)"
+    },
+    {
+      "id": "statement",
+      "family": "white",
+      "applies": true,
+      "why_not": "",
+      "side": "both",
+      "cases": 413,
+      "passed": 413,
+      "tape": "shadow/qa/*.jsonl",
+      "metric": {
+        "name": "lines of the ported functions run on the original",
+        "hit": 2,
+        "total": 2
+      },
+      "bar": "Every reachable line of each ported function runs on the original under the tapes, or is listed with a reason; the port's unreached lines are listed.",
+      "ok": true,
+      "notes": "2 of 2 lines of the ported functions run on the original. On the port (coverage.py --branch): 19 of 34 lines, 5 of 6 branches; 15 unreached block(s) listed in the detail. Detail: qa/white/statement.json."
+    },
+    {
+      "id": "branch",
+      "family": "white",
+      "applies": true,
+      "why_not": "",
+      "side": "both",
+      "cases": 413,
+      "passed": 413,
+      "tape": "shadow/qa/*.jsonl",
+      "metric": {
+        "name": "branches of the ported functions taken on the original",
+        "hit": 0,
+        "total": 0
+      },
+      "bar": "Every branch of each ported function is taken on the original, or listed with a reason; the port's branch coverage is reported where its tool has it.",
+      "ok": true,
+      "notes": "0 of 0 branches of the ported functions taken on the original. The ported functions have none, so the bar holds with nothing to measure. On the port (coverage.py --branch): 19 of 34 lines, 5 of 6 branches; 15 unreached block(s) listed in the detail. Detail: qa/white/branch.json."
+    },
+    {
+      "id": "path",
+      "family": "white",
+      "applies": true,
+      "why_not": "",
+      "side": "original",
+      "cases": 413,
+      "passed": 413,
+      "tape": "shadow/qa/*.jsonl",
+      "metric": {
+        "name": "basis paths taken (V = cyclomatic complexity per function)",
+        "hit": 2,
+        "total": 2
+      },
+      "bar": "Each ported function's basis set (V linearly independent paths, McCabe) is taken, or each path not taken is listed with a reason. Full path coverage is infinite once a loop can repeat, so the basis set is the measure.",
+      "ok": true,
+      "notes": "2 of 2 basis paths taken (V = cyclomatic complexity per function). 81 call(s) left through an exception or a finally block and are not counted as paths. Detail: qa/white/path.json."
+    },
+    {
+      "id": "condition",
+      "family": "white",
+      "applies": true,
+      "why_not": "",
+      "side": "original",
+      "cases": 413,
+      "passed": 413,
+      "tape": "shadow/qa/*.jsonl",
+      "metric": {
+        "name": "condition outcomes seen (each atomic condition true and false)",
+        "hit": 0,
+        "total": 0
+      },
+      "bar": "Every atomic condition in the ported functions is seen both true and false on the original, or listed with a reason.",
+      "ok": true,
+      "notes": "0 of 0 condition outcomes seen (each atomic condition true and false). The ported functions have none, so the bar holds with nothing to measure. Detail: qa/white/condition.json."
+    },
+    {
+      "id": "mcc",
+      "family": "white",
+      "applies": true,
+      "why_not": "",
+      "side": "original",
+      "cases": 413,
+      "passed": 413,
+      "tape": "shadow/qa/*.jsonl",
+      "metric": {
+        "name": "condition combinations seen (short-circuit vectors, decisions with at most 4 conditions)",
+        "hit": 0,
+        "total": 0
+      },
+      "bar": "Every feasible combination of condition values (as Python's short-circuit evaluation can produce them) is seen for each decision with at most 4 conditions, or listed with a reason; larger decisions are reported.",
+      "ok": true,
+      "notes": "0 of 0 condition combinations seen (short-circuit vectors, decisions with at most 4 conditions). The ported functions have none, so the bar holds with nothing to measure. A vector shows T, F or - (not evaluated) per condition. Detail: qa/white/mcc.json."
+    },
+    {
+      "id": "mcdc",
+      "family": "white",
+      "applies": true,
+      "why_not": "",
+      "side": "original",
+      "cases": 413,
+      "passed": 413,
+      "tape": "shadow/qa/*.jsonl",
+      "metric": {
+        "name": "conditions shown to independently affect their decision",
+        "hit": 0,
+        "total": 0
+      },
+      "bar": "Each atomic condition has an independence pair on the original: unique-cause MC/DC (other conditions equal, short-circuited ones as don't-care), else masking MC/DC; or it is listed with a reason. Measured on the original only.",
+      "ok": true,
+      "notes": "0 of 0 conditions shown to independently affect their decision. The ported functions have none, so the bar holds with nothing to measure. 0 unique-cause, 0 masking. Measured on the original only: no MC/DC tool for the port's language is wired in. Detail: qa/white/mcdc.json."
+    },
+    {
+      "id": "loop",
+      "family": "white",
+      "applies": true,
+      "why_not": "",
+      "side": "original",
+      "cases": 413,
+      "passed": 413,
+      "tape": "shadow/qa/*.jsonl",
+      "metric": {
+        "name": "loop iteration classes reached (0, 1, 2, many)",
+        "hit": 0,
+        "total": 0
+      },
+      "bar": "Each for and while loop in the ported functions runs 0, 1, 2 and many (3 or more) times on the original where feasible; an infeasible class is listed with a reason. Comprehensions are not counted as loops.",
+      "ok": true,
+      "notes": "0 of 0 loop iteration classes reached (0, 1, 2, many). The ported functions have none, so the bar holds with nothing to measure. Most iterations seen in one entry: 0. Detail: qa/white/loop.json."
+    },
+    {
+      "id": "dataflow",
+      "family": "white",
+      "applies": true,
+      "why_not": "",
+      "side": "original",
+      "cases": 413,
+      "passed": 413,
+      "tape": "shadow/qa/*.jsonl",
+      "metric": {
+        "name": "def-use pairs exercised (all-uses: c-uses, and p-uses per branch)",
+        "hit": 4,
+        "total": 4
+      },
+      "bar": "All-uses: every def-use pair of a local variable in the ported functions is exercised on the original, or listed with a reason (all-defs follows).",
+      "ok": true,
+      "notes": "4 of 4 def-use pairs exercised (all-uses: c-uses, and p-uses per branch). All-defs: 4 of 4 definitions reach a use. Detail: qa/white/dataflow.json."
+    },
+    {
+      "id": "mutation",
+      "family": "white",
+      "applies": true,
+      "why_not": "",
+      "side": "port",
+      "cases": 5,
+      "passed": 3,
+      "tape": "shadow/qa/*.jsonl",
+      "metric": {
+        "name": "mutants killed",
+        "hit": 3,
+        "total": 5
+      },
+      "bar": "the mutation score is reported and every surviving mutant is classified as equivalent or unreachable with a reason",
+      "ok": false,
+      "notes": "5 mutant(s): 3 killed, 2 survived, 0 unviable, 0 timed out; score 60.0%\nUNCLASSIFIED survivor port.py:16 '0' -> '1'\nUNCLASSIFIED survivor port.py:27 'True' -> 'False'"
+    },
+    {
+      "id": "static",
+      "family": "white",
+      "applies": true,
+      "why_not": "",
+      "side": "port",
+      "cases": 2,
+      "passed": 0,
+      "tape": "",
+      "metric": {
+        "name": "open findings (of all findings)",
+        "hit": 13,
+        "total": 13
+      },
+      "bar": "Zero findings at the strict setting on the port, or each one suppressed with a reason; every tool ran.",
+      "ok": false,
+      "notes": "13 open finding(s) of 13. ruff ANN201 port.py:11 Missing return type annotation for public function `slugify` ruff ANN001 port.py:11 Missing type annotation for function argument `text` ruff ANN001 port.py:11 Missing type annotation for function argument `sep` ruff E501 port.py:12 Line too long (92 > 88) ruff ANN201 port.py:15 Missing return type annotation for public function `ratio` ruff ANN001 port.py:15 Missing type annotation for function argument `a` ruff ANN001 port.py:15 Missing type annotation for function argument `b` ruff EM101 port.py:17 Exception must not use a string literal, assign to variable first And 5 more. Tools: ruff ruff 0.17.6, mypy mypy 2.4.1 (compiled: yes). Detail: qa/white/static.json."
+    },
+    {
+      "id": "matrix",
+      "family": "gray",
+      "applies": true,
+      "why_not": "",
+      "side": "both",
+      "cases": 2,
+      "passed": 0,
+      "tape": "",
+      "metric": {
+        "name": "functions at the depth their risk requires",
+        "hit": 0,
+        "total": 2
+      },
+      "bar": "each function has at least the cases its risk level requires (low 5, medium 20, high 50), and every one of them matches",
+      "ok": false,
+      "notes": "slugs:slugify risk 3x2=6 high: needs 50, has 234, 175 match (SHORT)\nslugs:ratio risk 2x3=6 high: needs 50, has 179, 129 match (SHORT)"
+    },
+    {
+      "id": "regression",
+      "family": "gray",
+      "applies": true,
+      "why_not": "",
+      "side": "both",
+      "cases": 413,
+      "passed": 304,
+      "tape": "shadow/qa/*.jsonl",
+      "metric": {
+        "name": "calls matching on every tape",
+        "hit": 304,
+        "total": 413
+      },
+      "bar": "the impacted functions' calls replay first, then every tape replays, and every call matches",
+      "ok": false,
+      "notes": "no release tag yet: every function counts as impacted\nimpacted: slugs:slugify, slugs:ratio\nimpacted first: 304 of 413 call(s) match\nshadow/qa/decision.jsonl: 2 mismatch(es), first slugs:slugify value differs at $\nshadow/qa/ep.jsonl: 6 mismatch(es), first slugs:slugify value differs at $\nshadow/qa/errorguess.jsonl: 3 mismatch(es), first slugs:slugify value differs at $\nshadow/qa/fuzz-min.jsonl: 2 mismatch(es), first slugs:slugify value differs at $\nshadow/qa/fuzz.jsonl: 74 mismatch(es), first slugs:slugify value differs at $\nshadow/qa/oat.jsonl: 6 mismatch(es), first slugs:slugify value differs at $\nshadow/qa/pairwise.jsonl: 6 mismatch(es), first slugs:slugify value differs at $\nshadow/qa/pattern.jsonl: 9 mismatch(es), first slugs:slugify value differs at $\nshadow/qa/usecase.jsonl: 1 mismatch(es), first slugs:slugify value differs at $\nthen everything: 304 of 413 call(s) on 10 tape(s) match"
+    },
+    {
+      "id": "pattern",
+      "family": "gray",
+      "applies": true,
+      "why_not": "",
+      "side": "both",
+      "cases": 111,
+      "passed": 102,
+      "tape": "shadow/qa/pattern.jsonl",
+      "metric": {
+        "name": "cases matching the original",
+        "hit": 102,
+        "total": 111
+      },
+      "bar": "every generated case runs on the original and the port gives the same answer",
+      "ok": false,
+      "notes": "1 case(s) excluded because the original's arguments or result cannot be written to a JSON tape (inf, NaN, bytes, objects): slugs:ratio float: b=5e-324\nmismatch slugs:slugify args [\"a\\n\"]: value differs at $\nmismatch slugs:slugify args [\"line1\\nline2\"]: value differs at $\nmismatch slugs:slugify args [\"\\u00a0x\\u00a0\"]: value differs at $\nmismatch slugs:slugify args [\"\\t\\u000b\\f\"]: value differs at $\nmismatch slugs:slugify args [\"a\\r\\nb\"]: value differs at $\nand 4 more mismatch(es)"
+    },
+    {
+      "id": "oat",
+      "family": "gray",
+      "applies": true,
+      "why_not": "",
+      "side": "both",
+      "cases": 18,
+      "passed": 12,
+      "tape": "shadow/qa/oat.jsonl",
+      "metric": {
+        "name": "cases matching the original",
+        "hit": 12,
+        "total": 18
+      },
+      "bar": "every generated case runs on the original, meets any outcome the spec states, and the port gives the same answer",
+      "ok": false,
+      "notes": "slugs:slugify: L9, 9 runs for levels [3, 2]\nslugs:ratio: L9, 9 runs for levels [3, 2]\nmismatch slugs:slugify args [\"a  b\", \"-\"]: value differs at $\nmismatch slugs:slugify args [\"a  b\", \"_\"]: value differs at $\nmismatch slugs:slugify args [\"a  b\", \"-\"]: value differs at $\nmismatch slugs:ratio args [1000001.0, 0]: error expected ZeroDivisionError, got ValueError\nmismatch slugs:ratio args [-1000001.0, 0]: error expected ZeroDivisionError, got ValueError\nand 1 more mismatch(es)"
+    },
+    {
+      "id": "artifact",
+      "family": "gray",
+      "applies": false,
+      "why_not": "The quickstart port is a single script with no package metadata, so there is no release artifact to build or install.",
+      "side": "both",
+      "cases": 0,
+      "passed": 0,
+      "tape": "",
+      "metric": {
+        "name": "",
+        "hit": 0,
+        "total": 0
+      },
+      "bar": "",
+      "ok": false,
+      "notes": ""
+    },
+    {
+      "id": "security",
+      "family": "gray",
+      "applies": true,
+      "why_not": "",
+      "side": "both",
+      "cases": 20,
+      "passed": 20,
+      "tape": "",
+      "metric": {
+        "name": "security checks passed",
+        "hit": 2,
+        "total": 2
+      },
+      "bar": "no known vulnerable dependency, no input taking over 1 s on a 100 KB adversarial string, no crash or hang on a 10 MB input within the time and memory limits, no secret or stray file in the package",
+      "ok": true,
+      "notes": "dependency audit not run: The quickstart port script imports only the Python standard library, so it has no dependencies to audit.\nslugs:slugify text at about 10 MB: answered in 0.7s, peak 274 MiB\nslugs:slugify sep at about 10 MB: answered in 0.1s, peak 97 MiB\nbacktracking probe: 16 of 16 adversarial 100 KB input(s) answered within 1s\npackage contents not scanned: The quickstart port is a single script with no package metadata, so there is no release artifact to build or install."
+    }
+  ],
+  "tools": {
+    "coverage": "7.18.0",
+    "coverage.py": "coverage.py --branch",
+    "git": "git version 2.50.1 (Apple Git-155)",
+    "mypy": "mypy 2.4.1 (compiled: yes)",
+    "pgchangeling": "0.3.0",
+    "pydantic": "2.14.4",
+    "python": "3.11.4",
+    "ruff": "ruff 0.17.6",
+    "uv": "uv 0.13.6 (329bf9448 2026-10-26 aarch64-apple-darwin)"
+  },
+  "verdict": "fail",
+  "date": "2026-12-04"
+}

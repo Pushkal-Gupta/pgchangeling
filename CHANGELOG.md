@@ -3,6 +3,59 @@
 All notable changes to this project are written down here. Versions follow
 [semantic versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-03
+
+A feature release: it adds `pgchangeling qa`, release testing for a port. Nothing is
+removed, and tapes, reports and case files keep their format.
+
+### Added
+
+- `pgchangeling qa run`, `qa check` and `qa report`: release testing with 24 techniques
+  (black box, white box and gray box), one report per package in `qa/report.json` and
+  `qa/REPORT.md`, and a gate that fails unless every technique met its bar or is marked not
+  applicable with a reason.
+- `qa/spec.toml`, a per-package spec of the ported functions (parameters, domains,
+  equivalence classes, boundaries, decision rules, use cases, state machines, error
+  guesses, defect patterns and risk ratings), and generators that derive cases from it.
+  Every case is recorded on the original as a tape and replayed on the port.
+- Pairwise cases from an IPOG covering array, orthogonal-array cases from L4, L8, L9, L16,
+  L18 and L27, and seeded fuzzing that shrinks each mismatch to a smaller failing call.
+- Artifact testing: build the wheel, crate, npm tarball or Go module zip, install it in a
+  fresh place, and replay the tapes and README examples against the installed copy.
+- Security checks: a dependency audit, a catastrophic-backtracking probe with 100 KB
+  inputs, 10 MB inputs under time and memory limits, and a scan of the artifact for secrets
+  and stray files.
+
+### Fixed
+
+- Mutation testing in `qa` runs a Python port with `-B`. Without it, a mutant of the same
+  size written and restored within one second could run stale cached bytecode. On the test
+  fixture, three runs without it gave 9, 10 and 10 survivors, and three runs with it gave 9
+  each time. `pgchangeling mutate` itself is unchanged; pass `python -B` in its replay
+  command for a Python port.
+- `cluster` cut a value mismatch's path at the last `" at "` in it, so two dict keys such
+  as `"x at y"` and `"q at y"` fell into one group. It now cuts at the first. Found by
+  running the release tests on pgchangeling itself (`qa/`).
+- `qa`: the white-box instrumenter put its runtime in the package named by the target, not
+  in the module that defines the function, so a function a package re-exports (such as
+  `semver.compare` from `semver._deprecated`) failed with `NameError`.
+- `qa`: the white-box measures replay the suite tapes in `shadow/` as well as the technique
+  tapes in `shadow/qa/`, as regression, mutation and artifact already did.
+- `qa`, node packages: README examples fenced as TypeScript now run (with Node's type
+  stripping), each `expr; // value` line is checked as an assertion, the dependency audit
+  reads the installed package's `package.json` when the repository root has none, and
+  each mutant's copy links the `node_modules` folders it needs to build.
+- `qa` security: the backtracking and big-input probes timed a port's start-up along with
+  its first answer, so a Python port that took over a second to import its libraries on a
+  busy machine failed the 1 s limit on a call that took 2 ms. Each new port process now
+  answers one untimed request first.
+- `qa/spec.toml` can write a value TOML cannot hold (null, an integer past 64 bits) as
+  `{ "$json" = "..." }`.
+- `qa`: the white-box reports in `qa/white/` recorded command lines with absolute paths.
+  Paths under the package root are now written relative to it and the home folder as `~`.
+- `qa` security: the scan for secrets, stray files and personal paths read only the wheel.
+  For a Python package it now reads the sdist too.
+
 ## [0.2.0] - 2026-12-03
 
 The first version published on PyPI.
@@ -49,5 +102,6 @@ The first public version, installed from GitHub. It was not tagged.
 - Mirror: send the same HTTP requests to two or more local servers, normalize the noise,
   and report every difference; `mirror delta` compares two runs.
 
+[0.3.0]: https://github.com/Pushkal-Gupta/pgchangeling/releases/tag/v0.3.0
 [0.2.0]: https://github.com/Pushkal-Gupta/pgchangeling/releases/tag/v0.2.0
 [0.1.0]: https://github.com/Pushkal-Gupta/pgchangeling/commit/eeedf30

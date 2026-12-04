@@ -1,0 +1,18 @@
+{"fn":"slugs:slugify","args":["Hello Big World","-"],"kwargs":{},"result":"hello-big-world","error":null,"state":null}
+{"fn":"slugs:slugify","args":["a  b","-"],"kwargs":{},"result":"a-b","error":null,"state":null}
+{"fn":"slugs:slugify","args":["","_"],"kwargs":{},"result":"","error":null,"state":null}
+{"fn":"slugs:slugify","args":["a  b","_"],"kwargs":{},"result":"a_b","error":null,"state":null}
+{"fn":"slugs:slugify","args":["","-"],"kwargs":{},"result":"","error":null,"state":null}
+{"fn":"slugs:slugify","args":["Hello Big World","-"],"kwargs":{},"result":"hello-big-world","error":null,"state":null}
+{"fn":"slugs:slugify","args":["","-"],"kwargs":{},"result":"","error":null,"state":null}
+{"fn":"slugs:slugify","args":["Hello Big World","_"],"kwargs":{},"result":"hello_big_world","error":null,"state":null}
+{"fn":"slugs:slugify","args":["a  b","-"],"kwargs":{},"result":"a-b","error":null,"state":null}
+{"fn":"slugs:ratio","args":[0.0,3],"kwargs":{},"result":0.0,"error":null,"state":null}
+{"fn":"slugs:ratio","args":[-1000001.0,3],"kwargs":{},"result":-333333.6666666667,"error":null,"state":null}
+{"fn":"slugs:ratio","args":[1000001.0,0],"kwargs":{},"result":null,"error":"ZeroDivisionError","state":null}
+{"fn":"slugs:ratio","args":[-1000001.0,0],"kwargs":{},"result":null,"error":"ZeroDivisionError","state":null}
+{"fn":"slugs:ratio","args":[1000001.0,3],"kwargs":{},"result":333333.6666666667,"error":null,"state":null}
+{"fn":"slugs:ratio","args":[0.0,3],"kwargs":{},"result":0.0,"error":null,"state":null}
+{"fn":"slugs:ratio","args":[1000001.0,3],"kwargs":{},"result":333333.6666666667,"error":null,"state":null}
+{"fn":"slugs:ratio","args":[0.0,0],"kwargs":{},"result":null,"error":"ZeroDivisionError","state":null}
+{"fn":"slugs:ratio","args":[-1000001.0,3],"kwargs":{},"result":-333333.6666666667,"error":null,"state":null}

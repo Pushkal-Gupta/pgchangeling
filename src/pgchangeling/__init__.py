@@ -231,7 +231,7 @@ class Adapter:
 def _close(a: Any, b: Any, path: str = "$") -> str | None:
     """None when equal (floats within tolerance), else where they first differ."""
     if isinstance(a, bool) or isinstance(b, bool):
-        return None if a is b or a == b and type(a) is type(b) else path
+        return None if a is b or (a == b and type(a) is type(b)) else path
     if isinstance(a, int) and isinstance(b, int):
         return None if a == b else path  # exactly: past 2**53 a float would blur them
     if isinstance(a, int | float) and isinstance(b, int | float):
@@ -336,13 +336,13 @@ def match_rate(results: Sequence[Result]) -> float:
 
 def cluster(results: Sequence[Result]) -> list[Cluster]:
     """Failed results grouped by function and kind (and, for errors, the pair of exception
-    types), biggest group first."""
+    types; for wrong values, the path where they differ), biggest group first."""
     groups: dict[tuple[str, str, str], list[Result]] = {}
     for r in results:
         if r.ok:
             continue
         sub = (f"{r.call.error or 'result'} -> {r.got_error or 'result'}"
-               if r.kind == "error" else r.detail.split(" at ")[-1] if r.kind == "value"
+               if r.kind == "error" else r.detail.partition(" at ")[2] if r.kind == "value"
                else "")
         groups.setdefault((r.call.fn, r.kind, sub), []).append(r)
     out = [Cluster(fn=fn, kind=kind,

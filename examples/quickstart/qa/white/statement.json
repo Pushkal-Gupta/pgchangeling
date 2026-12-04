@@ -1,0 +1,81 @@
+{
+  "original": {
+    "hit": 2,
+    "tool": "coverage.py 7.18.0 --branch",
+    "total": 2,
+    "unreached": []
+  },
+  "port": {
+    "available": true,
+    "branches_hit": 5,
+    "branches_total": 6,
+    "command": "coverage run --branch port.py < tapes",
+    "hit": 19,
+    "tool": "coverage.py --branch",
+    "total": 34,
+    "unit": "lines",
+    "unreached": [
+      {
+        "file": "port.py",
+        "line": 27
+      },
+      {
+        "file": "slugs.py",
+        "line": 4
+      },
+      {
+        "file": "slugs.py",
+        "line": 5
+      },
+      {
+        "file": "slugs.py",
+        "line": 8
+      },
+      {
+        "file": "slugs.py",
+        "line": 9
+      },
+      {
+        "file": "test_slugs.py",
+        "line": 1
+      },
+      {
+        "file": "test_slugs.py",
+        "line": 2
+      },
+      {
+        "file": "test_slugs.py",
+        "line": 5
+      },
+      {
+        "file": "test_slugs.py",
+        "line": 6
+      },
+      {
+        "file": "test_slugs.py",
+        "line": 7
+      },
+      {
+        "file": "test_slugs.py",
+        "line": 8
+      },
+      {
+        "file": "test_slugs.py",
+        "line": 11
+      },
+      {
+        "file": "test_slugs.py",
+        "line": 12
+      },
+      {
+        "file": "test_slugs.py",
+        "line": 13
+      },
+      {
+        "file": "test_slugs.py",
+        "line": 14
+      }
+    ],
+    "why_not": ""
+  }
+}

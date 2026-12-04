@@ -12,4 +12,7 @@ htmlcov/
 reports/
 *.jsonl
 !tests/fixtures/**/*.jsonl
+# The tapes qa/report.json is built from, so a fresh checkout can reproduce it.
+!shadow/qa/*.jsonl
+!examples/quickstart/shadow/qa/*.jsonl
 .DS_Store

@@ -14,6 +14,7 @@ from pgchangeling import (
     Adapter,
     Call,
     Recorder,
+    _judge,
     cluster,
     load_tape,
     match_rate,
@@ -366,3 +367,13 @@ def test_whole_numbers_compare_exactly_and_huge_ints_never_crash(tmp_path: Path)
     results = replay(tape, Adapter([sys.executable, str(impl)], timeout_s=10))
     assert [r.ok for r in results] == [ok for _, _, ok in cases]
     assert all(r.kind in ("match", "value") for r in results)
+
+
+def test_cluster_keeps_value_paths_whose_keys_hold_the_word_at_apart() -> None:
+    # Found by the release tests (qa/, errorguess on cluster): the path was cut at the last
+    # " at " of "differs at $.x at y", so dict keys "x at y" and "q at y" made one group.
+    tape = [Call(fn="m:f", result={"x at y": 1}), Call(fn="m:f", result={"q at y": 1})]
+    answers = [{"result": {"x at y": 2}}, {"result": {"q at y": 2}}]
+    groups = cluster([_judge(c, a) for c, a in zip(tape, answers, strict=True)])
+    assert sorted(g.summary for g in groups) == [
+        "m:f: value ($.q at y), 1 call(s)", "m:f: value ($.x at y), 1 call(s)"]

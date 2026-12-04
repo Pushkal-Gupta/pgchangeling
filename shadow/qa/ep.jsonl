@@ -1,0 +1,182 @@
+{"fn":"documented:close","args":[1.5,1.5000000001],"kwargs":{},"result":null,"error":null,"state":null}
+{"fn":"documented:close","args":[0,1.5000000001],"kwargs":{},"result":"$","error":null,"state":null}
+{"fn":"documented:close","args":[7,1.5000000001],"kwargs":{},"result":"$","error":null,"state":null}
+{"fn":"documented:close","args":[-3,1.5000000001],"kwargs":{},"result":"$","error":null,"state":null}
+{"fn":"documented:close","args":[9007199254740993,1.5000000001],"kwargs":{},"result":"$","error":null,"state":null}
+{"fn":"documented:close","args":[100000000000000000000000000000,1.5000000001],"kwargs":{},"result":"$","error":null,"state":null}
+{"fn":"documented:close","args":[1.5,1.5000000001],"kwargs":{},"result":null,"error":null,"state":null}
+{"fn":"documented:close","args":[0.1,1.5000000001],"kwargs":{},"result":"$","error":null,"state":null}
+{"fn":"documented:close","args":[-0.0,1.5000000001],"kwargs":{},"result":"$","error":null,"state":null}
+{"fn":"documented:close","args":[1e+300,1.5000000001],"kwargs":{},"result":"$","error":null,"state":null}
+{"fn":"documented:close","args":[5e-324,1.5000000001],"kwargs":{},"result":"$","error":null,"state":null}
+{"fn":"documented:close","args":[1e-13,1.5000000001],"kwargs":{},"result":"$","error":null,"state":null}
+{"fn":"documented:close","args":[true,1.5000000001],"kwargs":{},"result":"$","error":null,"state":null}
+{"fn":"documented:close","args":[false,1.5000000001],"kwargs":{},"result":"$","error":null,"state":null}
+{"fn":"documented:close","args":["",1.5000000001],"kwargs":{},"result":"$","error":null,"state":null}
+{"fn":"documented:close","args":["a",1.5000000001],"kwargs":{},"result":"$","error":null,"state":null}
+{"fn":"documented:close","args":["1",1.5000000001],"kwargs":{},"result":"$","error":null,"state":null}
+{"fn":"documented:close","args":[null,1.5000000001],"kwargs":{},"result":"$","error":null,"state":null}
+{"fn":"documented:close","args":[[],1.5000000001],"kwargs":{},"result":"$","error":null,"state":null}
+{"fn":"documented:close","args":[[1,2.5,"x"],1.5000000001],"kwargs":{},"result":"$","error":null,"state":null}
+{"fn":"documented:close","args":[[[1],{"k":1}],1.5000000001],"kwargs":{},"result":"$","error":null,"state":null}
+{"fn":"documented:close","args":[{},1.5000000001],"kwargs":{},"result":"$","error":null,"state":null}
+{"fn":"documented:close","args":[{"a":1,"b":[1.5]},1.5000000001],"kwargs":{},"result":"$","error":null,"state":null}
+{"fn":"documented:close","args":[{"x":null},1.5000000001],"kwargs":{},"result":"$","error":null,"state":null}
+{"fn":"documented:close","args":[1.5,0],"kwargs":{},"result":"$","error":null,"state":null}
+{"fn":"documented:close","args":[1.5,7],"kwargs":{},"result":"$","error":null,"state":null}
+{"fn":"documented:close","args":[1.5,8],"kwargs":{},"result":"$","error":null,"state":null}
+{"fn":"documented:close","args":[1.5,9007199254740992],"kwargs":{},"result":"$","error":null,"state":null}
+{"fn":"documented:close","args":[1.5,100000000000000000000000000001],"kwargs":{},"result":"$","error":null,"state":null}
+{"fn":"documented:close","args":[1.5,1.5000000001],"kwargs":{},"result":null,"error":null,"state":null}
+{"fn":"documented:close","args":[1.5,0.1000000000000001],"kwargs":{},"result":"$","error":null,"state":null}
+{"fn":"documented:close","args":[1.5,0.0],"kwargs":{},"result":"$","error":null,"state":null}
+{"fn":"documented:close","args":[1.5,1e+300],"kwargs":{},"result":"$","error":null,"state":null}
+{"fn":"documented:close","args":[1.5,0.0],"kwargs":{},"result":"$","error":null,"state":null}
+{"fn":"documented:close","args":[1.5,2e-13],"kwargs":{},"result":"$","error":null,"state":null}
+{"fn":"documented:close","args":[1.5,1.5001],"kwargs":{},"result":"$","error":null,"state":null}
+{"fn":"documented:close","args":[1.5,0.11],"kwargs":{},"result":"$","error":null,"state":null}
+{"fn":"documented:close","args":[1.5,1e-11],"kwargs":{},"result":"$","error":null,"state":null}
+{"fn":"documented:close","args":[1.5,true],"kwargs":{},"result":"$","error":null,"state":null}
+{"fn":"documented:close","args":[1.5,false],"kwargs":{},"result":"$","error":null,"state":null}
+{"fn":"documented:close","args":[1.5,""],"kwargs":{},"result":"$","error":null,"state":null}
+{"fn":"documented:close","args":[1.5,"a"],"kwargs":{},"result":"$","error":null,"state":null}
+{"fn":"documented:close","args":[1.5,"1"],"kwargs":{},"result":"$","error":null,"state":null}
+{"fn":"documented:close","args":[1.5,null],"kwargs":{},"result":"$","error":null,"state":null}
+{"fn":"documented:close","args":[1.5,[]],"kwargs":{},"result":"$","error":null,"state":null}
+{"fn":"documented:close","args":[1.5,[1,2.5,"x"]],"kwargs":{},"result":"$","error":null,"state":null}
+{"fn":"documented:close","args":[1.5,[1,2.5]],"kwargs":{},"result":"$","error":null,"state":null}
+{"fn":"documented:close","args":[1.5,{}],"kwargs":{},"result":"$","error":null,"state":null}
+{"fn":"documented:close","args":[1.5,{"a":1,"b":[1.5000000001]}],"kwargs":{},"result":"$","error":null,"state":null}
+{"fn":"documented:close","args":[1.5,{"a":1}],"kwargs":{},"result":"$","error":null,"state":null}
+{"fn":"documented:judge","args":[{"fn":"m:f","result":3},{"result":3}],"kwargs":{},"result":{"ok":true,"kind":"match","got_error":null,"where":null},"error":null,"state":null}
+{"fn":"documented:judge","args":[{"fn":"m:f","result":3},{"result":3}],"kwargs":{},"result":{"ok":true,"kind":"match","got_error":null,"where":null},"error":null,"state":null}
+{"fn":"documented:judge","args":[{"fn":"m:f","result":[1.5,"a"]},{"result":3}],"kwargs":{},"result":{"ok":false,"kind":"value","got_error":null,"where":"$"},"error":null,"state":null}
+{"fn":"documented:judge","args":[{"fn":"m:f","result":{"k":1}},{"result":3}],"kwargs":{},"result":{"ok":false,"kind":"value","got_error":null,"where":"$"},"error":null,"state":null}
+{"fn":"documented:judge","args":[{"fn":"m:f"},{"result":3}],"kwargs":{},"result":{"ok":false,"kind":"value","got_error":null,"where":"$"},"error":null,"state":null}
+{"fn":"documented:judge","args":[{"fn":"m:f","error":"ValueError"},{"result":3}],"kwargs":{},"result":{"ok":false,"kind":"error","got_error":null,"where":null},"error":null,"state":null}
+{"fn":"documented:judge","args":[{"fn":"m:f","error":"KeyError"},{"result":3}],"kwargs":{},"result":{"ok":false,"kind":"error","got_error":null,"where":null},"error":null,"state":null}
+{"fn":"documented:judge","args":[{"fn":"m:f","result":3},{"result":3}],"kwargs":{},"result":{"ok":true,"kind":"match","got_error":null,"where":null},"error":null,"state":null}
+{"fn":"documented:judge","args":[{"fn":"m:f","result":3},{"result":3.0000000001}],"kwargs":{},"result":{"ok":true,"kind":"match","got_error":null,"where":null},"error":null,"state":null}
+{"fn":"documented:judge","args":[{"fn":"m:f","result":3},{"result":4}],"kwargs":{},"result":{"ok":false,"kind":"value","got_error":null,"where":"$"},"error":null,"state":null}
+{"fn":"documented:judge","args":[{"fn":"m:f","result":3},{"result":"3"}],"kwargs":{},"result":{"ok":false,"kind":"value","got_error":null,"where":"$"},"error":null,"state":null}
+{"fn":"documented:judge","args":[{"fn":"m:f","result":3},{"result":[1.5,"b"]}],"kwargs":{},"result":{"ok":false,"kind":"value","got_error":null,"where":"$"},"error":null,"state":null}
+{"fn":"documented:judge","args":[{"fn":"m:f","result":3},{"result":null}],"kwargs":{},"result":{"ok":false,"kind":"value","got_error":null,"where":"$"},"error":null,"state":null}
+{"fn":"documented:judge","args":[{"fn":"m:f","result":3},{"error":"ValueError"}],"kwargs":{},"result":{"ok":false,"kind":"error","got_error":"ValueError","where":null},"error":null,"state":null}
+{"fn":"documented:judge","args":[{"fn":"m:f","result":3},{"error":"TypeError"}],"kwargs":{},"result":{"ok":false,"kind":"error","got_error":"TypeError","where":null},"error":null,"state":null}
+{"fn":"documented:judge","args":[{"fn":"m:f","result":3},{"error":"valueerror"}],"kwargs":{},"result":{"ok":false,"kind":"error","got_error":"valueerror","where":null},"error":null,"state":null}
+{"fn":"documented:judge","args":[{"fn":"m:f","result":3},{"unsupported":true}],"kwargs":{},"result":{"ok":false,"kind":"unsupported","got_error":null,"where":null},"error":null,"state":null}
+{"fn":"documented:judge","args":[{"fn":"m:f","result":3},{}],"kwargs":{},"result":{"ok":false,"kind":"protocol","got_error":null,"where":null},"error":null,"state":null}
+{"fn":"documented:judge","args":[{"fn":"m:f","result":3},{"reslt":3}],"kwargs":{},"result":{"ok":false,"kind":"protocol","got_error":null,"where":null},"error":null,"state":null}
+{"fn":"documented:judge","args":[{"fn":"m:f","result":3},[3]],"kwargs":{},"result":{"ok":false,"kind":"protocol","got_error":null,"where":null},"error":null,"state":null}
+{"fn":"documented:judge","args":[{"fn":"m:f","result":3},"3"],"kwargs":{},"result":{"ok":false,"kind":"protocol","got_error":null,"where":null},"error":null,"state":null}
+{"fn":"documented:judge","args":[{"fn":"m:f","result":3},3],"kwargs":{},"result":{"ok":false,"kind":"protocol","got_error":null,"where":null},"error":null,"state":null}
+{"fn":"documented:match_rate","args":[[true,false,true]],"kwargs":{},"result":0.6666666666666666,"error":null,"state":null}
+{"fn":"documented:match_rate","args":[[]],"kwargs":{},"result":0.0,"error":null,"state":null}
+{"fn":"documented:match_rate","args":[[true]],"kwargs":{},"result":1.0,"error":null,"state":null}
+{"fn":"documented:match_rate","args":[[true,true,true]],"kwargs":{},"result":1.0,"error":null,"state":null}
+{"fn":"documented:match_rate","args":[[false]],"kwargs":{},"result":0.0,"error":null,"state":null}
+{"fn":"documented:match_rate","args":[[false,false]],"kwargs":{},"result":0.0,"error":null,"state":null}
+{"fn":"documented:match_rate","args":[[true,false]],"kwargs":{},"result":0.5,"error":null,"state":null}
+{"fn":"documented:match_rate","args":[[true,false,true]],"kwargs":{},"result":0.6666666666666666,"error":null,"state":null}
+{"fn":"documented:match_rate","args":[[false,true,true,true,true,true,true]],"kwargs":{},"result":0.8571428571428571,"error":null,"state":null}
+{"fn":"documented:cluster","args":[[{"fn":"m:f","ok":false,"kind":"value","where":"$"}]],"kwargs":{},"result":[{"fn":"m:f","kind":"value","sub":"$","n":1}],"error":null,"state":null}
+{"fn":"documented:cluster","args":[[]],"kwargs":{},"result":[],"error":null,"state":null}
+{"fn":"documented:cluster","args":[[{"fn":"m:f","ok":true,"kind":"match"}]],"kwargs":{},"result":[],"error":null,"state":null}
+{"fn":"documented:cluster","args":[[{"fn":"m:f","ok":false,"kind":"value","where":"$"},{"fn":"m:f","ok":false,"kind":"value","where":"$"}]],"kwargs":{},"result":[{"fn":"m:f","kind":"value","sub":"$","n":2}],"error":null,"state":null}
+{"fn":"documented:cluster","args":[[{"fn":"m:b","ok":false,"kind":"crash"},{"fn":"m:a","ok":false,"kind":"unsupported"},{"fn":"m:a","ok":false,"kind":"unsupported"},{"fn":"m:a","ok":false,"kind":"crash"}]],"kwargs":{},"result":[{"fn":"m:a","kind":"unsupported","sub":"","n":2},{"fn":"m:a","kind":"crash","sub":"","n":1},{"fn":"m:b","kind":"crash","sub":"","n":1}],"error":null,"state":null}
+{"fn":"documented:cluster","args":[[{"fn":"m:f","ok":false,"kind":"error","error":"ValueError","got_error":"TypeError"},{"fn":"m:f","ok":false,"kind":"error","got_error":"KeyError"},{"fn":"m:f","ok":false,"kind":"error","error":"ValueError"},{"fn":"m:f","ok":false,"kind":"error","error":"ValueError","got_error":"TypeError"}]],"kwargs":{},"result":[{"fn":"m:f","kind":"error","sub":"ValueError -> TypeError","n":2},{"fn":"m:f","kind":"error","sub":"result -> KeyError","n":1},{"fn":"m:f","kind":"error","sub":"ValueError -> result","n":1}],"error":null,"state":null}
+{"fn":"documented:cluster","args":[[{"fn":"m:f","ok":false,"kind":"value","where":"$.a"},{"fn":"m:f","ok":false,"kind":"value","where":"$[0]"},{"fn":"m:f","ok":false,"kind":"value","where":"$.a"}]],"kwargs":{},"result":[{"fn":"m:f","kind":"value","sub":"$.a","n":2},{"fn":"m:f","kind":"value","sub":"$[0]","n":1}],"error":null,"state":null}
+{"fn":"documented:cluster","args":[[{"fn":"m:z","ok":false,"kind":"crash"},{"fn":"m:a","ok":false,"kind":"value","where":"$"},{"fn":"m:a","ok":false,"kind":"protocol"}]],"kwargs":{},"result":[{"fn":"m:a","kind":"protocol","sub":"","n":1},{"fn":"m:a","kind":"value","sub":"$","n":1},{"fn":"m:z","kind":"crash","sub":"","n":1}],"error":null,"state":null}
+{"fn":"documented:parse_tape","args":["{\"fn\": \"m:f\", \"args\": [1], \"result\": 2}\n"],"kwargs":{},"result":[{"fn":"m:f","args":[1],"kwargs":{},"result":2,"error":null,"state":null}],"error":null,"state":null}
+{"fn":"documented:parse_tape","args":["{\"fn\": \"m:f\", \"args\": [1], \"result\": 2}\n"],"kwargs":{},"result":[{"fn":"m:f","args":[1],"kwargs":{},"result":2,"error":null,"state":null}],"error":null,"state":null}
+{"fn":"documented:parse_tape","args":["{\"fn\": \"m:f\"}\n{\"fn\": \"m:g\", \"error\": \"E\", \"kwargs\": {\"k\": 1}}"],"kwargs":{},"result":[{"fn":"m:f","args":[],"kwargs":{},"result":null,"error":null,"state":null},{"fn":"m:g","args":[],"kwargs":{"k":1},"result":null,"error":"E","state":null}],"error":null,"state":null}
+{"fn":"documented:parse_tape","args":["{\"fn\": \"m:f\", \"state\": {\"m:X\": [1]}}\n"],"kwargs":{},"result":[{"fn":"m:f","args":[],"kwargs":{},"result":null,"error":null,"state":{"m:X":[1]}}],"error":null,"state":null}
+{"fn":"documented:parse_tape","args":[""],"kwargs":{},"result":[],"error":null,"state":null}
+{"fn":"documented:parse_tape","args":["\n\n"],"kwargs":{},"result":[],"error":null,"state":null}
+{"fn":"documented:parse_tape","args":["  \n{\"fn\": \"m:f\"}\n \t\n"],"kwargs":{},"result":[{"fn":"m:f","args":[],"kwargs":{},"result":null,"error":null,"state":null}],"error":null,"state":null}
+{"fn":"documented:parse_tape","args":["{\"fn\": \"m:f\", \"result\": \"a b\"}\n"],"kwargs":{},"result":[{"fn":"m:f","args":[],"kwargs":{},"result":"a b","error":null,"state":null}],"error":null,"state":null}
+{"fn":"documented:parse_tape","args":["{\"fn\": \"m:f\", \"result\": \"ab c\"}\n"],"kwargs":{},"result":[{"fn":"m:f","args":[],"kwargs":{},"result":"ab c","error":null,"state":null}],"error":null,"state":null}
+{"fn":"documented:parse_tape","args":["{\"fn\": \"m:f\", \"result\": \"a\rb\"}\n"],"kwargs":{},"result":null,"error":"ValidationError","state":null}
+{"fn":"documented:parse_tape","args":["not json\n"],"kwargs":{},"result":null,"error":"ValidationError","state":null}
+{"fn":"documented:parse_tape","args":["[1, 2]\n"],"kwargs":{},"result":null,"error":"ValidationError","state":null}
+{"fn":"documented:parse_tape","args":["{\"args\": []}\n"],"kwargs":{},"result":null,"error":"ValidationError","state":null}
+{"fn":"documented:parse_tape","args":["{\"fn\": 3}\n"],"kwargs":{},"result":null,"error":"ValidationError","state":null}
+{"fn":"documented:parse_tape","args":["{\"fn\": \"m:f\", \"args\": {}}\n"],"kwargs":{},"result":null,"error":"ValidationError","state":null}
+{"fn":"documented:parse_tape","args":["{\"fn\": \"m:f\", \"error\": 5}\n"],"kwargs":{},"result":null,"error":"ValidationError","state":null}
+{"fn":"documented:is_sensitive","args":["GITHUB_TOKEN"],"kwargs":{},"result":true,"error":null,"state":null}
+{"fn":"documented:is_sensitive","args":["GITHUB_TOKEN"],"kwargs":{},"result":true,"error":null,"state":null}
+{"fn":"documented:is_sensitive","args":["AWS_SECRET_ACCESS_KEY"],"kwargs":{},"result":true,"error":null,"state":null}
+{"fn":"documented:is_sensitive","args":["DB_PASSWORD"],"kwargs":{},"result":true,"error":null,"state":null}
+{"fn":"documented:is_sensitive","args":["OPENAI_API_KEY"],"kwargs":{},"result":true,"error":null,"state":null}
+{"fn":"documented:is_sensitive","args":["MY_APIKEY"],"kwargs":{},"result":true,"error":null,"state":null}
+{"fn":"documented:is_sensitive","args":["SESSION_ID"],"kwargs":{},"result":true,"error":null,"state":null}
+{"fn":"documented:is_sensitive","args":["COOKIE_JAR"],"kwargs":{},"result":true,"error":null,"state":null}
+{"fn":"documented:is_sensitive","args":["PRIVATE"],"kwargs":{},"result":true,"error":null,"state":null}
+{"fn":"documented:is_sensitive","args":["OAUTH"],"kwargs":{},"result":true,"error":null,"state":null}
+{"fn":"documented:is_sensitive","args":["passwd"],"kwargs":{},"result":true,"error":null,"state":null}
+{"fn":"documented:is_sensitive","args":["credentials"],"kwargs":{},"result":true,"error":null,"state":null}
+{"fn":"documented:is_sensitive","args":["PATH"],"kwargs":{},"result":false,"error":null,"state":null}
+{"fn":"documented:is_sensitive","args":["HOME"],"kwargs":{},"result":false,"error":null,"state":null}
+{"fn":"documented:is_sensitive","args":["LANG"],"kwargs":{},"result":false,"error":null,"state":null}
+{"fn":"documented:is_sensitive","args":["TOKE"],"kwargs":{},"result":false,"error":null,"state":null}
+{"fn":"documented:is_sensitive","args":["API-KEY"],"kwargs":{},"result":false,"error":null,"state":null}
+{"fn":"documented:is_sensitive","args":[""],"kwargs":{},"result":false,"error":null,"state":null}
+{"fn":"documented:is_sensitive","args":["ACCESS-KEY"],"kwargs":{},"result":false,"error":null,"state":null}
+{"fn":"documented:is_sensitive","args":["Api_Key"],"kwargs":{},"result":true,"error":null,"state":null}
+{"fn":"documented:is_sensitive","args":["sEsSiOn"],"kwargs":{},"result":true,"error":null,"state":null}
+{"fn":"documented:is_sensitive","args":["authorization"],"kwargs":{},"result":true,"error":null,"state":null}
+{"fn":"documented:is_sensitive","args":["TÖKEN"],"kwargs":{},"result":false,"error":null,"state":null}
+{"fn":"documented:is_sensitive","args":["ıTOKEN"],"kwargs":{},"result":true,"error":null,"state":null}
+{"fn":"documented:is_sensitive","args":["PASSWORD"],"kwargs":{},"result":true,"error":null,"state":null}
+{"fn":"documented:replay","args":[[{"fn":"m:f","result":1},{"fn":"m:f","error":"E"}],["{\"result\": 1}","{\"error\": \"E\"}"]],"kwargs":{},"result":[{"ok":true,"kind":"match","why":""},{"ok":true,"kind":"match","why":""}],"error":null,"state":null}
+{"fn":"documented:replay","args":[[{"fn":"m:f","result":1},{"fn":"m:f","error":"E"}],["{\"result\": 1}","{\"error\": \"E\"}"]],"kwargs":{},"result":[{"ok":true,"kind":"match","why":""},{"ok":true,"kind":"match","why":""}],"error":null,"state":null}
+{"fn":"documented:replay","args":[[{"fn":"m:f","result":1,"state":{"m:SEEN":[1,2]}},{"fn":"m:f","error":"E","state":{}}],["{\"result\": 1}","{\"error\": \"E\"}"]],"kwargs":{},"result":[{"ok":true,"kind":"match","why":""},{"ok":true,"kind":"match","why":""}],"error":null,"state":null}
+{"fn":"documented:replay","args":[[],["{\"result\": 1}","{\"error\": \"E\"}"]],"kwargs":{},"result":null,"error":"ValueError","state":null}
+{"fn":"documented:replay","args":[[{"fn":"m:f","result":1},{"fn":"m:f","error":"E"}],["{\"result\": 1}","{\"error\": \"E\"}"]],"kwargs":{},"result":[{"ok":true,"kind":"match","why":""},{"ok":true,"kind":"match","why":""}],"error":null,"state":null}
+{"fn":"documented:replay","args":[[{"fn":"m:f","result":1},{"fn":"m:f","error":"E"}],["{\"result\": 2}","{\"unsupported\": true}"]],"kwargs":{},"result":[{"ok":false,"kind":"value","why":""},{"ok":false,"kind":"unsupported","why":""}],"error":null,"state":null}
+{"fn":"documented:replay","args":[[{"fn":"m:f","result":1},{"fn":"m:f","error":"E"}],["{\"error\": \"E\"}","{\"result\": 1}"]],"kwargs":{},"result":[{"ok":false,"kind":"error","why":""},{"ok":false,"kind":"error","why":""}],"error":null,"state":null}
+{"fn":"documented:replay","args":[[{"fn":"m:f","result":1},{"fn":"m:f","error":"E"}],["oops","[1]"]],"kwargs":{},"result":[{"ok":false,"kind":"protocol","why":""},{"ok":false,"kind":"protocol","why":""}],"error":null,"state":null}
+{"fn":"documented:replay","args":[[{"fn":"m:f","result":1},{"fn":"m:f","error":"E"}],[""," "]],"kwargs":{},"result":[{"ok":false,"kind":"protocol","why":""},{"ok":false,"kind":"protocol","why":""}],"error":null,"state":null}
+{"fn":"documented:replay","args":[[{"fn":"m:f","result":1},{"fn":"m:f","error":"E"}],["<exit>","{\"error\": \"E\"}"]],"kwargs":{},"result":[{"ok":false,"kind":"crash","why":"exited"},{"ok":false,"kind":"crash","why":"exited"}],"error":null,"state":null}
+{"fn":"documented:replay","args":[[{"fn":"m:f","result":1},{"fn":"m:f","error":"E"}],["{\"result\": 1}","<exit>"]],"kwargs":{},"result":[{"ok":true,"kind":"match","why":""},{"ok":false,"kind":"crash","why":"exited"}],"error":null,"state":null}
+{"fn":"documented:replay","args":[[{"fn":"m:f","result":1},{"fn":"m:f","error":"E"}],["<silent>","{\"error\": \"E\"}"]],"kwargs":{},"result":[{"ok":false,"kind":"crash","why":"no answer"},{"ok":false,"kind":"crash","why":"no answer"}],"error":null,"state":null}
+{"fn":"documented:replay","args":[[{"fn":"m:f","result":1},{"fn":"m:f","error":"E"}],["{\"result\": 1}\n{\"result\": 2}","x"]],"kwargs":{},"result":null,"error":"ValueError","state":null}
+{"fn":"documented:replay","args":[[{"fn":"m:f","result":1},{"fn":"m:f","error":"E"}],["a\rb","x"]],"kwargs":{},"result":null,"error":"ValueError","state":null}
+{"fn":"documented:replay","args":[[{"fn":"m:f","result":1},{"fn":"m:f","error":"E"}],["{\"result\": 1}"]],"kwargs":{},"result":null,"error":"ValueError","state":null}
+{"fn":"documented:record","args":[[{"fn":"f","args":[1]}],false],"kwargs":{},"result":{"calls":[{"fn":"toy:f","args":[1],"kwargs":{},"result":[1,0],"error":null,"state":null}],"skipped":0},"error":null,"state":null}
+{"fn":"documented:record","args":[[{"fn":"f","args":[1]},{"fn":"f","args":["a",2]},{"fn":"f","args":[3],"kwargs":{"y":4}}],false],"kwargs":{},"result":{"calls":[{"fn":"toy:f","args":[1],"kwargs":{},"result":[1,0],"error":null,"state":null},{"fn":"toy:f","args":["a",2],"kwargs":{},"result":["a",2],"error":null,"state":null},{"fn":"toy:f","args":[3],"kwargs":{"y":4},"result":[3,4],"error":null,"state":null}],"skipped":0},"error":null,"state":null}
+{"fn":"documented:record","args":[[{"fn":"f","kwargs":{"x":1}}],false],"kwargs":{},"result":{"calls":[{"fn":"toy:f","args":[],"kwargs":{"x":1},"result":[1,0],"error":null,"state":null}],"skipped":0},"error":null,"state":null}
+{"fn":"documented:record","args":[[{"fn":"f","args":[-2]},{"fn":"f","args":[-1],"kwargs":{"y":9}}],false],"kwargs":{},"result":{"calls":[{"fn":"toy:f","args":[-2],"kwargs":{},"result":[2,0],"error":null,"state":null},{"fn":"toy:f","args":[-1],"kwargs":{"y":9},"result":[1,9],"error":null,"state":null}],"skipped":0},"error":null,"state":null}
+{"fn":"documented:record","args":[[{"fn":"f","args":["boom"]},{"fn":"f","args":[]},{"fn":"twice","args":[{"a":1}]}],false],"kwargs":{},"result":{"calls":[{"fn":"toy:f","args":["boom"],"kwargs":{},"result":null,"error":"KeyError","state":null},{"fn":"toy:f","args":[],"kwargs":{},"result":null,"error":"TypeError","state":null},{"fn":"toy:Box.twice","args":[{"a":1}],"kwargs":{},"result":null,"error":"TypeError","state":null}],"skipped":0},"error":null,"state":null}
+{"fn":"documented:record","args":[[{"fn":"f","args":["nan"]},{"fn":"f","args":["surrogate"]},{"fn":"f","args":["set"]},{"fn":"f","args":[1]}],false],"kwargs":{},"result":{"calls":[{"fn":"toy:f","args":[1],"kwargs":{},"result":[1,0],"error":null,"state":null}],"skipped":3},"error":null,"state":null}
+{"fn":"documented:record","args":[[{"fn":"make","args":[3]},{"fn":"twice","args":["ab"]},{"fn":"twice","args":[2.5]}],false],"kwargs":{},"result":{"calls":[{"fn":"toy:Box.make","args":[3],"kwargs":{},"result":["Box",3],"error":null,"state":null},{"fn":"toy:Box.twice","args":["ab"],"kwargs":{},"result":"abab","error":null,"state":null},{"fn":"toy:Box.twice","args":[2.5],"kwargs":{},"result":5.0,"error":null,"state":null}],"skipped":0},"error":null,"state":null}
+{"fn":"documented:record","args":[[],false],"kwargs":{},"result":{"calls":[],"skipped":0},"error":null,"state":null}
+{"fn":"documented:record","args":[[{"fn":"g","args":[1]}],false],"kwargs":{},"result":null,"error":"ValueError","state":null}
+{"fn":"documented:record","args":[[{"fn":"f","args":[1]}],true],"kwargs":{},"result":{"calls":[{"fn":"toy:f","args":[1],"kwargs":{},"result":[1,0],"error":null,"state":{"toy:COUNT":[0]}}],"skipped":0},"error":null,"state":null}
+{"fn":"documented:record","args":[[{"fn":"f","args":[1]}],false],"kwargs":{},"result":{"calls":[{"fn":"toy:f","args":[1],"kwargs":{},"result":[1,0],"error":null,"state":null}],"skipped":0},"error":null,"state":null}
+{"fn":"documented:roundtrip","args":[[{"fn":"m:f","args":[1],"result":2}]],"kwargs":{},"result":[{"fn":"m:f","args":[1],"kwargs":{},"result":2,"error":null,"state":null}],"error":null,"state":null}
+{"fn":"documented:roundtrip","args":[[{"fn":"m:f","args":[1],"result":2},{"fn":"m:g","kwargs":{"k":" "},"error":"E","state":{"m:X":[1]}}]],"kwargs":{},"result":[{"fn":"m:f","args":[1],"kwargs":{},"result":2,"error":null,"state":null},{"fn":"m:g","args":[],"kwargs":{"k":" "},"result":null,"error":"E","state":{"m:X":[1]}}],"error":null,"state":null}
+{"fn":"documented:roundtrip","args":[[]],"kwargs":{},"result":[],"error":null,"state":null}
+{"fn":"documented:roundtrip","args":[[{"args":[]}]],"kwargs":{},"result":null,"error":"ValidationError","state":null}
+{"fn":"documented:roundtrip","args":[[{"fn":"m:f","args":3}]],"kwargs":{},"result":null,"error":"ValidationError","state":null}
+{"fn":"documented:scrubbed","args":[{"PATH":"/bin","HOME":"/h","GH_TOKEN":"t","FOO":"1"},{},[]],"kwargs":{},"result":{"PATH":"/bin","HOME":"/h"},"error":null,"state":null}
+{"fn":"documented:scrubbed","args":[{"PATH":"/bin","HOME":"/h","GH_TOKEN":"t","FOO":"1"},{},[]],"kwargs":{},"result":{"PATH":"/bin","HOME":"/h"},"error":null,"state":null}
+{"fn":"documented:scrubbed","args":[{"LANG":"C","TZ":"UTC","AWS_SECRET_ACCESS_KEY":"k"},{},[]],"kwargs":{},"result":{"LANG":"C","TZ":"UTC"},"error":null,"state":null}
+{"fn":"documented:scrubbed","args":[{},{},[]],"kwargs":{},"result":{},"error":null,"state":null}
+{"fn":"documented:scrubbed","args":[{"PATH":"/bin","HOME":"/h","GH_TOKEN":"t","FOO":"1"},{},[]],"kwargs":{},"result":{"PATH":"/bin","HOME":"/h"},"error":null,"state":null}
+{"fn":"documented:scrubbed","args":[{"PATH":"/bin","HOME":"/h","GH_TOKEN":"t","FOO":"1"},{"A":1,"MY_SECRET":"s","PATH":"/override"},[]],"kwargs":{},"result":{"PATH":"/override","HOME":"/h","A":"1"},"error":null,"state":null}
+{"fn":"documented:scrubbed","args":[{"PATH":"/bin","HOME":"/h","GH_TOKEN":"t","FOO":"1"},{"SESSION_ID":"x","B":true},[]],"kwargs":{},"result":{"PATH":"/bin","HOME":"/h","B":"True"},"error":null,"state":null}
+{"fn":"documented:scrubbed","args":[{"PATH":"/bin","HOME":"/h","GH_TOKEN":"t","FOO":"1"},{},[]],"kwargs":{},"result":{"PATH":"/bin","HOME":"/h"},"error":null,"state":null}
+{"fn":"documented:scrubbed","args":[{"PATH":"/bin","HOME":"/h","GH_TOKEN":"t","FOO":"1"},{},["FOO"]],"kwargs":{},"result":{"PATH":"/bin","HOME":"/h","FOO":"1"},"error":null,"state":null}
+{"fn":"documented:scrubbed","args":[{"PATH":"/bin","HOME":"/h","GH_TOKEN":"t","FOO":"1"},{},["GH_TOKEN","FOO","MISSING"]],"kwargs":{},"result":{"PATH":"/bin","HOME":"/h","FOO":"1"},"error":null,"state":null}
+{"fn":"documented:wrap","args":["bwrap --ro-bind / / --",["./port","--flag"]],"kwargs":{},"result":["bwrap","--ro-bind","/","/","--","./port","--flag"],"error":null,"state":null}
+{"fn":"documented:wrap","args":["bwrap --ro-bind / / --",["./port","--flag"]],"kwargs":{},"result":["bwrap","--ro-bind","/","/","--","./port","--flag"],"error":null,"state":null}
+{"fn":"documented:wrap","args":["firejail --quiet --net=none --",["./port","--flag"]],"kwargs":{},"result":["firejail","--quiet","--net=none","--","./port","--flag"],"error":null,"state":null}
+{"fn":"documented:wrap","args":["docker run -v '/a b:/w' img",["./port","--flag"]],"kwargs":{},"result":["docker","run","-v","/a b:/w","img","./port","--flag"],"error":null,"state":null}
+{"fn":"documented:wrap","args":[["firejail","--quiet"],["./port","--flag"]],"kwargs":{},"result":["firejail","--quiet","./port","--flag"],"error":null,"state":null}
+{"fn":"documented:wrap","args":["",["./port","--flag"]],"kwargs":{},"result":null,"error":"ValueError","state":null}
+{"fn":"documented:wrap","args":["   ",["./port","--flag"]],"kwargs":{},"result":null,"error":"ValueError","state":null}
+{"fn":"documented:wrap","args":[[],["./port","--flag"]],"kwargs":{},"result":null,"error":"ValueError","state":null}
+{"fn":"documented:wrap","args":["bwrap --ro-bind / / --",[]],"kwargs":{},"result":["bwrap","--ro-bind","/","/","--"],"error":null,"state":null}
+{"fn":"documented:wrap","args":["bwrap --ro-bind / / --",[1]],"kwargs":{},"result":["bwrap","--ro-bind","/","/","--",1],"error":null,"state":null}
+{"fn":"documented:wrap","args":["bwrap --ro-bind / / --",[1,2,3]],"kwargs":{},"result":["bwrap","--ro-bind","/","/","--",1,2,3],"error":null,"state":null}

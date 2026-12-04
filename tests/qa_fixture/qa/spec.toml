@@ -1,0 +1,101 @@
+[package]
+name = "calc-port"
+version = "0.1.0"
+language = "python"
+upstream = "calc"
+upstream_version = "0.0.0"
+original_path = "."
+port_cmd = ["python", "-m", "calc_port.serve"]
+port_src = ["calc_port/__init__.py"]
+
+[artifact]
+serve = ["python", "-m", "calc_port.serve"]
+
+[[function]]
+target = "calc:ratio"
+source = "calc.py"
+risk = { likelihood = 2, impact = 3 }
+
+  [[function.param]]
+  name = "a"
+  type = "float"
+  min = -1000
+  max = 1000
+  nominal = 6
+
+  [[function.param]]
+  name = "b"
+  type = "float"
+  nominal = 3
+    [[function.param.class]]
+    name = "nonzero"
+    values = [3, -2.5]
+    [[function.param.class]]
+    name = "zero"
+    valid = false
+    values = [0, 0.0]
+
+  [[function.rule]]
+  name = "zero divisor raises"
+  when = { b = "zero" }
+  expect = "error:ZeroDivisionError"
+
+  [[function.rule]]
+  name = "nonzero divisor divides"
+  when = { b = "nonzero" }
+  expect = "result"
+
+  [[function.errorguess]]
+  args = [1, "2"]
+  why = "a string divisor"
+
+[[function]]
+target = "calc:slugify"
+source = "calc.py"
+risk = { likelihood = 3, impact = 2 }
+
+  [[function.param]]
+  name = "text"
+  type = "str"
+  nominal = "Hello World"
+  max_len = 40
+
+  [[function.param]]
+  name = "sep"
+  type = "str"
+  optional = true
+  nominal = "-"
+    [[function.param.class]]
+    name = "dash"
+    values = ["-"]
+    [[function.param.class]]
+    name = "underscore"
+    values = ["_"]
+    [[function.param.class]]
+    name = "empty"
+    values = [""]
+
+[[usecase]]
+name = "slug a title"
+steps = [{ fn = "calc:slugify", args = ["My Title"] }, { fn = "calc:ratio", args = [1, 4] }]
+
+[[machine]]
+name = "counter"
+states = ["zero", "one", "many"]
+initial = "zero"
+reset = { fn = "calc:reset" }
+  [[machine.transition]]
+  from = "zero"
+  event = "inc"
+  to = "one"
+  call = { fn = "calc:inc" }
+  [[machine.transition]]
+  from = "one"
+  event = "inc"
+  to = "many"
+  call = { fn = "calc:inc" }
+  [[machine.transition]]
+  from = "many"
+  event = "reset"
+  to = "zero"
+  call = { fn = "calc:reset" }

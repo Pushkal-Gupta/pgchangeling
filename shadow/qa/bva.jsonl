@@ -1,0 +1,23 @@
+{"fn":"documented:match_rate","args":[[]],"kwargs":{},"result":0.0,"error":null,"state":null}
+{"fn":"documented:match_rate","args":[[0]],"kwargs":{},"result":0.0,"error":null,"state":null}
+{"fn":"documented:match_rate","args":[[0,0,0,0,0]],"kwargs":{},"result":0.0,"error":null,"state":null}
+{"fn":"documented:match_rate","args":[[0,0,0,0,0,0]],"kwargs":{},"result":0.0,"error":null,"state":null}
+{"fn":"documented:match_rate","args":[[0,0,0,0,0,0,0]],"kwargs":{},"result":0.0,"error":null,"state":null}
+{"fn":"documented:cluster","args":[[]],"kwargs":{},"result":[],"error":null,"state":null}
+{"fn":"documented:cluster","args":[[0]],"kwargs":{},"result":null,"error":"AttributeError","state":null}
+{"fn":"documented:parse_tape","args":[""],"kwargs":{},"result":[],"error":null,"state":null}
+{"fn":"documented:parse_tape","args":["a"],"kwargs":{},"result":null,"error":"ValidationError","state":null}
+{"fn":"documented:is_sensitive","args":[""],"kwargs":{},"result":false,"error":null,"state":null}
+{"fn":"documented:is_sensitive","args":["a"],"kwargs":{},"result":false,"error":null,"state":null}
+{"fn":"documented:replay","args":[[],["{\"result\": 1}","{\"error\": \"E\"}"]],"kwargs":{},"result":null,"error":"ValueError","state":null}
+{"fn":"documented:replay","args":[[0],["{\"result\": 1}","{\"error\": \"E\"}"]],"kwargs":{},"result":null,"error":"TypeError","state":null}
+{"fn":"documented:replay","args":[[{"fn":"m:f","result":1},{"fn":"m:f","error":"E"}],[]],"kwargs":{},"result":null,"error":"ValueError","state":null}
+{"fn":"documented:replay","args":[[{"fn":"m:f","result":1},{"fn":"m:f","error":"E"}],[0]],"kwargs":{},"result":null,"error":"TypeError","state":null}
+{"fn":"documented:record","args":[[],false],"kwargs":{},"result":{"calls":[],"skipped":0},"error":null,"state":null}
+{"fn":"documented:record","args":[[0],false],"kwargs":{},"result":null,"error":"TypeError","state":null}
+{"fn":"documented:roundtrip","args":[[]],"kwargs":{},"result":[],"error":null,"state":null}
+{"fn":"documented:roundtrip","args":[[0]],"kwargs":{},"result":null,"error":"ValidationError","state":null}
+{"fn":"documented:scrubbed","args":[{"PATH":"/bin","HOME":"/h","GH_TOKEN":"t","FOO":"1"},{},[]],"kwargs":{},"result":{"PATH":"/bin","HOME":"/h"},"error":null,"state":null}
+{"fn":"documented:scrubbed","args":[{"PATH":"/bin","HOME":"/h","GH_TOKEN":"t","FOO":"1"},{},[0]],"kwargs":{},"result":null,"error":"TypeError","state":null}
+{"fn":"documented:wrap","args":["bwrap --ro-bind / / --",[]],"kwargs":{},"result":["bwrap","--ro-bind","/","/","--"],"error":null,"state":null}
+{"fn":"documented:wrap","args":["bwrap --ro-bind / / --",[0]],"kwargs":{},"result":["bwrap","--ro-bind","/","/","--",0],"error":null,"state":null}

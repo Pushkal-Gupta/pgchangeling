@@ -1,0 +1,31 @@
+{
+  "functions": [
+    {
+      "basis": [
+        {
+          "id": "P1",
+          "path": "entry -> L5 -> exit",
+          "taken": true
+        }
+      ],
+      "calls": 225,
+      "complexity": 1,
+      "target": "slugs:slugify",
+      "unmapped_calls": 19
+    },
+    {
+      "basis": [
+        {
+          "id": "P1",
+          "path": "entry -> L9 -> exit",
+          "taken": true
+        }
+      ],
+      "calls": 164,
+      "complexity": 1,
+      "target": "slugs:ratio",
+      "unmapped_calls": 62
+    }
+  ],
+  "unreached": []
+}

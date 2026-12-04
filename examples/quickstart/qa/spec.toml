@@ -1,0 +1,104 @@
+# Release-testing spec for the quickstart. The port (port.py) has two bugs on purpose, so
+# `pgchangeling qa run` here ends with verdict fail and shows where.
+
+[package]
+name = "slugs-port"
+version = "0.0.0"
+language = "python"
+upstream = "slugs"
+upstream_version = "0.0.0"
+original_path = "."
+port_cmd = ["python", "port.py"]
+port_src = ["port.py"]
+
+[not_applicable]
+state = "The quickstart functions keep no state between calls, so there are no states or transitions to walk."
+artifact = "The quickstart port is a single script with no package metadata, so there is no release artifact to build or install."
+
+[security]
+audit_why = "The quickstart port script imports only the Python standard library, so it has no dependencies to audit."
+
+[[function]]
+target = "slugs:slugify"
+source = "slugs.py"
+risk = { likelihood = 3, impact = 2 }
+
+  [[function.param]]
+  name = "text"
+  type = "str"
+  nominal = "Hello Big World"
+  max_len = 64
+    [[function.param.class]]
+    name = "single spaces"
+    values = ["Hello Big World", "a b"]
+    [[function.param.class]]
+    name = "runs of whitespace"
+    values = ["a  b", " lead", "trail ", "tab\tsep"]
+    [[function.param.class]]
+    name = "empty"
+    values = [""]
+    [[function.param.class]]
+    name = "not text"
+    valid = false
+    values = [7]
+
+  [[function.param]]
+  name = "sep"
+  type = "str"
+  optional = true
+  nominal = "-"
+    [[function.param.class]]
+    name = "dash"
+    values = ["-"]
+    [[function.param.class]]
+    name = "underscore"
+    values = ["_"]
+
+  [[function.rule]]
+  name = "text that is not a string raises"
+  when = { text = "not text" }
+  expect = "error:AttributeError"
+
+  [[function.rule]]
+  name = "runs of whitespace collapse"
+  when = { text = "runs of whitespace" }
+  expect = "result"
+
+[[function]]
+target = "slugs:ratio"
+source = "slugs.py"
+risk = { likelihood = 2, impact = 3 }
+
+  [[function.param]]
+  name = "a"
+  type = "float"
+  min = -1000000
+  max = 1000000
+  nominal = 6
+
+  [[function.param]]
+  name = "b"
+  type = "float"
+  nominal = 3
+    [[function.param.class]]
+    name = "nonzero"
+    values = [3, -2.5, 0.5]
+    [[function.param.class]]
+    name = "zero"
+    valid = false
+    values = [0, 0.0]
+
+  [[function.rule]]
+  name = "zero divisor raises ZeroDivisionError"
+  when = { b = "zero" }
+  expect = "error:ZeroDivisionError"
+
+  [[function.rule]]
+  name = "nonzero divisor divides"
+  when = { b = "nonzero" }
+  expect = "result"
+
+[[usecase]]
+name = "slug a title, then a ratio"
+steps = [{ fn = "slugs:slugify", args = ["Release Notes  2026"] },
+         { fn = "slugs:ratio", args = [3, 4] }]

@@ -1,0 +1,195 @@
+{"fn":"slugs:slugify","args":["c/𝄞Ａı\"٠é,𝄞9'9","_"],"kwargs":{},"result":"c/𝄞ａı\"٠é,𝄞9'9","error":null,"state":null}
+{"fn":"slugs:slugify","args":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","-"],"kwargs":{},"result":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","error":null,"state":null}
+{"fn":"slugs:slugify","args":[" leaéd"],"kwargs":{},"result":"leaéd","error":null,"state":null}
+{"fn":"slugs:slugify","args":["'1\n,' Zİ\t",null],"kwargs":{},"result":null,"error":"AttributeError","state":null}
+{"fn":"slugs:slugify","args":["9 ","-"],"kwargs":{},"result":"9","error":null,"state":null}
+{"fn":"slugs:slugify","args":["\\:,̀\\ ＡéZ\t1Ａ\n.:b\\1;ß-\n"," ;c"],"kwargs":{},"result":"\\:,̀\\ ;cａéz ;c1ａ ;c.:b\\1;ß-","error":null,"state":null}
+{"fn":"slugs:slugify","args":["Hello Big World","-"],"kwargs":{},"result":"hello-big-world","error":null,"state":null}
+{"fn":"slugs:slugify","args":["","_"],"kwargs":{},"result":"","error":null,"state":null}
+{"fn":"slugs:slugify","args":["Hello Big World","-"],"kwargs":{},"result":"hello-big-world","error":null,"state":null}
+{"fn":"slugs:slugify","args":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","Xb​0/Y;Y\"é​_X𝄞 c0ı./é٠-"],"kwargs":{},"result":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","error":null,"state":null}
+{"fn":"slugs:slugify","args":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",""],"kwargs":{},"result":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","error":null,"state":null}
+{"fn":"slugs:slugify","args":["Hello Big WorldHello Big World",""],"kwargs":{},"result":"hellobigworldhellobigworld","error":null,"state":null}
+{"fn":"slugs:slugify","args":["\"éİ/ a Z\nc\\9:٠é'","--"],"kwargs":{},"result":"\"éi̇/--a--z--c\\9:٠é'","error":null,"state":null}
+{"fn":"slugs:slugify","args":["Hello Big World",{"a":[1]}],"kwargs":{},"result":null,"error":"AttributeError","state":null}
+{"fn":"slugs:slugify","args":["̀c- Y/- ＡacＡ","̀_",[]],"kwargs":{},"result":null,"error":"TypeError","state":null}
+{"fn":"slugs:slugify","args":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","a,aa0.1.\"\\"],"kwargs":{},"result":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","error":null,"state":null}
+{"fn":"slugs:slugify","args":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","Zb\\ 1/9é1 \\bcc,/\tßcＡ"],"kwargs":{},"result":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","error":null,"state":null}
+{"fn":"slugs:slugify","args":["ß_,İ'a9 \\\n\nßZ","-",1.5],"kwargs":{},"result":null,"error":"TypeError","state":null}
+{"fn":"slugs:slugify","args":[" lea",""],"kwargs":{},"result":"lea","error":null,"state":null}
+{"fn":"slugs:slugify","args":["a \"b"],"kwargs":{},"result":"a-\"b","error":null,"state":null}
+{"fn":"slugs:slugify","args":["\n -İZYZ.;"],"kwargs":{},"result":"-i̇zyz.;","error":null,"state":null}
+{"fn":"slugs:slugify","args":[" led"],"kwargs":{},"result":"led","error":null,"state":null}
+{"fn":"slugs:slugify","args":["a ,b"],"kwargs":{},"result":"a-,b","error":null,"state":null}
+{"fn":"slugs:slugify","args":["tＡrail ","a"],"kwargs":{},"result":"tａrail","error":null,"state":null}
+{"fn":"slugs:slugify","args":["\tＡＡ.;a\n\t\tc / İ'","cY"],"kwargs":{},"result":"ａａ.;acYccY/cYi̇'","error":null,"state":null}
+{"fn":"slugs:slugify","args":["trail ","_"],"kwargs":{},"result":"trail","error":null,"state":null}
+{"fn":"slugs:slugify","args":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","İ𝄞cZY​,'̀٠İ;ba_\""],"kwargs":{},"result":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","error":null,"state":null}
+{"fn":"slugs:slugify","args":["a  ba  b","__"],"kwargs":{},"result":"a__ba__b","error":null,"state":null}
+{"fn":"slugs:slugify","args":["a  b",""],"kwargs":{},"result":"ab","error":null,"state":null}
+{"fn":"slugs:slugify","args":["Hello Big WorldHello Big World","Z é̀c İ X0٠ bc9"],"kwargs":{},"result":"helloZ é̀c İ X0٠ bc9bigZ é̀c İ X0٠ bc9worldhelloZ é̀c İ X0٠ bc9bigZ é̀c İ X0٠ bc9world","error":null,"state":null}
+{"fn":"slugs:slugify","args":["tab\tsep","a"],"kwargs":{},"result":"tabasep","error":null,"state":null}
+{"fn":"slugs:slugify","args":[" ",""],"kwargs":{},"result":"","error":null,"state":null}
+{"fn":"slugs:slugify","args":["1.cı ß. é","-"],"kwargs":{},"result":"1.cı-ß.-é","error":null,"state":null}
+{"fn":"slugs:slugify","args":[7,"",-1],"kwargs":{},"result":null,"error":"TypeError","state":null}
+{"fn":"slugs:slugify","args":["1 ​​Z0̀Y0","b ​̀bＡ\t/ZéY1ébéé_a;ßY ,",[]],"kwargs":{},"result":null,"error":"TypeError","state":null}
+{"fn":"slugs:slugify","args":["trail ",{"a":[1]}],"kwargs":{},"result":null,"error":"AttributeError","state":null}
+{"fn":"slugs:slugify","args":[" b","'"],"kwargs":{},"result":"b","error":null,"state":null}
+{"fn":"slugs:slugify","args":["a 0b",""],"kwargs":{},"result":"a0b","error":null,"state":null}
+{"fn":"slugs:slugify","args":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",""],"kwargs":{},"result":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","error":null,"state":null}
+{"fn":"slugs:slugify","args":["a  9b",{}],"kwargs":{},"result":null,"error":"AttributeError","state":null}
+{"fn":"slugs:slugify","args":["tral ","éZ: ßXİ̀à\t ,ß'٠Z_0\\",{}],"kwargs":{},"result":null,"error":"TypeError","state":null}
+{"fn":"slugs:slugify","args":["̀​_: ","--"],"kwargs":{},"result":"̀​_:","error":null,"state":null}
+{"fn":"slugs:slugify","args":[7,"a",{"a":[1]}],"kwargs":{},"result":null,"error":"TypeError","state":null}
+{"fn":"slugs:slugify","args":["\"1\" ​٠","_"],"kwargs":{},"result":"\"1\"_​٠","error":null,"state":null}
+{"fn":"slugs:slugify","args":[{},"b1\\ca/ıı 0/é'.ZcY/\"\n"],"kwargs":{},"result":null,"error":"AttributeError","state":null}
+{"fn":"slugs:slugify","args":["'9,0̀ı\\' ","1-"],"kwargs":{},"result":"'9,0̀ı\\'","error":null,"state":null}
+{"fn":"slugs:slugify","args":["\"é٠̀,٠Ａ𝄞\tＡX \" ＡX,","_"],"kwargs":{},"result":"\"é٠̀,٠ａ𝄞_ａx_\"_ａx,","error":null,"state":null}
+{"fn":"slugs:slugify","args":[[],"_"],"kwargs":{},"result":null,"error":"AttributeError","state":null}
+{"fn":"slugs:slugify","args":["; '",""],"kwargs":{},"result":";'","error":null,"state":null}
+{"fn":"slugs:slugify","args":[" ̀ead"," \t9,_ éİ​Ａİ;. "],"kwargs":{},"result":"̀ead","error":null,"state":null}
+{"fn":"slugs:slugify","args":["","-"],"kwargs":{},"result":"","error":null,"state":null}
+{"fn":"slugs:slugify","args":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","-"],"kwargs":{},"result":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","error":null,"state":null}
+{"fn":"slugs:slugify","args":["érail ","​"],"kwargs":{},"result":"érail","error":null,"state":null}
+{"fn":"slugs:slugify","args":["٠,\n\\ccX-éa'a9Y​;ı; .\n0","_"],"kwargs":{},"result":"٠,_\\ccx-éa'a9y​;ı;_._0","error":null,"state":null}
+{"fn":"slugs:slugify","args":["bc.ßZ,é.","a"],"kwargs":{},"result":"bc.ßz,é.","error":null,"state":null}
+{"fn":"slugs:slugify","args":["a  ٠"],"kwargs":{},"result":"a-٠","error":null,"state":null}
+{"fn":"slugs:slugify","args":["Ａ  1ZZ:0 ̀, Y","_"],"kwargs":{},"result":"ａ_1zz:0_̀,_y","error":null,"state":null}
+{"fn":"slugs:slugify","args":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],"kwargs":{},"result":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","error":null,"state":null}
+{"fn":"slugs:slugify","args":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","/\\;b10_̀:,'a𝄞​X1İ"],"kwargs":{},"result":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","error":null,"state":null}
+{"fn":"slugs:slugify","args":["tab\tsep","a"],"kwargs":{},"result":"tabasep","error":null,"state":null}
+{"fn":"slugs:slugify","args":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","٠"],"kwargs":{},"result":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","error":null,"state":null}
+{"fn":"slugs:slugify","args":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","_"],"kwargs":{},"result":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","error":null,"state":null}
+{"fn":"slugs:slugify","args":["a  b","𝄞Y9,Ａ"],"kwargs":{},"result":"a𝄞Y9,Ａb","error":null,"state":null}
+{"fn":"slugs:slugify","args":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",""],"kwargs":{},"result":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","error":null,"state":null}
+{"fn":"slugs:slugify","args":["trai ","béＡ \"a;-Ａ٠\tZ/9ı.\t'İ"],"kwargs":{},"result":"trai","error":null,"state":null}
+{"fn":"slugs:slugify","args":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","--"],"kwargs":{},"result":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","error":null,"state":null}
+{"fn":"slugs:slugify","args":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","é-"],"kwargs":{},"result":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","error":null,"state":null}
+{"fn":"slugs:slugify","args":["a  b","b-"],"kwargs":{},"result":"ab-b","error":null,"state":null}
+{"fn":"slugs:slugify","args":[" lead",{"a":[1]}],"kwargs":{},"result":null,"error":"AttributeError","state":null}
+{"fn":"slugs:slugify","args":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","--"],"kwargs":{},"result":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","error":null,"state":null}
+{"fn":"slugs:slugify","args":[" c1̀İ-a𝄞9𝄞 Z\n:_:b",""],"kwargs":{},"result":"c1̀i̇-a𝄞9𝄞z:_:b","error":null,"state":null}
+{"fn":"slugs:slugify","args":["0  c/\nİbcＡZé'  :𝄞é-","Ａıa\"'٠c/"],"kwargs":{},"result":"0Ａıa\"'٠c/c/Ａıa\"'٠c/i̇bcａzé'Ａıa\"'٠c/:𝄞é-","error":null,"state":null}
+{"fn":"slugs:slugify","args":[7,"éＡXb\\c/',\nİ/"],"kwargs":{},"result":null,"error":"AttributeError","state":null}
+{"fn":"slugs:slugify","args":["é-","a"],"kwargs":{},"result":"é-","error":null,"state":null}
+{"fn":"slugs:slugify","args":["Hello Big World","a"],"kwargs":{},"result":"helloabigaworld","error":null,"state":null}
+{"fn":"slugs:slugify","args":["a  ba  b",""],"kwargs":{},"result":"abab","error":null,"state":null}
+{"fn":"slugs:slugify","args":[7,"a"],"kwargs":{},"result":null,"error":"AttributeError","state":null}
+{"fn":"slugs:slugify","args":["/.Y​\\_-Y-1𝄞İ​\\\"'a​\\/\t",""],"kwargs":{},"result":"/.y​\\_-y-1𝄞i̇​\\\"'a​\\/","error":null,"state":null}
+{"fn":"slugs:slugify","args":["a","c̀;bß-.éＡb::\\_"],"kwargs":{},"result":"a","error":null,"state":null}
+{"fn":"slugs:slugify","args":[" : 𝄞0.- Y​ı\\/​é\tZ\""],"kwargs":{},"result":":-𝄞0.--y​ı\\/​é-z\"","error":null,"state":null}
+{"fn":"slugs:slugify","args":["","İc é9\\\tbı٠9cZéßaY.1٠c\tb\t"],"kwargs":{},"result":"","error":null,"state":null}
+{"fn":"slugs:slugify","args":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"," ı\"𝄞X-99٠ccİ_éZZ_/."],"kwargs":{},"result":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","error":null,"state":null}
+{"fn":"slugs:slugify","args":["tab\ts/p","  c_𝄞c\tY. : -\n9٠XZ\naZ0​é"],"kwargs":{},"result":"tab  c_𝄞c\tY. : -\n9٠XZ\naZ0​és/p","error":null,"state":null}
+{"fn":"slugs:slugify","args":["𝄞ß19","",true],"kwargs":{},"result":null,"error":"TypeError","state":null}
+{"fn":"slugs:slugify","args":["","_"],"kwargs":{},"result":"","error":null,"state":null}
+{"fn":"slugs:slugify","args":["a  b"," -"],"kwargs":{},"result":"a -b","error":null,"state":null}
+{"fn":"slugs:slugify","args":["tab\tseptab\tsep",""],"kwargs":{},"result":"tabseptabsep","error":null,"state":null}
+{"fn":"slugs:slugify","args":["aé b",{}],"kwargs":{},"result":null,"error":"AttributeError","state":null}
+{"fn":"slugs:slugify","args":["tab\tsep"],"kwargs":{},"result":"tab-sep","error":null,"state":null}
+{"fn":"slugs:slugify","args":["a",true],"kwargs":{},"result":null,"error":"AttributeError","state":null}
+{"fn":"slugs:slugify","args":[7],"kwargs":{},"result":null,"error":"AttributeError","state":null}
+{"fn":"slugs:slugify","args":["9İa-aİ_ bb\t𝄞acX1  ","​\n:9ß𝄞,ıY9̀é0"],"kwargs":{},"result":"9i̇a-ai̇_​\n:9ß𝄞,ıY9̀é0bb​\n:9ß𝄞,ıY9̀é0𝄞acx1","error":null,"state":null}
+{"fn":"slugs:slugify","args":["İ;ı:٠ıY/\\ßb٠:\\c"," _"],"kwargs":{},"result":"i̇;ı:٠ıy/\\ßb٠:\\c","error":null,"state":null}
+{"fn":"slugs:slugify","args":[""],"kwargs":{},"result":"","error":null,"state":null}
+{"fn":"slugs:slugify","args":["'𝄞1ßé é٠X./_\t'İc'​","_"],"kwargs":{},"result":"'𝄞1ßé_é٠x./__'i̇c'​","error":null,"state":null}
+{"fn":"slugs:slugify","args":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],"kwargs":{},"result":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","error":null,"state":null}
+{"fn":"slugs:slugify","args":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","YY​9- ,-;b9Ａé'"],"kwargs":{},"result":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","error":null,"state":null}
+{"fn":"slugs:slugify","args":["tab\tseptab\tsep"," "],"kwargs":{},"result":"tab septab sep","error":null,"state":null}
+{"fn":"slugs:slugify","args":["aİb","̀0  a0,𝄞1\\-İZ"],"kwargs":{},"result":"ai̇b","error":null,"state":null}
+{"fn":"slugs:slugify","args":["a b"," _"],"kwargs":{},"result":"a _b","error":null,"state":null}
+{"fn":"slugs:ratio","args":[0.0,123290055.26946306],"kwargs":{},"result":0.0,"error":null,"state":null}
+{"fn":"slugs:ratio","args":[416263.09877140913,1e+308],"kwargs":{},"result":4.1626309877140914e-303,"error":null,"state":null}
+{"fn":"slugs:ratio","args":[5e-324,1e+308,[]],"kwargs":{},"result":null,"error":"TypeError","state":null}
+{"fn":"slugs:ratio","args":[0.0,1e+308],"kwargs":{},"result":0.0,"error":null,"state":null}
+{"fn":"slugs:ratio","args":[{},0.5],"kwargs":{},"result":null,"error":"TypeError","state":null}
+{"fn":"slugs:ratio","args":[1e+308,749410953.8201158],"kwargs":{},"result":1.3343813496486923e+299,"error":null,"state":null}
+{"fn":"slugs:ratio","args":[-1000000.0],"kwargs":{},"result":null,"error":"TypeError","state":null}
+{"fn":"slugs:ratio","args":[1e+308,0.0],"kwargs":{},"result":null,"error":"ZeroDivisionError","state":null}
+{"fn":"slugs:ratio","args":[1000000.0000000001,-0.0],"kwargs":{},"result":null,"error":"ZeroDivisionError","state":null}
+{"fn":"slugs:ratio","args":[-1000000.0000000001,0.0],"kwargs":{},"result":null,"error":"ZeroDivisionError","state":null}
+{"fn":"slugs:ratio","args":[-0.0,5.3],"kwargs":{},"result":-0.0,"error":null,"state":null}
+{"fn":"slugs:ratio","args":["7",0.0],"kwargs":{},"result":null,"error":"TypeError","state":null}
+{"fn":"slugs:ratio","args":[1000000.0000000001,-0.0],"kwargs":{},"result":null,"error":"ZeroDivisionError","state":null}
+{"fn":"slugs:ratio","args":[0.0,0.0],"kwargs":{},"result":null,"error":"ZeroDivisionError","state":null}
+{"fn":"slugs:ratio","args":["x",-0.0],"kwargs":{},"result":null,"error":"TypeError","state":null}
+{"fn":"slugs:ratio","args":[-1000000.0000000001,0],"kwargs":{},"result":null,"error":"ZeroDivisionError","state":null}
+{"fn":"slugs:ratio","args":[-1000000.0000000001,-836871255.3223789],"kwargs":{},"result":0.0011949269300864933,"error":null,"state":null}
+{"fn":"slugs:ratio","args":[0.0,856642729.2738111],"kwargs":{},"result":0.0,"error":null,"state":null}
+{"fn":"slugs:ratio","args":[-0.0,0.0],"kwargs":{},"result":null,"error":"ZeroDivisionError","state":null}
+{"fn":"slugs:ratio","args":[3.5,191804684.95236063],"kwargs":{},"result":1.8247729459107374e-8,"error":null,"state":null}
+{"fn":"slugs:ratio","args":[-7.2,1.5],"kwargs":{},"result":-4.8,"error":null,"state":null}
+{"fn":"slugs:ratio","args":[16024.328773768735,1e+308,"x"],"kwargs":{},"result":null,"error":"TypeError","state":null}
+{"fn":"slugs:ratio","args":[999999.9999999999,-0.0],"kwargs":{},"result":null,"error":"ZeroDivisionError","state":null}
+{"fn":"slugs:ratio","args":[999999.9999999999,1e+308,null],"kwargs":{},"result":null,"error":"TypeError","state":null}
+{"fn":"slugs:ratio","args":[0.0,0.0],"kwargs":{},"result":null,"error":"ZeroDivisionError","state":null}
+{"fn":"slugs:ratio","args":[0.0,-2.5],"kwargs":{},"result":-0.0,"error":null,"state":null}
+{"fn":"slugs:ratio","args":[0.0,5e-324],"kwargs":{},"result":0.0,"error":null,"state":null}
+{"fn":"slugs:ratio","args":[1e+308,-0.0],"kwargs":{},"result":null,"error":"ZeroDivisionError","state":null}
+{"fn":"slugs:ratio","args":[1000000.0000000001,8.5],"kwargs":{},"result":117647.05882352943,"error":null,"state":null}
+{"fn":"slugs:ratio","args":[1e+308,1e+308],"kwargs":{},"result":1.0,"error":null,"state":null}
+{"fn":"slugs:ratio","args":[111638.22905868944,-2.5],"kwargs":{},"result":-44655.29162347577,"error":null,"state":null}
+{"fn":"slugs:ratio","args":[1000000.0000000001,0.0],"kwargs":{},"result":null,"error":"ZeroDivisionError","state":null}
+{"fn":"slugs:ratio","args":[-3.2,-0.0],"kwargs":{},"result":null,"error":"ZeroDivisionError","state":null}
+{"fn":"slugs:ratio","args":[1e+308,-2.5],"kwargs":{},"result":-4e+307,"error":null,"state":null}
+{"fn":"slugs:ratio","args":[-1000001.0,0.0],"kwargs":{},"result":null,"error":"ZeroDivisionError","state":null}
+{"fn":"slugs:ratio","args":[0.0,5e-324],"kwargs":{},"result":0.0,"error":null,"state":null}
+{"fn":"slugs:ratio","args":[2.7,-0.0],"kwargs":{},"result":null,"error":"ZeroDivisionError","state":null}
+{"fn":"slugs:ratio","args":[0.0,5e-324],"kwargs":{},"result":0.0,"error":null,"state":null}
+{"fn":"slugs:ratio","args":[0.0,0.0],"kwargs":{},"result":null,"error":"ZeroDivisionError","state":null}
+{"fn":"slugs:ratio","args":[5e-324,0.0],"kwargs":{},"result":null,"error":"ZeroDivisionError","state":null}
+{"fn":"slugs:ratio","args":[-543386.9835117043,-2.5],"kwargs":{},"result":217354.7934046817,"error":null,"state":null}
+{"fn":"slugs:ratio","args":[1e+308,-361125597.57334876,{}],"kwargs":{},"result":null,"error":"TypeError","state":null}
+{"fn":"slugs:ratio","args":[-1000000.0000000001,0],"kwargs":{},"result":null,"error":"ZeroDivisionError","state":null}
+{"fn":"slugs:ratio","args":[-0.0,2.7],"kwargs":{},"result":-0.0,"error":null,"state":null}
+{"fn":"slugs:ratio","args":[1000001.0,-2.5],"kwargs":{},"result":-400000.4,"error":null,"state":null}
+{"fn":"slugs:ratio","args":[1000001.0,-724663714.4082346],"kwargs":{},"result":-0.0013799518040124414,"error":null,"state":null}
+{"fn":"slugs:ratio","args":[-0.0,0.0,{}],"kwargs":{},"result":null,"error":"TypeError","state":null}
+{"fn":"slugs:ratio","args":[0.0,0.0],"kwargs":{},"result":null,"error":"ZeroDivisionError","state":null}
+{"fn":"slugs:ratio","args":[999999.9999999999,-0.0,"x"],"kwargs":{},"result":null,"error":"TypeError","state":null}
+{"fn":"slugs:ratio","args":[-1000000.0,-0.0],"kwargs":{},"result":null,"error":"ZeroDivisionError","state":null}
+{"fn":"slugs:ratio","args":[0.0,-0.0,null],"kwargs":{},"result":null,"error":"TypeError","state":null}
+{"fn":"slugs:ratio","args":[-0.0,1e+308,-1],"kwargs":{},"result":null,"error":"TypeError","state":null}
+{"fn":"slugs:ratio","args":[1e+308,1e+308],"kwargs":{},"result":1.0,"error":null,"state":null}
+{"fn":"slugs:ratio","args":[6.7,-0.0],"kwargs":{},"result":null,"error":"ZeroDivisionError","state":null}
+{"fn":"slugs:ratio","args":[4.2,1e+308],"kwargs":{},"result":4.2e-308,"error":null,"state":null}
+{"fn":"slugs:ratio","args":[-999999.9999999999,1e+308],"kwargs":{},"result":-9.999999999999998e-303,"error":null,"state":null}
+{"fn":"slugs:ratio","args":[0.0,{}],"kwargs":{},"result":null,"error":"TypeError","state":null}
+{"fn":"slugs:ratio","args":[1000001.0,-0.0],"kwargs":{},"result":null,"error":"ZeroDivisionError","state":null}
+{"fn":"slugs:ratio","args":[-58557.455280659604,-0.0],"kwargs":{},"result":null,"error":"ZeroDivisionError","state":null}
+{"fn":"slugs:ratio","args":[-1000000.0,-0.0],"kwargs":{},"result":null,"error":"ZeroDivisionError","state":null}
+{"fn":"slugs:ratio","args":[-1000000.0,0.0],"kwargs":{},"result":null,"error":"ZeroDivisionError","state":null}
+{"fn":"slugs:ratio","args":[1000000.0,-0.0],"kwargs":{},"result":null,"error":"ZeroDivisionError","state":null}
+{"fn":"slugs:ratio","args":["7",5e-324],"kwargs":{},"result":null,"error":"TypeError","state":null}
+{"fn":"slugs:ratio","args":[null,0.0],"kwargs":{},"result":null,"error":"TypeError","state":null}
+{"fn":"slugs:ratio","args":[1e+308,323674669.80658674],"kwargs":{},"result":3.089521959186842e+299,"error":null,"state":null}
+{"fn":"slugs:ratio","args":[1000000.0,481539312.1525183],"kwargs":{},"result":0.002076673647951861,"error":null,"state":null}
+{"fn":"slugs:ratio","args":["7",5.6,-1],"kwargs":{},"result":null,"error":"TypeError","state":null}
+{"fn":"slugs:ratio","args":[-0.4,-0.0],"kwargs":{},"result":null,"error":"ZeroDivisionError","state":null}
+{"fn":"slugs:ratio","args":[8.8,1e+308],"kwargs":{},"result":8.800000000000001e-308,"error":null,"state":null}
+{"fn":"slugs:ratio","args":[0.0,""],"kwargs":{},"result":null,"error":"TypeError","state":null}
+{"fn":"slugs:ratio","args":[-4.0,-2.5],"kwargs":{},"result":1.6,"error":null,"state":null}
+{"fn":"slugs:ratio","args":[5e-324,0.5],"kwargs":{},"result":1e-323,"error":null,"state":null}
+{"fn":"slugs:ratio","args":[-1000001.0,8.1],"kwargs":{},"result":-123456.91358024692,"error":null,"state":null}
+{"fn":"slugs:ratio","args":[-981978.6448106236,0.0],"kwargs":{},"result":null,"error":"ZeroDivisionError","state":null}
+{"fn":"slugs:ratio","args":[-999999.9999999999,-0.0],"kwargs":{},"result":null,"error":"ZeroDivisionError","state":null}
+{"fn":"slugs:ratio","args":["7",3],"kwargs":{},"result":null,"error":"TypeError","state":null}
+{"fn":"slugs:ratio","args":[1000001.0,{}],"kwargs":{},"result":null,"error":"TypeError","state":null}
+{"fn":"slugs:ratio","args":[1000000.0,0.0],"kwargs":{},"result":null,"error":"ZeroDivisionError","state":null}
+{"fn":"slugs:ratio","args":["7",-2.5],"kwargs":{},"result":null,"error":"TypeError","state":null}
+{"fn":"slugs:ratio","args":[2.7,0.0],"kwargs":{},"result":null,"error":"ZeroDivisionError","state":null}
+{"fn":"slugs:ratio","args":[-0.0,0.0],"kwargs":{},"result":null,"error":"ZeroDivisionError","state":null}
+{"fn":"slugs:ratio","args":[1e+308,1e+308],"kwargs":{},"result":1.0,"error":null,"state":null}
+{"fn":"slugs:ratio","args":[0.0,-0.4],"kwargs":{},"result":-0.0,"error":null,"state":null}
+{"fn":"slugs:ratio","args":[5.7,18156913.298587322,null],"kwargs":{},"result":null,"error":"TypeError","state":null}
+{"fn":"slugs:ratio","args":[-1000000.0000000001,-229874420.40711594],"kwargs":{},"result":0.004350201289160246,"error":null,"state":null}
+{"fn":"slugs:ratio","args":[-1000000.0000000001],"kwargs":{},"result":null,"error":"TypeError","state":null}
+{"fn":"slugs:ratio","args":[0.0,-0.0],"kwargs":{},"result":null,"error":"ZeroDivisionError","state":null}
+{"fn":"slugs:ratio","args":["7",8.0],"kwargs":{},"result":null,"error":"TypeError","state":null}
+{"fn":"slugs:ratio","args":[-1000000.0000000001,1e+308],"kwargs":{},"result":-1.0000000000000001e-302,"error":null,"state":null}
+{"fn":"slugs:ratio","args":[-1,0.5],"kwargs":{},"result":-2.0,"error":null,"state":null}
+{"fn":"slugs:ratio","args":[1000001.0,0.5],"kwargs":{},"result":2000002.0,"error":null,"state":null}
+{"fn":"slugs:ratio","args":[-0.0,1e+308],"kwargs":{},"result":-0.0,"error":null,"state":null}
+{"fn":"slugs:ratio","args":[0.0,5e-324],"kwargs":{},"result":0.0,"error":null,"state":null}
+{"fn":"slugs:ratio","args":[0.0,0.0],"kwargs":{},"result":null,"error":"ZeroDivisionError","state":null}
+{"fn":"slugs:ratio","args":[-1000000.0,0],"kwargs":{},"result":null,"error":"ZeroDivisionError","state":null}

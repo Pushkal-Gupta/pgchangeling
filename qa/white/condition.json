@@ -1,0 +1,708 @@
+{
+  "conditions": [
+    {
+      "condition": "isinstance(a, bool)",
+      "decision": 0,
+      "false": true,
+      "id": "pgchangeling:_close@L233d0c0",
+      "index": 0,
+      "kind": "unique-cause",
+      "line": 233,
+      "pair": [
+        "FF",
+        "T-"
+      ],
+      "text": "isinstance(a, bool) or isinstance(b, bool)",
+      "true": true
+    },
+    {
+      "condition": "isinstance(b, bool)",
+      "decision": 0,
+      "false": true,
+      "id": "pgchangeling:_close@L233d0c1",
+      "index": 1,
+      "kind": "unique-cause",
+      "line": 233,
+      "pair": [
+        "FF",
+        "FT"
+      ],
+      "text": "isinstance(a, bool) or isinstance(b, bool)",
+      "true": true
+    },
+    {
+      "condition": "a is b",
+      "decision": 1,
+      "false": true,
+      "id": "pgchangeling:_close@L234d1c0",
+      "index": 0,
+      "kind": "unique-cause",
+      "line": 234,
+      "pair": [
+        "FF-",
+        "T--"
+      ],
+      "text": "a is b or (a == b and type(a) is type(b))",
+      "true": true
+    },
+    {
+      "condition": "a == b",
+      "decision": 1,
+      "false": true,
+      "id": "pgchangeling:_close@L234d1c1",
+      "index": 1,
+      "kind": "",
+      "line": 234,
+      "pair": [],
+      "text": "a is b or (a == b and type(a) is type(b))",
+      "true": true
+    },
+    {
+      "condition": "type(a) is type(b)",
+      "decision": 1,
+      "false": true,
+      "id": "pgchangeling:_close@L234d1c2",
+      "index": 2,
+      "kind": "",
+      "line": 234,
+      "pair": [],
+      "text": "a is b or (a == b and type(a) is type(b))",
+      "true": false
+    },
+    {
+      "condition": "isinstance(a, int)",
+      "decision": 2,
+      "false": true,
+      "id": "pgchangeling:_close@L235d2c0",
+      "index": 0,
+      "kind": "unique-cause",
+      "line": 235,
+      "pair": [
+        "TT",
+        "F-"
+      ],
+      "text": "isinstance(a, int) and isinstance(b, int)",
+      "true": true
+    },
+    {
+      "condition": "isinstance(b, int)",
+      "decision": 2,
+      "false": true,
+      "id": "pgchangeling:_close@L235d2c1",
+      "index": 1,
+      "kind": "unique-cause",
+      "line": 235,
+      "pair": [
+        "TT",
+        "TF"
+      ],
+      "text": "isinstance(a, int) and isinstance(b, int)",
+      "true": true
+    },
+    {
+      "condition": "a == b",
+      "decision": 3,
+      "false": true,
+      "id": "pgchangeling:_close@L236d3c0",
+      "index": 0,
+      "kind": "unique-cause",
+      "line": 236,
+      "pair": [
+        "T",
+        "F"
+      ],
+      "text": "a == b",
+      "true": true
+    },
+    {
+      "condition": "isinstance(a, int | float)",
+      "decision": 4,
+      "false": true,
+      "id": "pgchangeling:_close@L237d4c0",
+      "index": 0,
+      "kind": "unique-cause",
+      "line": 237,
+      "pair": [
+        "TT",
+        "F-"
+      ],
+      "text": "isinstance(a, int | float) and isinstance(b, int | float)",
+      "true": true
+    },
+    {
+      "condition": "isinstance(b, int | float)",
+      "decision": 4,
+      "false": true,
+      "id": "pgchangeling:_close@L237d4c1",
+      "index": 1,
+      "kind": "unique-cause",
+      "line": 237,
+      "pair": [
+        "TT",
+        "TF"
+      ],
+      "text": "isinstance(a, int | float) and isinstance(b, int | float)",
+      "true": true
+    },
+    {
+      "condition": "math.isclose(a, b, rel_tol=REL_TOL, abs_tol=ABS_TOL)",
+      "decision": 5,
+      "false": true,
+      "id": "pgchangeling:_close@L239d5c0",
+      "index": 0,
+      "kind": "unique-cause",
+      "line": 239,
+      "pair": [
+        "T",
+        "F"
+      ],
+      "text": "math.isclose(a, b, rel_tol=REL_TOL, abs_tol=ABS_TOL)",
+      "true": true
+    },
+    {
+      "condition": "isinstance(a, dict)",
+      "decision": 6,
+      "false": true,
+      "id": "pgchangeling:_close@L242d6c0",
+      "index": 0,
+      "kind": "unique-cause",
+      "line": 242,
+      "pair": [
+        "F-",
+        "TT"
+      ],
+      "text": "isinstance(a, dict) and isinstance(b, dict)",
+      "true": true
+    },
+    {
+      "condition": "isinstance(b, dict)",
+      "decision": 6,
+      "false": true,
+      "id": "pgchangeling:_close@L242d6c1",
+      "index": 1,
+      "kind": "unique-cause",
+      "line": 242,
+      "pair": [
+        "TT",
+        "TF"
+      ],
+      "text": "isinstance(a, dict) and isinstance(b, dict)",
+      "true": true
+    },
+    {
+      "condition": "key not in a",
+      "decision": 7,
+      "false": true,
+      "id": "pgchangeling:_close@L244d7c0",
+      "index": 0,
+      "kind": "unique-cause",
+      "line": 244,
+      "pair": [
+        "FF",
+        "T-"
+      ],
+      "text": "key not in a or key not in b",
+      "true": true
+    },
+    {
+      "condition": "key not in b",
+      "decision": 7,
+      "false": true,
+      "id": "pgchangeling:_close@L244d7c1",
+      "index": 1,
+      "kind": "unique-cause",
+      "line": 244,
+      "pair": [
+        "FT",
+        "FF"
+      ],
+      "text": "key not in a or key not in b",
+      "true": true
+    },
+    {
+      "condition": "where",
+      "decision": 8,
+      "false": true,
+      "id": "pgchangeling:_close@L247d8c0",
+      "index": 0,
+      "kind": "unique-cause",
+      "line": 247,
+      "pair": [
+        "T",
+        "F"
+      ],
+      "text": "where",
+      "true": true
+    },
+    {
+      "condition": "isinstance(a, list)",
+      "decision": 9,
+      "false": true,
+      "id": "pgchangeling:_close@L250d9c0",
+      "index": 0,
+      "kind": "unique-cause",
+      "line": 250,
+      "pair": [
+        "TT",
+        "F-"
+      ],
+      "text": "isinstance(a, list) and isinstance(b, list)",
+      "true": true
+    },
+    {
+      "condition": "isinstance(b, list)",
+      "decision": 9,
+      "false": true,
+      "id": "pgchangeling:_close@L250d9c1",
+      "index": 1,
+      "kind": "unique-cause",
+      "line": 250,
+      "pair": [
+        "TT",
+        "TF"
+      ],
+      "text": "isinstance(a, list) and isinstance(b, list)",
+      "true": true
+    },
+    {
+      "condition": "len(a) != len(b)",
+      "decision": 10,
+      "false": true,
+      "id": "pgchangeling:_close@L251d10c0",
+      "index": 0,
+      "kind": "unique-cause",
+      "line": 251,
+      "pair": [
+        "F",
+        "T"
+      ],
+      "text": "len(a) != len(b)",
+      "true": true
+    },
+    {
+      "condition": "where",
+      "decision": 11,
+      "false": true,
+      "id": "pgchangeling:_close@L255d11c0",
+      "index": 0,
+      "kind": "unique-cause",
+      "line": 255,
+      "pair": [
+        "F",
+        "T"
+      ],
+      "text": "where",
+      "true": true
+    },
+    {
+      "condition": "a == b",
+      "decision": 12,
+      "false": true,
+      "id": "pgchangeling:_close@L258d12c0",
+      "index": 0,
+      "kind": "unique-cause",
+      "line": 258,
+      "pair": [
+        "F",
+        "T"
+      ],
+      "text": "a == b",
+      "true": true
+    },
+    {
+      "condition": "answer.get('unsupported')",
+      "decision": 0,
+      "false": true,
+      "id": "pgchangeling:_judge@L262d0c0",
+      "index": 0,
+      "kind": "unique-cause",
+      "line": 262,
+      "pair": [
+        "F",
+        "T"
+      ],
+      "text": "answer.get('unsupported')",
+      "true": true
+    },
+    {
+      "condition": "'error' in answer",
+      "decision": 1,
+      "false": true,
+      "id": "pgchangeling:_judge@L264d1c0",
+      "index": 0,
+      "kind": "unique-cause",
+      "line": 264,
+      "pair": [
+        "F",
+        "T"
+      ],
+      "text": "'error' in answer",
+      "true": true
+    },
+    {
+      "condition": "call.error == got_err",
+      "decision": 2,
+      "false": true,
+      "id": "pgchangeling:_judge@L266d2c0",
+      "index": 0,
+      "kind": "unique-cause",
+      "line": 266,
+      "pair": [
+        "F",
+        "T"
+      ],
+      "text": "call.error == got_err",
+      "true": true
+    },
+    {
+      "condition": "call.error",
+      "decision": 3,
+      "false": true,
+      "id": "pgchangeling:_judge@L269d3c0",
+      "index": 0,
+      "kind": "",
+      "line": 269,
+      "pair": [],
+      "text": "call.error or 'a result'",
+      "true": true
+    },
+    {
+      "condition": "'a result'",
+      "decision": 3,
+      "false": false,
+      "id": "pgchangeling:_judge@L269d3c1",
+      "index": 1,
+      "kind": "",
+      "line": 269,
+      "pair": [],
+      "text": "call.error or 'a result'",
+      "true": true
+    },
+    {
+      "condition": "'result' not in answer",
+      "decision": 4,
+      "false": true,
+      "id": "pgchangeling:_judge@L270d4c0",
+      "index": 0,
+      "kind": "unique-cause",
+      "line": 270,
+      "pair": [
+        "F",
+        "T"
+      ],
+      "text": "'result' not in answer",
+      "true": true
+    },
+    {
+      "condition": "call.error is not None",
+      "decision": 5,
+      "false": true,
+      "id": "pgchangeling:_judge@L273d5c0",
+      "index": 0,
+      "kind": "unique-cause",
+      "line": 273,
+      "pair": [
+        "F",
+        "T"
+      ],
+      "text": "call.error is not None",
+      "true": true
+    },
+    {
+      "condition": "where is None",
+      "decision": 6,
+      "false": true,
+      "id": "pgchangeling:_judge@L277d6c0",
+      "index": 0,
+      "kind": "unique-cause",
+      "line": 277,
+      "pair": [
+        "T",
+        "F"
+      ],
+      "text": "where is None",
+      "true": true
+    },
+    {
+      "condition": "proc.stdin is not None",
+      "decision": 0,
+      "false": false,
+      "id": "pgchangeling:replay@L284d0c0",
+      "index": 0,
+      "kind": "",
+      "line": 284,
+      "pair": [],
+      "text": "proc.stdin is not None and proc.stdout is not None",
+      "true": true
+    },
+    {
+      "condition": "proc.stdout is not None",
+      "decision": 0,
+      "false": false,
+      "id": "pgchangeling:replay@L284d0c1",
+      "index": 1,
+      "kind": "",
+      "line": 284,
+      "pair": [],
+      "text": "proc.stdin is not None and proc.stdout is not None",
+      "true": true
+    },
+    {
+      "condition": "dead",
+      "decision": 1,
+      "false": true,
+      "id": "pgchangeling:replay@L298d1c0",
+      "index": 0,
+      "kind": "unique-cause",
+      "line": 298,
+      "pair": [
+        "F",
+        "T"
+      ],
+      "text": "dead",
+      "true": true
+    },
+    {
+      "condition": "call.state is not None",
+      "decision": 2,
+      "false": true,
+      "id": "pgchangeling:replay@L304d2c0",
+      "index": 0,
+      "kind": "unique-cause",
+      "line": 304,
+      "pair": [
+        "F",
+        "T"
+      ],
+      "text": "call.state is not None",
+      "true": true
+    },
+    {
+      "condition": "line is None",
+      "decision": 3,
+      "false": true,
+      "id": "pgchangeling:replay@L315d3c0",
+      "index": 0,
+      "kind": "unique-cause",
+      "line": 315,
+      "pair": [
+        "F",
+        "T"
+      ],
+      "text": "line is None",
+      "true": true
+    },
+    {
+      "condition": "isinstance(answer, dict)",
+      "decision": 4,
+      "false": true,
+      "id": "pgchangeling:replay@L325d4c0",
+      "index": 0,
+      "kind": "unique-cause",
+      "line": 325,
+      "pair": [
+        "T",
+        "F"
+      ],
+      "text": "isinstance(answer, dict)",
+      "true": true
+    },
+    {
+      "condition": "proc.poll() is None",
+      "decision": 5,
+      "false": true,
+      "id": "pgchangeling:replay@L327d5c0",
+      "index": 0,
+      "kind": "unique-cause",
+      "line": 327,
+      "pair": [
+        "T",
+        "F"
+      ],
+      "text": "proc.poll() is None",
+      "true": true
+    },
+    {
+      "condition": "results",
+      "decision": 0,
+      "false": true,
+      "id": "pgchangeling:match_rate@L334d0c0",
+      "index": 0,
+      "kind": "unique-cause",
+      "line": 334,
+      "pair": [
+        "F",
+        "T"
+      ],
+      "text": "results",
+      "true": true
+    },
+    {
+      "condition": "r.ok",
+      "decision": 0,
+      "false": true,
+      "id": "pgchangeling:cluster@L342d0c0",
+      "index": 0,
+      "kind": "unique-cause",
+      "line": 342,
+      "pair": [
+        "F",
+        "T"
+      ],
+      "text": "r.ok",
+      "true": true
+    },
+    {
+      "condition": "r.kind == 'error'",
+      "decision": 1,
+      "false": true,
+      "id": "pgchangeling:cluster@L345d1c0",
+      "index": 0,
+      "kind": "unique-cause",
+      "line": 345,
+      "pair": [
+        "F",
+        "T"
+      ],
+      "text": "r.kind == 'error'",
+      "true": true
+    },
+    {
+      "condition": "r.call.error",
+      "decision": 2,
+      "false": true,
+      "id": "pgchangeling:cluster@L344d2c0",
+      "index": 0,
+      "kind": "",
+      "line": 344,
+      "pair": [],
+      "text": "r.call.error or 'result'",
+      "true": true
+    },
+    {
+      "condition": "'result'",
+      "decision": 2,
+      "false": false,
+      "id": "pgchangeling:cluster@L344d2c1",
+      "index": 1,
+      "kind": "",
+      "line": 344,
+      "pair": [],
+      "text": "r.call.error or 'result'",
+      "true": true
+    },
+    {
+      "condition": "r.got_error",
+      "decision": 3,
+      "false": true,
+      "id": "pgchangeling:cluster@L344d3c0",
+      "index": 0,
+      "kind": "",
+      "line": 344,
+      "pair": [],
+      "text": "r.got_error or 'result'",
+      "true": true
+    },
+    {
+      "condition": "'result'",
+      "decision": 3,
+      "false": false,
+      "id": "pgchangeling:cluster@L344d3c1",
+      "index": 1,
+      "kind": "",
+      "line": 344,
+      "pair": [],
+      "text": "r.got_error or 'result'",
+      "true": true
+    },
+    {
+      "condition": "r.kind == 'value'",
+      "decision": 4,
+      "false": true,
+      "id": "pgchangeling:cluster@L345d4c0",
+      "index": 0,
+      "kind": "unique-cause",
+      "line": 345,
+      "pair": [
+        "F",
+        "T"
+      ],
+      "text": "r.kind == 'value'",
+      "true": true
+    },
+    {
+      "condition": "sub",
+      "decision": 5,
+      "false": true,
+      "id": "pgchangeling:cluster@L349d5c0",
+      "index": 0,
+      "kind": "unique-cause",
+      "line": 349,
+      "pair": [
+        "F",
+        "T"
+      ],
+      "text": "sub",
+      "true": true
+    },
+    {
+      "condition": "line.strip()",
+      "decision": 0,
+      "false": true,
+      "id": "pgchangeling:load_tape@L203d0c0",
+      "index": 0,
+      "kind": "unique-cause",
+      "line": 203,
+      "pair": [
+        "F",
+        "T"
+      ],
+      "text": "line.strip()",
+      "true": true
+    }
+  ],
+  "unreached": [
+    {
+      "condition": "type(a) is type(b)",
+      "decision": "a is b or (a == b and type(a) is type(b))",
+      "id": "pgchangeling:_close@L234d1c2:true",
+      "line": 234,
+      "reason": "In the bool branch, two equal values of the same type are both bools, and True and False are singletons, so a == b with the same type implies a is b: the vector (a is b false, a == b true, same type true) cannot occur, and neither later condition can flip the outcome on its own."
+    },
+    {
+      "condition": "'a result'",
+      "decision": "call.error or 'a result'",
+      "id": "pgchangeling:_judge@L269d3c1:false",
+      "line": 269,
+      "reason": "The right operand of this or is a non-empty string constant, always truthy, so it is never false and the or is a value choice whose truth never changes; both operands are seen evaluated (the left one true and false), which is what the verdict text depends on."
+    },
+    {
+      "condition": "proc.stdin is not None",
+      "decision": "proc.stdin is not None and proc.stdout is not None",
+      "id": "pgchangeling:replay@L284d0c0:false",
+      "line": 284,
+      "reason": "Adapter.start() opens the port with stdin=PIPE and stdout=PIPE, so subprocess.Popen always sets both; the assert only narrows the types for mypy and can never be false."
+    },
+    {
+      "condition": "proc.stdout is not None",
+      "decision": "proc.stdin is not None and proc.stdout is not None",
+      "id": "pgchangeling:replay@L284d0c1:false",
+      "line": 284,
+      "reason": "Adapter.start() opens the port with stdin=PIPE and stdout=PIPE, so subprocess.Popen always sets both; the assert only narrows the types for mypy and can never be false."
+    },
+    {
+      "condition": "'result'",
+      "decision": "r.call.error or 'result'",
+      "id": "pgchangeling:cluster@L344d2c1:false",
+      "line": 344,
+      "reason": "The right operand of this or is a non-empty string constant, always truthy, so it is never false and the or is a value choice whose truth never changes; both operands are seen evaluated (the left one true and false), which is what the verdict text depends on."
+    },
+    {
+      "condition": "'result'",
+      "decision": "r.got_error or 'result'",
+      "id": "pgchangeling:cluster@L344d3c1:false",
+      "line": 344,
+      "reason": "The right operand of this or is a non-empty string constant, always truthy, so it is never false and the or is a value choice whose truth never changes; both operands are seen evaluated (the left one true and false), which is what the verdict text depends on."
+    }
+  ]
+}

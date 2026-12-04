@@ -1,0 +1,649 @@
+{
+  "decisions": [
+    {
+      "combinations": [
+        "FF",
+        "FT",
+        "T-"
+      ],
+      "conditions": 2,
+      "decision": 0,
+      "id": "pgchangeling:_close@L233d0",
+      "line": 233,
+      "missing": [],
+      "required": true,
+      "seen": [
+        "FF",
+        "FT",
+        "T-"
+      ],
+      "text": "isinstance(a, bool) or isinstance(b, bool)"
+    },
+    {
+      "combinations": [
+        "FF-",
+        "FTF",
+        "FTT",
+        "T--"
+      ],
+      "conditions": 3,
+      "decision": 1,
+      "id": "pgchangeling:_close@L234d1",
+      "line": 234,
+      "missing": [
+        "FTT"
+      ],
+      "required": true,
+      "seen": [
+        "FF-",
+        "FTF",
+        "T--"
+      ],
+      "text": "a is b or (a == b and type(a) is type(b))"
+    },
+    {
+      "combinations": [
+        "F-",
+        "TF",
+        "TT"
+      ],
+      "conditions": 2,
+      "decision": 2,
+      "id": "pgchangeling:_close@L235d2",
+      "line": 235,
+      "missing": [],
+      "required": true,
+      "seen": [
+        "F-",
+        "TF",
+        "TT"
+      ],
+      "text": "isinstance(a, int) and isinstance(b, int)"
+    },
+    {
+      "combinations": [
+        "F",
+        "T"
+      ],
+      "conditions": 1,
+      "decision": 3,
+      "id": "pgchangeling:_close@L236d3",
+      "line": 236,
+      "missing": [],
+      "required": true,
+      "seen": [
+        "F",
+        "T"
+      ],
+      "text": "a == b"
+    },
+    {
+      "combinations": [
+        "F-",
+        "TF",
+        "TT"
+      ],
+      "conditions": 2,
+      "decision": 4,
+      "id": "pgchangeling:_close@L237d4",
+      "line": 237,
+      "missing": [],
+      "required": true,
+      "seen": [
+        "F-",
+        "TF",
+        "TT"
+      ],
+      "text": "isinstance(a, int | float) and isinstance(b, int | float)"
+    },
+    {
+      "combinations": [
+        "F",
+        "T"
+      ],
+      "conditions": 1,
+      "decision": 5,
+      "id": "pgchangeling:_close@L239d5",
+      "line": 239,
+      "missing": [],
+      "required": true,
+      "seen": [
+        "F",
+        "T"
+      ],
+      "text": "math.isclose(a, b, rel_tol=REL_TOL, abs_tol=ABS_TOL)"
+    },
+    {
+      "combinations": [
+        "F-",
+        "TF",
+        "TT"
+      ],
+      "conditions": 2,
+      "decision": 6,
+      "id": "pgchangeling:_close@L242d6",
+      "line": 242,
+      "missing": [],
+      "required": true,
+      "seen": [
+        "F-",
+        "TF",
+        "TT"
+      ],
+      "text": "isinstance(a, dict) and isinstance(b, dict)"
+    },
+    {
+      "combinations": [
+        "FF",
+        "FT",
+        "T-"
+      ],
+      "conditions": 2,
+      "decision": 7,
+      "id": "pgchangeling:_close@L244d7",
+      "line": 244,
+      "missing": [],
+      "required": true,
+      "seen": [
+        "FF",
+        "FT",
+        "T-"
+      ],
+      "text": "key not in a or key not in b"
+    },
+    {
+      "combinations": [
+        "F",
+        "T"
+      ],
+      "conditions": 1,
+      "decision": 8,
+      "id": "pgchangeling:_close@L247d8",
+      "line": 247,
+      "missing": [],
+      "required": true,
+      "seen": [
+        "F",
+        "T"
+      ],
+      "text": "where"
+    },
+    {
+      "combinations": [
+        "F-",
+        "TF",
+        "TT"
+      ],
+      "conditions": 2,
+      "decision": 9,
+      "id": "pgchangeling:_close@L250d9",
+      "line": 250,
+      "missing": [],
+      "required": true,
+      "seen": [
+        "F-",
+        "TF",
+        "TT"
+      ],
+      "text": "isinstance(a, list) and isinstance(b, list)"
+    },
+    {
+      "combinations": [
+        "F",
+        "T"
+      ],
+      "conditions": 1,
+      "decision": 10,
+      "id": "pgchangeling:_close@L251d10",
+      "line": 251,
+      "missing": [],
+      "required": true,
+      "seen": [
+        "F",
+        "T"
+      ],
+      "text": "len(a) != len(b)"
+    },
+    {
+      "combinations": [
+        "F",
+        "T"
+      ],
+      "conditions": 1,
+      "decision": 11,
+      "id": "pgchangeling:_close@L255d11",
+      "line": 255,
+      "missing": [],
+      "required": true,
+      "seen": [
+        "F",
+        "T"
+      ],
+      "text": "where"
+    },
+    {
+      "combinations": [
+        "F",
+        "T"
+      ],
+      "conditions": 1,
+      "decision": 12,
+      "id": "pgchangeling:_close@L258d12",
+      "line": 258,
+      "missing": [],
+      "required": true,
+      "seen": [
+        "F",
+        "T"
+      ],
+      "text": "a == b"
+    },
+    {
+      "combinations": [
+        "F",
+        "T"
+      ],
+      "conditions": 1,
+      "decision": 0,
+      "id": "pgchangeling:_judge@L262d0",
+      "line": 262,
+      "missing": [],
+      "required": true,
+      "seen": [
+        "F",
+        "T"
+      ],
+      "text": "answer.get('unsupported')"
+    },
+    {
+      "combinations": [
+        "F",
+        "T"
+      ],
+      "conditions": 1,
+      "decision": 1,
+      "id": "pgchangeling:_judge@L264d1",
+      "line": 264,
+      "missing": [],
+      "required": true,
+      "seen": [
+        "F",
+        "T"
+      ],
+      "text": "'error' in answer"
+    },
+    {
+      "combinations": [
+        "F",
+        "T"
+      ],
+      "conditions": 1,
+      "decision": 2,
+      "id": "pgchangeling:_judge@L266d2",
+      "line": 266,
+      "missing": [],
+      "required": true,
+      "seen": [
+        "F",
+        "T"
+      ],
+      "text": "call.error == got_err"
+    },
+    {
+      "combinations": [
+        "FF",
+        "FT",
+        "T-"
+      ],
+      "conditions": 2,
+      "decision": 3,
+      "id": "pgchangeling:_judge@L269d3",
+      "line": 269,
+      "missing": [
+        "FF"
+      ],
+      "required": true,
+      "seen": [
+        "FT",
+        "T-"
+      ],
+      "text": "call.error or 'a result'"
+    },
+    {
+      "combinations": [
+        "F",
+        "T"
+      ],
+      "conditions": 1,
+      "decision": 4,
+      "id": "pgchangeling:_judge@L270d4",
+      "line": 270,
+      "missing": [],
+      "required": true,
+      "seen": [
+        "F",
+        "T"
+      ],
+      "text": "'result' not in answer"
+    },
+    {
+      "combinations": [
+        "F",
+        "T"
+      ],
+      "conditions": 1,
+      "decision": 5,
+      "id": "pgchangeling:_judge@L273d5",
+      "line": 273,
+      "missing": [],
+      "required": true,
+      "seen": [
+        "F",
+        "T"
+      ],
+      "text": "call.error is not None"
+    },
+    {
+      "combinations": [
+        "F",
+        "T"
+      ],
+      "conditions": 1,
+      "decision": 6,
+      "id": "pgchangeling:_judge@L277d6",
+      "line": 277,
+      "missing": [],
+      "required": true,
+      "seen": [
+        "F",
+        "T"
+      ],
+      "text": "where is None"
+    },
+    {
+      "combinations": [
+        "F-",
+        "TF",
+        "TT"
+      ],
+      "conditions": 2,
+      "decision": 0,
+      "id": "pgchangeling:replay@L284d0",
+      "line": 284,
+      "missing": [
+        "F-",
+        "TF"
+      ],
+      "required": true,
+      "seen": [
+        "TT"
+      ],
+      "text": "proc.stdin is not None and proc.stdout is not None"
+    },
+    {
+      "combinations": [
+        "F",
+        "T"
+      ],
+      "conditions": 1,
+      "decision": 1,
+      "id": "pgchangeling:replay@L298d1",
+      "line": 298,
+      "missing": [],
+      "required": true,
+      "seen": [
+        "F",
+        "T"
+      ],
+      "text": "dead"
+    },
+    {
+      "combinations": [
+        "F",
+        "T"
+      ],
+      "conditions": 1,
+      "decision": 2,
+      "id": "pgchangeling:replay@L304d2",
+      "line": 304,
+      "missing": [],
+      "required": true,
+      "seen": [
+        "F",
+        "T"
+      ],
+      "text": "call.state is not None"
+    },
+    {
+      "combinations": [
+        "F",
+        "T"
+      ],
+      "conditions": 1,
+      "decision": 3,
+      "id": "pgchangeling:replay@L315d3",
+      "line": 315,
+      "missing": [],
+      "required": true,
+      "seen": [
+        "F",
+        "T"
+      ],
+      "text": "line is None"
+    },
+    {
+      "combinations": [
+        "F",
+        "T"
+      ],
+      "conditions": 1,
+      "decision": 4,
+      "id": "pgchangeling:replay@L325d4",
+      "line": 325,
+      "missing": [],
+      "required": true,
+      "seen": [
+        "F",
+        "T"
+      ],
+      "text": "isinstance(answer, dict)"
+    },
+    {
+      "combinations": [
+        "F",
+        "T"
+      ],
+      "conditions": 1,
+      "decision": 5,
+      "id": "pgchangeling:replay@L327d5",
+      "line": 327,
+      "missing": [],
+      "required": true,
+      "seen": [
+        "F",
+        "T"
+      ],
+      "text": "proc.poll() is None"
+    },
+    {
+      "combinations": [
+        "F",
+        "T"
+      ],
+      "conditions": 1,
+      "decision": 0,
+      "id": "pgchangeling:match_rate@L334d0",
+      "line": 334,
+      "missing": [],
+      "required": true,
+      "seen": [
+        "F",
+        "T"
+      ],
+      "text": "results"
+    },
+    {
+      "combinations": [
+        "F",
+        "T"
+      ],
+      "conditions": 1,
+      "decision": 0,
+      "id": "pgchangeling:cluster@L342d0",
+      "line": 342,
+      "missing": [],
+      "required": true,
+      "seen": [
+        "F",
+        "T"
+      ],
+      "text": "r.ok"
+    },
+    {
+      "combinations": [
+        "F",
+        "T"
+      ],
+      "conditions": 1,
+      "decision": 1,
+      "id": "pgchangeling:cluster@L345d1",
+      "line": 345,
+      "missing": [],
+      "required": true,
+      "seen": [
+        "F",
+        "T"
+      ],
+      "text": "r.kind == 'error'"
+    },
+    {
+      "combinations": [
+        "FF",
+        "FT",
+        "T-"
+      ],
+      "conditions": 2,
+      "decision": 2,
+      "id": "pgchangeling:cluster@L344d2",
+      "line": 344,
+      "missing": [
+        "FF"
+      ],
+      "required": true,
+      "seen": [
+        "FT",
+        "T-"
+      ],
+      "text": "r.call.error or 'result'"
+    },
+    {
+      "combinations": [
+        "FF",
+        "FT",
+        "T-"
+      ],
+      "conditions": 2,
+      "decision": 3,
+      "id": "pgchangeling:cluster@L344d3",
+      "line": 344,
+      "missing": [
+        "FF"
+      ],
+      "required": true,
+      "seen": [
+        "FT",
+        "T-"
+      ],
+      "text": "r.got_error or 'result'"
+    },
+    {
+      "combinations": [
+        "F",
+        "T"
+      ],
+      "conditions": 1,
+      "decision": 4,
+      "id": "pgchangeling:cluster@L345d4",
+      "line": 345,
+      "missing": [],
+      "required": true,
+      "seen": [
+        "F",
+        "T"
+      ],
+      "text": "r.kind == 'value'"
+    },
+    {
+      "combinations": [
+        "F",
+        "T"
+      ],
+      "conditions": 1,
+      "decision": 5,
+      "id": "pgchangeling:cluster@L349d5",
+      "line": 349,
+      "missing": [],
+      "required": true,
+      "seen": [
+        "F",
+        "T"
+      ],
+      "text": "sub"
+    },
+    {
+      "combinations": [
+        "F",
+        "T"
+      ],
+      "conditions": 1,
+      "decision": 0,
+      "id": "pgchangeling:load_tape@L203d0",
+      "line": 203,
+      "missing": [],
+      "required": true,
+      "seen": [
+        "F",
+        "T"
+      ],
+      "text": "line.strip()"
+    }
+  ],
+  "unreached": [
+    {
+      "decision": "a is b or (a == b and type(a) is type(b))",
+      "id": "pgchangeling:_close@L234d1:FTT",
+      "reason": "In the bool branch, two equal values of the same type are both bools, and True and False are singletons, so a == b with the same type implies a is b: the vector (a is b false, a == b true, same type true) cannot occur, and neither later condition can flip the outcome on its own.",
+      "vector": "FTT"
+    },
+    {
+      "decision": "call.error or 'a result'",
+      "id": "pgchangeling:_judge@L269d3:FF",
+      "reason": "The right operand of this or is a non-empty string constant, always truthy, so it is never false and the or is a value choice whose truth never changes; both operands are seen evaluated (the left one true and false), which is what the verdict text depends on.",
+      "vector": "FF"
+    },
+    {
+      "decision": "proc.stdin is not None and proc.stdout is not None",
+      "id": "pgchangeling:replay@L284d0:F-",
+      "reason": "Adapter.start() opens the port with stdin=PIPE and stdout=PIPE, so subprocess.Popen always sets both; the assert only narrows the types for mypy and can never be false.",
+      "vector": "F-"
+    },
+    {
+      "decision": "proc.stdin is not None and proc.stdout is not None",
+      "id": "pgchangeling:replay@L284d0:TF",
+      "reason": "Adapter.start() opens the port with stdin=PIPE and stdout=PIPE, so subprocess.Popen always sets both; the assert only narrows the types for mypy and can never be false.",
+      "vector": "TF"
+    },
+    {
+      "decision": "r.call.error or 'result'",
+      "id": "pgchangeling:cluster@L344d2:FF",
+      "reason": "The right operand of this or is a non-empty string constant, always truthy, so it is never false and the or is a value choice whose truth never changes; both operands are seen evaluated (the left one true and false), which is what the verdict text depends on.",
+      "vector": "FF"
+    },
+    {
+      "decision": "r.got_error or 'result'",
+      "id": "pgchangeling:cluster@L344d3:FF",
+      "reason": "The right operand of this or is a non-empty string constant, always truthy, so it is never false and the or is a value choice whose truth never changes; both operands are seen evaluated (the left one true and false), which is what the verdict text depends on.",
+      "vector": "FF"
+    }
+  ]
+}

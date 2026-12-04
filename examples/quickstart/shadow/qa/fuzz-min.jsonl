@@ -1,0 +1,2 @@
+{"fn":"slugs:slugify","args":[" "],"kwargs":{},"result":"","error":null,"state":null}
+{"fn":"slugs:ratio","args":[0.0,0.0],"kwargs":{},"result":null,"error":"ZeroDivisionError","state":null}

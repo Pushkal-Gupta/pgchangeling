@@ -1,0 +1,61 @@
+{
+  "loops": [
+    {
+      "classes": {
+        "0": true,
+        "1": true,
+        "2": true,
+        "many": true
+      },
+      "entries": 12,
+      "id": "pgchangeling:_close@L253",
+      "infeasible": {},
+      "kind": "for",
+      "line": 253,
+      "max": 3
+    },
+    {
+      "classes": {
+        "0": true,
+        "1": true,
+        "2": true,
+        "many": true
+      },
+      "entries": 9,
+      "id": "pgchangeling:_close@L243",
+      "infeasible": {},
+      "kind": "for",
+      "line": 243,
+      "max": 4
+    },
+    {
+      "classes": {
+        "0": true,
+        "1": true,
+        "2": true,
+        "many": true
+      },
+      "entries": 63,
+      "id": "pgchangeling:replay@L297",
+      "infeasible": {},
+      "kind": "for",
+      "line": 297,
+      "max": 4
+    },
+    {
+      "classes": {
+        "0": true,
+        "1": true,
+        "2": true,
+        "many": true
+      },
+      "entries": 107,
+      "id": "pgchangeling:cluster@L341",
+      "infeasible": {},
+      "kind": "for",
+      "line": 341,
+      "max": 4
+    }
+  ],
+  "unreached": []
+}

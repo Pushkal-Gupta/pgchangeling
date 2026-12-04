@@ -1,0 +1,130 @@
+{
+  "commands": [
+    "ruff check --isolated --output-format=json --select=E,W,F,I,B,UP,SIM,C4,PIE,RET,RUF,S,N,ANN,BLE,A,PL,PTH,TRY,PERF,FURB,ARG,DTZ,EM --target-version=py311 port.py",
+    "mypy --strict --no-error-summary --show-error-codes --no-incremental --cache-dir /dev/null port.py"
+  ],
+  "findings": [
+    {
+      "line": 11,
+      "message": "Missing return type annotation for public function `slugify`",
+      "path": "port.py",
+      "reason": "",
+      "rule": "ANN201",
+      "suppressed": false,
+      "tool": "ruff"
+    },
+    {
+      "line": 11,
+      "message": "Missing type annotation for function argument `text`",
+      "path": "port.py",
+      "reason": "",
+      "rule": "ANN001",
+      "suppressed": false,
+      "tool": "ruff"
+    },
+    {
+      "line": 11,
+      "message": "Missing type annotation for function argument `sep`",
+      "path": "port.py",
+      "reason": "",
+      "rule": "ANN001",
+      "suppressed": false,
+      "tool": "ruff"
+    },
+    {
+      "line": 12,
+      "message": "Line too long (92 > 88)",
+      "path": "port.py",
+      "reason": "",
+      "rule": "E501",
+      "suppressed": false,
+      "tool": "ruff"
+    },
+    {
+      "line": 15,
+      "message": "Missing return type annotation for public function `ratio`",
+      "path": "port.py",
+      "reason": "",
+      "rule": "ANN201",
+      "suppressed": false,
+      "tool": "ruff"
+    },
+    {
+      "line": 15,
+      "message": "Missing type annotation for function argument `a`",
+      "path": "port.py",
+      "reason": "",
+      "rule": "ANN001",
+      "suppressed": false,
+      "tool": "ruff"
+    },
+    {
+      "line": 15,
+      "message": "Missing type annotation for function argument `b`",
+      "path": "port.py",
+      "reason": "",
+      "rule": "ANN001",
+      "suppressed": false,
+      "tool": "ruff"
+    },
+    {
+      "line": 17,
+      "message": "Exception must not use a string literal, assign to variable first",
+      "path": "port.py",
+      "reason": "",
+      "rule": "EM101",
+      "suppressed": false,
+      "tool": "ruff"
+    },
+    {
+      "line": 31,
+      "message": "Do not catch blind exception: `Exception`",
+      "path": "port.py",
+      "reason": "",
+      "rule": "BLE001",
+      "suppressed": false,
+      "tool": "ruff"
+    },
+    {
+      "line": 11,
+      "message": "Function is missing a type annotation",
+      "path": "port.py",
+      "reason": "",
+      "rule": "no-untyped-def",
+      "suppressed": false,
+      "tool": "mypy"
+    },
+    {
+      "line": 15,
+      "message": "Function is missing a type annotation",
+      "path": "port.py",
+      "reason": "",
+      "rule": "no-untyped-def",
+      "suppressed": false,
+      "tool": "mypy"
+    },
+    {
+      "line": 30,
+      "message": "Call to untyped function \"ratio\" in typed context",
+      "path": "port.py",
+      "reason": "",
+      "rule": "no-untyped-call",
+      "suppressed": false,
+      "tool": "mypy"
+    },
+    {
+      "line": 32,
+      "message": "Dict entry 0 has incompatible type \"str\": \"str\"; expected \"str\": \"bool\"",
+      "path": "port.py",
+      "reason": "",
+      "rule": "dict-item",
+      "suppressed": false,
+      "tool": "mypy"
+    }
+  ],
+  "language": "python",
+  "tools": {
+    "mypy": "mypy 2.4.1 (compiled: yes)",
+    "ruff": "ruff 0.17.6"
+  }
+}

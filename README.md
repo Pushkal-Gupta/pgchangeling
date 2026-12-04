@@ -107,6 +107,27 @@ take them as input.
 Keep the adapter simple: one line in, one line out, flush every time, and answer
 `unsupported` for a function it does not know.
 
+The same replay from Python, with a port written inline that adds its two arguments:
+
+```python
+import sys
+
+from pgchangeling import Adapter, Call, cluster, match_rate, replay
+
+port = ("import json, sys\n"
+        "for line in sys.stdin:\n"
+        "    req = json.loads(line)\n"
+        "    print(json.dumps({'result': sum(req['args'])}), flush=True)\n")
+tape = [Call(fn="m:add", args=[1, 2], result=3),
+        Call(fn="m:add", args=[0.1, 0.2], result=0.30000000000000004),
+        Call(fn="m:add", args=[2, 2], result=5)]
+results = replay(tape, Adapter([sys.executable, "-c", port]))
+assert [r.kind for r in results] == ["match", "match", "value"]
+assert match_rate(results) == 2 / 3
+(group,) = cluster(results)
+assert group.summary == "m:add: value ($), 1 call(s)"
+```
+
 ## Isolation: read this before replaying code you do not trust
 
 By default PGchangeling starts the port (and Mirror starts its servers) as a **plain
@@ -198,6 +219,116 @@ with its four tapes (42,962 calls), all 1,460 mutants of its Go source (tests an
 tables left out) took 12 min 23 s with `-j 12` on an Apple M5 Max: 1,033 killed, 356
 survived, 62 unviable, 9 timed out, a score of 74.4%. The suite tape alone killed 644; the
 random, edge and holdout tapes killed 948, 829 and 1,008. The survivors are not reviewed yet.
+
+## Release testing
+
+`pgchangeling qa` runs 24 testing techniques against a port, writes one report per package,
+and gates the release on it. The Python original is the oracle: every black-box and
+gray-box case is called on the original through the recorder, saved as a tape under
+`shadow/qa/<id>.jsonl`, and replayed on the port, which must give the same answer.
+
+```sh
+pgchangeling qa run          # every technique; writes qa/report.json and qa/REPORT.md
+pgchangeling qa run --only ep,bva --port-cmd "python port.py"
+pgchangeling qa check        # exits non-zero unless the gate passes
+pgchangeling qa report       # writes qa/REPORT.md again from qa/report.json
+```
+
+The cases come from a spec, `qa/spec.toml`, that declares each ported function: its
+parameters with types and domains, equivalence classes (valid and invalid), boundaries,
+decision rules (conditions to the expected outcome), error guesses, a risk rating, and for
+the package, use-case call sequences, state machines and defect patterns. The full format is
+in the docstring of `pgchangeling.qa.spec`; `examples/quickstart/qa/spec.toml` is a working
+one.
+
+| Family | Techniques |
+|---|---|
+| Black box | equivalence partitioning (`ep`), boundary values (`bva`), decision tables (`decision`), state transitions (`state`), use cases (`usecase`), error guessing (`errorguess`), pairwise (`pairwise`, an IPOG covering array), fuzzing (`fuzz`, seeded, with shrinking) |
+| White box | `statement`, `branch`, `path` (basis paths), `condition`, `mcc`, `mcdc`, `loop`, `dataflow`, `mutation`, `static` |
+| Gray box | risk matrix (`matrix`), targeted regression (`regression`), bug-class patterns (`pattern`), orthogonal arrays (`oat`: L4, L8, L9, L16, L18, L27), the installed artifact (`artifact`), security (`security`) |
+
+Some details that matter when reading a report:
+
+- **Determinism.** Every generator gives the same cases for the same spec and seed. Fuzzing
+  takes `--seed`; each mismatch it finds is shrunk to a smaller call that still mismatches
+  and saved to `shadow/qa/fuzz-min.jsonl`.
+- **Sequences.** Use cases and state-machine walks run on a fresh copy of the original's
+  modules and a fresh port process, so state never leaks from one sequence to the next.
+- **What cannot be compared.** A case whose arguments or result cannot be written to a JSON
+  tape (infinity, NaN, bytes, objects) is excluded and listed by name in the report. It is
+  never counted as a match.
+- **The artifact.** `artifact` builds the real release artifact (a wheel with `uv build`,
+  `cargo package`, `npm pack`, or a Go module zip of the files git tracks), installs it in a
+  fresh temporary place, and replays every tape and runs the README examples against the
+  installed copy, never the source tree. `[artifact]` in the spec sets the serve command.
+- **Security.** A dependency audit (pip-audit, cargo audit, npm audit or govulncheck), a
+  probe with 100 KB adversarial strings that fails any call over 1 s, 10 MB inputs under a
+  time and memory limit, and a scan of the artifact for secrets and files that should not
+  ship. `--install-tools` fetches a missing audit tool from its official registry; without
+  it, a missing tool fails the check instead of passing it.
+- **Mutation.** It reuses `pgchangeling mutate` with every tape. Each surviving mutant must
+  be classified in the spec (`[[survivor]]`, equivalent or unreachable, with a reason).
+
+**The gate.** `qa check` fails unless all 24 ids are in the report and each one either met
+its bar or is marked not applicable with a reason of at least one sentence
+(`[not_applicable]` in the spec). A missing technique, a failed one, or a reasonless
+"not applicable" each fail it. A technique that needs the port never passes without one.
+
+On the quickstart, with its two planted bugs, `qa run` ends with verdict `fail`. Bugs show
+up in `ep`, `decision`, `usecase`, `errorguess`, `pairwise`, `fuzz`, `oat`, `pattern` and
+`regression`. The fuzzer shrinks the whitespace bug to `slugify(" ")` and the division bug
+to `ratio(0.0, 0.0)`. `state` and `artifact` are marked not applicable, because the
+functions keep no state and the port is one script with no package.
+
+### Release testing of pgchangeling itself
+
+pgchangeling has no original to record, so its own release tests use its documented
+behaviour as the oracle: `qa/oracle/documented.py` is a second implementation of what this
+README, the CHANGELOG and the docstrings promise for comparing values, judging an answer,
+the match rate, grouping, reading and writing tapes, recording, the scrubbed environment,
+command prefixes and a replay against a real child process. Every case is recorded on it
+and replayed on the real functions (`qa/port/units.py`, served by `qa/port/serve.py`); the
+white-box measures are taken on the real functions while every tape replays through them
+(`qa/white_harness.py`), so in the table below "on the original" in a white-box metric
+means on pgchangeling's own functions. The 8 surviving mutants are each classified as
+equivalent, with the reason, in `qa/spec.toml`. `qa/run.sh` runs everything and
+`qa/REPORT.md` is the full report.
+
+| Technique | Cases | Result | Metric |
+|---|---|---|---|
+| Equivalence partitioning (`ep`) | 182 | pass | cases matching the original: 182 of 182 |
+| Boundary values (`bva`) | 23 | pass | cases matching the original: 23 of 23 |
+| Decision table (`decision`) | 49 | pass | cases matching the original: 49 of 49 |
+| State transitions (`state`) | 30 | pass | transitions exercised: 10 of 10 |
+| Use cases (`usecase`) | 13 | pass | cases matching the original: 13 of 13 |
+| Error guessing (`errorguess`) | 114 | pass | cases matching the original: 114 of 114 |
+| Pairwise (`pairwise`) | 145 | pass | value pairs covered by the rows: 133 of 133 |
+| Fuzzing (`fuzz`) | 2,200 | pass | cases matching the original: 2,200 of 2,200 |
+| Statement coverage (`statement`) | 2,921 | pass | lines of the ported functions run on the original: 96 of 97 |
+| Branch coverage (`branch`) | 2,921 | pass | branches of the ported functions taken on the original: 50 of 50 |
+| Basis paths (`path`) | 2,921 | pass | basis paths taken (V = cyclomatic complexity per function): 35 of 35 |
+| Condition coverage (`condition`) | 2,921 | pass | condition outcomes seen (each atomic condition true and false): 86 of 92 |
+| Multiple condition (`mcc`) | 2,921 | pass | condition combinations seen (short-circuit vectors, decisions with at most 4 conditions): 74 of 80 |
+| MC/DC (`mcdc`) | 2,921 | pass | conditions shown to independently affect their decision: 36 of 46 |
+| Loop testing (`loop`) | 2,921 | pass | loop iteration classes reached (0, 1, 2, many): 16 of 16 |
+| Data flow (all-uses) (`dataflow`) | 2,921 | pass | def-use pairs exercised (all-uses: c-uses, and p-uses per branch): 150 of 158 |
+| Mutation (`mutation`) | 77 | pass | mutants killed: 69 of 77 |
+| Static analysis (`static`) | 2 | pass | open findings (of all findings): 0 of 54 |
+| Risk matrix (`matrix`) | 11 | pass | functions at the depth their risk requires: 11 of 11 |
+| Targeted regression (`regression`) | 2,921 | pass | calls matching on every tape: 2,921 of 2,921 |
+| Defect patterns (`pattern`) | 115 | pass | cases matching the original: 115 of 115 |
+| Orthogonal arrays (`oat`) | 49 | pass | cases matching the original: 49 of 49 |
+| Installed artifact (`artifact`) | 2,922 | pass | tape calls and examples passing on the installed artifact: 2,922 of 2,922 |
+| Security (`security`) | 33 | pass | security checks passed: 4 of 4 |
+
+They found two bugs in pgchangeling, both fixed with a test that failed first. `cluster`
+cut a value mismatch's path at the last `" at "`, so dict keys `"x at y"` and `"q at y"`
+fell into one group (error guessing on `cluster`). The security probe timed a port's
+start-up together with its first answer, so a call that takes 2 ms failed the 1 s limit on
+a busy machine (it now warms the port up first). Running the techniques on the other ports
+found three more in this engine, also fixed: a re-exported function could not be measured,
+TypeScript README examples were not run, and a package in a subfolder could not be audited
+or mutated.
 
 ## Example ports
 

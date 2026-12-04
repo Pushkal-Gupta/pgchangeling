@@ -1,0 +1,499 @@
+{
+  "commands": [
+    "ruff check --isolated --output-format=json --select=E,W,F,I,B,UP,SIM,C4,PIE,RET,RUF,S,N,ANN,BLE,A,PL,PTH,TRY,PERF,FURB,ARG,DTZ,EM --target-version=py311 __init__.py runner.py",
+    "mypy --strict --no-error-summary --show-error-codes --no-incremental --cache-dir /dev/null __init__.py runner.py"
+  ],
+  "findings": [
+    {
+      "line": 3,
+      "message": "Line too long (89 > 88)",
+      "path": "__init__.py",
+      "reason": "ruff --isolated checks 88 characters; this project's limit is 100 (pyproject.toml, [tool.ruff] line-length), which its own ruff check enforces, and every line is within it.",
+      "rule": "E501",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 7,
+      "message": "Line too long (89 > 88)",
+      "path": "__init__.py",
+      "reason": "ruff --isolated checks 88 characters; this project's limit is 100 (pyproject.toml, [tool.ruff] line-length), which its own ruff check enforces, and every line is within it.",
+      "rule": "E501",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 11,
+      "message": "Line too long (89 > 88)",
+      "path": "__init__.py",
+      "reason": "ruff --isolated checks 88 characters; this project's limit is 100 (pyproject.toml, [tool.ruff] line-length), which its own ruff check enforces, and every line is within it.",
+      "rule": "E501",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 13,
+      "message": "Line too long (91 > 88)",
+      "path": "__init__.py",
+      "reason": "ruff --isolated checks 88 characters; this project's limit is 100 (pyproject.toml, [tool.ruff] line-length), which its own ruff check enforces, and every line is within it.",
+      "rule": "E501",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 48,
+      "message": "Line too long (89 > 88)",
+      "path": "__init__.py",
+      "reason": "ruff --isolated checks 88 characters; this project's limit is 100 (pyproject.toml, [tool.ruff] line-length), which its own ruff check enforces, and every line is within it.",
+      "rule": "E501",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 69,
+      "message": "Line too long (94 > 88)",
+      "path": "__init__.py",
+      "reason": "ruff --isolated checks 88 characters; this project's limit is 100 (pyproject.toml, [tool.ruff] line-length), which its own ruff check enforces, and every line is within it.",
+      "rule": "E501",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 71,
+      "message": "Dynamically typed expressions (typing.Any) are disallowed in `value`",
+      "path": "__init__.py",
+      "reason": "Recorded arguments and results are arbitrary JSON values (any of null, bool, int, float, str, list, dict), so Any is the exact type of the values compared and recorded.",
+      "rule": "ANN401",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 71,
+      "message": "Dynamically typed expressions (typing.Any) are disallowed in `_plain`",
+      "path": "__init__.py",
+      "reason": "Recorded arguments and results are arbitrary JSON values (any of null, bool, int, float, str, list, dict), so Any is the exact type of the values compared and recorded.",
+      "rule": "ANN401",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 72,
+      "message": "Line too long (92 > 88)",
+      "path": "__init__.py",
+      "reason": "ruff --isolated checks 88 characters; this project's limit is 100 (pyproject.toml, [tool.ruff] line-length), which its own ruff check enforces, and every line is within it.",
+      "rule": "E501",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 73,
+      "message": "Line too long (92 > 88)",
+      "path": "__init__.py",
+      "reason": "ruff --isolated checks 88 characters; this project's limit is 100 (pyproject.toml, [tool.ruff] line-length), which its own ruff check enforces, and every line is within it.",
+      "rule": "E501",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 79,
+      "message": "Dynamically typed expressions (typing.Any) are disallowed in `value`",
+      "path": "__init__.py",
+      "reason": "Recorded arguments and results are arbitrary JSON values (any of null, bool, int, float, str, list, dict), so Any is the exact type of the values compared and recorded.",
+      "rule": "ANN401",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 79,
+      "message": "Dynamically typed expressions (typing.Any) are disallowed in `_state_value`",
+      "path": "__init__.py",
+      "reason": "Recorded arguments and results are arbitrary JSON values (any of null, bool, int, float, str, list, dict), so Any is the exact type of the values compared and recorded.",
+      "rule": "ANN401",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 89,
+      "message": "Avoid specifying long messages outside the exception class",
+      "path": "__init__.py",
+      "reason": "The messages are short and specific to the one call site (an invalid target, an empty wrap prefix); a custom exception class for each would add types callers would have to learn for no gain.",
+      "rule": "TRY003",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 89,
+      "message": "Exception must not use an f-string literal, assign to variable first",
+      "path": "__init__.py",
+      "reason": "The same raise as the TRY003 one: the message names the target that was given, kept inline so the traceback shows it.",
+      "rule": "EM102",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 98,
+      "message": "Line too long (90 > 88)",
+      "path": "__init__.py",
+      "reason": "ruff --isolated checks 88 characters; this project's limit is 100 (pyproject.toml, [tool.ruff] line-length), which its own ruff check enforces, and every line is within it.",
+      "rule": "E501",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 101,
+      "message": "Line too long (90 > 88)",
+      "path": "__init__.py",
+      "reason": "ruff --isolated checks 88 characters; this project's limit is 100 (pyproject.toml, [tool.ruff] line-length), which its own ruff check enforces, and every line is within it.",
+      "rule": "E501",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 105,
+      "message": "Line too long (90 > 88)",
+      "path": "__init__.py",
+      "reason": "ruff --isolated checks 88 characters; this project's limit is 100 (pyproject.toml, [tool.ruff] line-length), which its own ruff check enforces, and every line is within it.",
+      "rule": "E501",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 117,
+      "message": "Line too long (89 > 88)",
+      "path": "__init__.py",
+      "reason": "ruff --isolated checks 88 characters; this project's limit is 100 (pyproject.toml, [tool.ruff] line-length), which its own ruff check enforces, and every line is within it.",
+      "rule": "E501",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 122,
+      "message": "Dynamically typed expressions (typing.Any) are disallowed in `*args`",
+      "path": "__init__.py",
+      "reason": "Recorded arguments and results are arbitrary JSON values (any of null, bool, int, float, str, list, dict), so Any is the exact type of the values compared and recorded.",
+      "rule": "ANN401",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 122,
+      "message": "Dynamically typed expressions (typing.Any) are disallowed in `**kwargs`",
+      "path": "__init__.py",
+      "reason": "Recorded arguments and results are arbitrary JSON values (any of null, bool, int, float, str, list, dict), so Any is the exact type of the values compared and recorded.",
+      "rule": "ANN401",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 122,
+      "message": "Dynamically typed expressions (typing.Any) are disallowed in `wrapper`",
+      "path": "__init__.py",
+      "reason": "Recorded arguments and results are arbitrary JSON values (any of null, bool, int, float, str, list, dict), so Any is the exact type of the values compared and recorded.",
+      "rule": "ANN401",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 129,
+      "message": "Line too long (89 > 88)",
+      "path": "__init__.py",
+      "reason": "ruff --isolated checks 88 characters; this project's limit is 100 (pyproject.toml, [tool.ruff] line-length), which its own ruff check enforces, and every line is within it.",
+      "rule": "E501",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 151,
+      "message": "Too many arguments in function definition (6 > 5)",
+      "path": "__init__.py",
+      "reason": "Adapter.__init__ takes keyword options a caller sets one at a time (cwd, timeout, runner, env, keep_env), and Recorder._keep takes the parts of one recorded call (target, arguments, result, error, state); bundling them into an options object would change the public API or add a type used once.",
+      "rule": "PLR0913",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 151,
+      "message": "Dynamically typed expressions (typing.Any) are disallowed in `args`",
+      "path": "__init__.py",
+      "reason": "Recorded arguments and results are arbitrary JSON values (any of null, bool, int, float, str, list, dict), so Any is the exact type of the values compared and recorded.",
+      "rule": "ANN401",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 151,
+      "message": "Dynamically typed expressions (typing.Any) are disallowed in `kwargs`",
+      "path": "__init__.py",
+      "reason": "Recorded arguments and results are arbitrary JSON values (any of null, bool, int, float, str, list, dict), so Any is the exact type of the values compared and recorded.",
+      "rule": "ANN401",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 151,
+      "message": "Dynamically typed expressions (typing.Any) are disallowed in `result`",
+      "path": "__init__.py",
+      "reason": "Recorded arguments and results are arbitrary JSON values (any of null, bool, int, float, str, list, dict), so Any is the exact type of the values compared and recorded.",
+      "rule": "ANN401",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 196,
+      "message": "Line too long (95 > 88)",
+      "path": "__init__.py",
+      "reason": "ruff --isolated checks 88 characters; this project's limit is 100 (pyproject.toml, [tool.ruff] line-length), which its own ruff check enforces, and every line is within it.",
+      "rule": "E501",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 200,
+      "message": "Line too long (90 > 88)",
+      "path": "__init__.py",
+      "reason": "ruff --isolated checks 88 characters; this project's limit is 100 (pyproject.toml, [tool.ruff] line-length), which its own ruff check enforces, and every line is within it.",
+      "rule": "E501",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 203,
+      "message": "Line too long (91 > 88)",
+      "path": "__init__.py",
+      "reason": "ruff --isolated checks 88 characters; this project's limit is 100 (pyproject.toml, [tool.ruff] line-length), which its own ruff check enforces, and every line is within it.",
+      "rule": "E501",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 206,
+      "message": "Line too long (94 > 88)",
+      "path": "__init__.py",
+      "reason": "ruff --isolated checks 88 characters; this project's limit is 100 (pyproject.toml, [tool.ruff] line-length), which its own ruff check enforces, and every line is within it.",
+      "rule": "E501",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 211,
+      "message": "Line too long (89 > 88)",
+      "path": "__init__.py",
+      "reason": "ruff --isolated checks 88 characters; this project's limit is 100 (pyproject.toml, [tool.ruff] line-length), which its own ruff check enforces, and every line is within it.",
+      "rule": "E501",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 212,
+      "message": "Line too long (89 > 88)",
+      "path": "__init__.py",
+      "reason": "ruff --isolated checks 88 characters; this project's limit is 100 (pyproject.toml, [tool.ruff] line-length), which its own ruff check enforces, and every line is within it.",
+      "rule": "E501",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 213,
+      "message": "Line too long (89 > 88)",
+      "path": "__init__.py",
+      "reason": "ruff --isolated checks 88 characters; this project's limit is 100 (pyproject.toml, [tool.ruff] line-length), which its own ruff check enforces, and every line is within it.",
+      "rule": "E501",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 216,
+      "message": "Too many arguments in function definition (6 > 5)",
+      "path": "__init__.py",
+      "reason": "Adapter.__init__ takes keyword options a caller sets one at a time (cwd, timeout, runner, env, keep_env), and Recorder._keep takes the parts of one recorded call (target, arguments, result, error, state); bundling them into an options object would change the public API or add a type used once.",
+      "rule": "PLR0913",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 218,
+      "message": "Line too long (90 > 88)",
+      "path": "__init__.py",
+      "reason": "ruff --isolated checks 88 characters; this project's limit is 100 (pyproject.toml, [tool.ruff] line-length), which its own ruff check enforces, and every line is within it.",
+      "rule": "E501",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 225,
+      "message": "`subprocess` call: check for execution of untrusted input",
+      "path": "__init__.py",
+      "reason": "Running the port's own command is the point of Adapter.start(): the argv is the one the person gave on the command line, passed as a list (no shell), in a scrubbed environment, and the README's Isolation section says it is not a sandbox.",
+      "rule": "S603",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 231,
+      "message": "Too many return statements (11 > 6)",
+      "path": "__init__.py",
+      "reason": "_close and _judge return one verdict per case of the comparison (bool, whole numbers, numbers, overflow, dict, list, other; unsupported, error, protocol, value, match); each return is one documented rule, and folding them would hide which rule decided.",
+      "rule": "PLR0911",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 231,
+      "message": "Dynamically typed expressions (typing.Any) are disallowed in `a`",
+      "path": "__init__.py",
+      "reason": "Recorded arguments and results are arbitrary JSON values (any of null, bool, int, float, str, list, dict), so Any is the exact type of the values compared and recorded.",
+      "rule": "ANN401",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 231,
+      "message": "Dynamically typed expressions (typing.Any) are disallowed in `b`",
+      "path": "__init__.py",
+      "reason": "Recorded arguments and results are arbitrary JSON values (any of null, bool, int, float, str, list, dict), so Any is the exact type of the values compared and recorded.",
+      "rule": "ANN401",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 239,
+      "message": "Line too long (89 > 88)",
+      "path": "__init__.py",
+      "reason": "ruff --isolated checks 88 characters; this project's limit is 100 (pyproject.toml, [tool.ruff] line-length), which its own ruff check enforces, and every line is within it.",
+      "rule": "E501",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 261,
+      "message": "Too many return statements (7 > 6)",
+      "path": "__init__.py",
+      "reason": "_close and _judge return one verdict per case of the comparison (bool, whole numbers, numbers, overflow, dict, list, other; unsupported, error, protocol, value, match); each return is one documented rule, and folding them would hide which rule decided.",
+      "rule": "PLR0911",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 279,
+      "message": "Line too long (91 > 88)",
+      "path": "__init__.py",
+      "reason": "ruff --isolated checks 88 characters; this project's limit is 100 (pyproject.toml, [tool.ruff] line-length), which its own ruff check enforces, and every line is within it.",
+      "rule": "E501",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 284,
+      "message": "Use of `assert` detected",
+      "path": "__init__.py",
+      "reason": "The two asserts narrow Popen's Optional pipes for mypy; Adapter.start() always opens both pipes, so they cannot fail (the white-box reasons record that their false side is unreachable).",
+      "rule": "S101",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 288,
+      "message": "Use of `assert` detected",
+      "path": "__init__.py",
+      "reason": "The two asserts narrow Popen's Optional pipes for mypy; Adapter.start() always opens both pipes, so they cannot fail (the white-box reasons record that their false side is unreachable).",
+      "rule": "S101",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 338,
+      "message": "Line too long (90 > 88)",
+      "path": "__init__.py",
+      "reason": "ruff --isolated checks 88 characters; this project's limit is 100 (pyproject.toml, [tool.ruff] line-length), which its own ruff check enforces, and every line is within it.",
+      "rule": "E501",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 345,
+      "message": "Line too long (91 > 88)",
+      "path": "__init__.py",
+      "reason": "ruff --isolated checks 88 characters; this project's limit is 100 (pyproject.toml, [tool.ruff] line-length), which its own ruff check enforces, and every line is within it.",
+      "rule": "E501",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 1,
+      "message": "Line too long (95 > 88)",
+      "path": "runner.py",
+      "reason": "ruff --isolated checks 88 characters; this project's limit is 100 (pyproject.toml, [tool.ruff] line-length), which its own ruff check enforces, and every line is within it.",
+      "rule": "E501",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 3,
+      "message": "Line too long (90 > 88)",
+      "path": "runner.py",
+      "reason": "ruff --isolated checks 88 characters; this project's limit is 100 (pyproject.toml, [tool.ruff] line-length), which its own ruff check enforces, and every line is within it.",
+      "rule": "E501",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 4,
+      "message": "Line too long (89 > 88)",
+      "path": "runner.py",
+      "reason": "ruff --isolated checks 88 characters; this project's limit is 100 (pyproject.toml, [tool.ruff] line-length), which its own ruff check enforces, and every line is within it.",
+      "rule": "E501",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 8,
+      "message": "Line too long (89 > 88)",
+      "path": "runner.py",
+      "reason": "ruff --isolated checks 88 characters; this project's limit is 100 (pyproject.toml, [tool.ruff] line-length), which its own ruff check enforces, and every line is within it.",
+      "rule": "E501",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 17,
+      "message": "Line too long (90 > 88)",
+      "path": "runner.py",
+      "reason": "ruff --isolated checks 88 characters; this project's limit is 100 (pyproject.toml, [tool.ruff] line-length), which its own ruff check enforces, and every line is within it.",
+      "rule": "E501",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 87,
+      "message": "Avoid specifying long messages outside the exception class",
+      "path": "runner.py",
+      "reason": "The messages are short and specific to the one call site (an invalid target, an empty wrap prefix); a custom exception class for each would add types callers would have to learn for no gain.",
+      "rule": "TRY003",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 87,
+      "message": "Exception must not use a string literal, assign to variable first",
+      "path": "runner.py",
+      "reason": "The same raise as the TRY003 one: a short literal message at its only call site, kept inline so the traceback shows it.",
+      "rule": "EM101",
+      "suppressed": true,
+      "tool": "ruff"
+    },
+    {
+      "line": 91,
+      "message": "`os.path.basename()` should be replaced by `Path.name`",
+      "path": "runner.py",
+      "reason": "os.path.basename() is kept on purpose: for a prefix written with a trailing slash it gives an empty name where Path.name would drop the slash, and the runner's name is shown in reports, so changing it would change output for no fix.",
+      "rule": "PTH119",
+      "suppressed": true,
+      "tool": "ruff"
+    }
+  ],
+  "language": "python",
+  "tools": {
+    "mypy": "mypy 2.4.1 (compiled: yes)",
+    "ruff": "ruff 0.17.6"
+  }
+}

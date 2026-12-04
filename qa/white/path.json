@@ -1,0 +1,236 @@
+{
+  "functions": [
+    {
+      "basis": [
+        {
+          "id": "P1",
+          "path": "entry -> L233 -> L235 -> L236 -> exit",
+          "taken": true
+        },
+        {
+          "id": "P2",
+          "path": "entry -> L233 -> L235 -> L237 -> L238 -> L239 -> exit",
+          "taken": true
+        },
+        {
+          "id": "P3",
+          "path": "entry -> L233 -> L234 -> exit",
+          "taken": true
+        },
+        {
+          "id": "P4",
+          "path": "entry -> L233 -> L235 -> L237 -> L242 -> L250 -> L251 -> L253 -> L257 -> exit",
+          "taken": true
+        },
+        {
+          "id": "P5",
+          "path": "entry -> L233 -> L235 -> L237 -> L242 -> L243 -> L249 -> exit",
+          "taken": true
+        },
+        {
+          "id": "P6",
+          "path": "entry -> L233 -> L235 -> L237 -> L242 -> L250 -> L258 -> exit",
+          "taken": true
+        },
+        {
+          "id": "P7",
+          "path": "entry -> L233 -> L235 -> L237 -> L238 -> L239 -> L241 -> exit",
+          "taken": true
+        },
+        {
+          "id": "P8",
+          "path": "entry -> L233 -> L235 -> L237 -> L242 -> L243 -> L244 -> L245 -> exit",
+          "taken": true
+        },
+        {
+          "id": "P9",
+          "path": "entry -> L233 -> L235 -> L237 -> L242 -> L243 -> L244 -> L246 -> L247 -> L248 -> exit",
+          "taken": true
+        },
+        {
+          "id": "P10",
+          "path": "entry -> L233 -> L235 -> L237 -> L242 -> L250 -> L251 -> L253 -> L254 -> L255 -> L256 -> exit",
+          "taken": true
+        },
+        {
+          "id": "P11",
+          "path": "entry -> L233 -> L235 -> L237 -> L242 -> L250 -> L251 -> L253 -> L254 -> L255 -> L256 -> exit",
+          "taken": true
+        },
+        {
+          "id": "P12",
+          "path": "entry -> L233 -> L235 -> L237 -> L242 -> L243 -> L244 -> L246 -> L247 -> L248 -> exit",
+          "taken": true
+        },
+        {
+          "id": "P13",
+          "path": "entry -> L233 -> L235 -> L237 -> L242 -> L243 -> L249 -> exit",
+          "taken": true
+        }
+      ],
+      "calls": 485,
+      "complexity": 13,
+      "target": "pgchangeling:_close",
+      "unmapped_calls": 0
+    },
+    {
+      "basis": [
+        {
+          "id": "P1",
+          "path": "entry -> L262 -> L264 -> L270 -> L272 -> L273 -> L276 -> L277 -> L278 -> exit",
+          "taken": true
+        },
+        {
+          "id": "P2",
+          "path": "entry -> L262 -> L264 -> L270 -> L272 -> L273 -> L276 -> L277 -> L279 -> exit",
+          "taken": true
+        },
+        {
+          "id": "P3",
+          "path": "entry -> L262 -> L264 -> L265 -> L266 -> L268 -> exit",
+          "taken": true
+        },
+        {
+          "id": "P4",
+          "path": "entry -> L262 -> L264 -> L270 -> L272 -> L273 -> L274 -> exit",
+          "taken": true
+        },
+        {
+          "id": "P5",
+          "path": "entry -> L262 -> L264 -> L265 -> L266 -> L267 -> exit",
+          "taken": true
+        },
+        {
+          "id": "P6",
+          "path": "entry -> L262 -> L263 -> exit",
+          "taken": true
+        },
+        {
+          "id": "P7",
+          "path": "entry -> L262 -> L264 -> L270 -> L271 -> exit",
+          "taken": true
+        }
+      ],
+      "calls": 301,
+      "complexity": 7,
+      "target": "pgchangeling:_judge",
+      "unmapped_calls": 0
+    },
+    {
+      "basis": [
+        {
+          "id": "P1",
+          "path": "entry -> L283 -> L284 -> L285 -> L287 -> L293 -> L294 -> L295 -> L296 -> L297 -> L327 -> L328 -> L329 -> L330 -> exit",
+          "taken": true
+        },
+        {
+          "id": "P2",
+          "path": "entry -> L283 -> L284 -> L285 -> L287 -> L293 -> L294 -> L295 -> L296 -> L297 -> L327 -> L329 -> L330 -> exit",
+          "taken": true
+        },
+        {
+          "id": "P3",
+          "path": "entry -> L283 -> L284 -> L285 -> L287 -> L293 -> L294 -> L295 -> L296 -> L297 -> L327 -> L328 -> L329 -> L330 -> exit",
+          "taken": true
+        },
+        {
+          "id": "P4",
+          "path": "entry -> L283 -> L284 -> L285 -> L287 -> L293 -> L294 -> L295 -> L296 -> L297 -> L327 -> L328 -> L329 -> L330 -> exit",
+          "taken": true
+        },
+        {
+          "id": "P5",
+          "path": "entry -> L283 -> L284 -> L285 -> L287 -> L293 -> L294 -> L295 -> L296 -> L297 -> L327 -> L328 -> L329 -> L330 -> exit",
+          "taken": true
+        },
+        {
+          "id": "P6",
+          "path": "entry -> L283 -> L284 -> L285 -> L287 -> L293 -> L294 -> L295 -> L296 -> L297 -> L327 -> L328 -> L329 -> L330 -> exit",
+          "taken": true
+        },
+        {
+          "id": "P7",
+          "path": "entry -> L283 -> L284 -> L285 -> L287 -> L293 -> L294 -> L295 -> L296 -> L297 -> L327 -> L329 -> L330 -> exit",
+          "taken": true
+        },
+        {
+          "id": "P8",
+          "path": "entry -> L283 -> L284 -> L285 -> L287 -> L293 -> L294 -> L295 -> L296 -> L297 -> L327 -> L328 -> L329 -> L330 -> exit",
+          "taken": true
+        },
+        {
+          "id": "P9",
+          "path": "entry -> L283 -> L284 -> L285 -> L287 -> L293 -> L294 -> L295 -> L296 -> L297 -> L327 -> L328 -> L329 -> L330 -> exit",
+          "taken": true
+        }
+      ],
+      "calls": 63,
+      "complexity": 9,
+      "target": "pgchangeling:replay",
+      "unmapped_calls": 0
+    },
+    {
+      "basis": [
+        {
+          "id": "P1",
+          "path": "entry -> L334 -> exit",
+          "taken": true
+        }
+      ],
+      "calls": 190,
+      "complexity": 1,
+      "target": "pgchangeling:match_rate",
+      "unmapped_calls": 0
+    },
+    {
+      "basis": [
+        {
+          "id": "P1",
+          "path": "entry -> L340 -> L341 -> L348 -> L352 -> L353 -> exit",
+          "taken": true
+        },
+        {
+          "id": "P2",
+          "path": "entry -> L340 -> L341 -> L348 -> L352 -> L353 -> exit",
+          "taken": true
+        },
+        {
+          "id": "P3",
+          "path": "entry -> L340 -> L341 -> L348 -> L352 -> L353 -> exit",
+          "taken": true
+        }
+      ],
+      "calls": 107,
+      "complexity": 3,
+      "target": "pgchangeling:cluster",
+      "unmapped_calls": 0
+    },
+    {
+      "basis": [
+        {
+          "id": "P1",
+          "path": "entry -> L202 -> exit",
+          "taken": true
+        }
+      ],
+      "calls": 287,
+      "complexity": 1,
+      "target": "pgchangeling:load_tape",
+      "unmapped_calls": 157
+    },
+    {
+      "basis": [
+        {
+          "id": "P1",
+          "path": "entry -> L44 -> exit",
+          "taken": true
+        }
+      ],
+      "calls": 901,
+      "complexity": 1,
+      "target": "pgchangeling.runner:is_sensitive",
+      "unmapped_calls": 11
+    }
+  ],
+  "unreached": []
+}

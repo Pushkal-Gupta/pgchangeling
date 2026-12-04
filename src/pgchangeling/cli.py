@@ -11,6 +11,7 @@ from pathlib import Path
 import typer
 
 from pgchangeling import Adapter, cluster, load_tape, match_rate, replay
+from pgchangeling.qa.cli import register as register_qa
 from pgchangeling.runner import runner_from
 from pgchangeling.verify_cli import register
 
@@ -20,6 +21,7 @@ mirror_app = typer.Typer(no_args_is_help=True,
                          help="Mirror: differential runs across local HTTP servers.")
 app.add_typer(mirror_app, name="mirror")
 register(app)
+register_qa(app)
 
 WRAP_HELP = ("Command prefix that isolates the program, e.g. \"bwrap --ro-bind / / --dev /dev "
              "--unshare-net --\" or \"docker run --rm -i image\". Without it the program runs "
