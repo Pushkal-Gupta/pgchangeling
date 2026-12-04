@@ -86,16 +86,16 @@ Tape: `shadow/qa/fuzz.jsonl`. Side: both.
 Bar: Every reachable line of each ported function runs on the original under the tapes, or is listed with a reason; the port's unreached lines are listed.
 Tape: `shadow/qa/*.jsonl`. Side: both.
 
-- 96 of 97 lines of the ported functions run on the original. Unreached, 0 without a reason: src/pgchangeling/__init__.py:310. On the port (coverage.py --branch): 266 of 5581 lines, 80 of 2116 branches
-- 5315 unreached block(s) listed in the detail. Detail: qa/white/statement.json.
+- 96 of 97 lines of the ported functions run on the original. Unreached, 0 without a reason: src/pgchangeling/__init__.py:310. On the port (coverage.py --branch): 266 of 5596 lines, 80 of 2124 branches
+- 5330 unreached block(s) listed in the detail. Detail: qa/white/statement.json.
 
 ### branch
 
 Bar: Every branch of each ported function is taken on the original, or listed with a reason; the port's branch coverage is reported where its tool has it.
 Tape: `shadow/qa/*.jsonl`. Side: both.
 
-- 50 of 50 branches of the ported functions taken on the original. On the port (coverage.py --branch): 266 of 5581 lines, 80 of 2116 branches
-- 5315 unreached block(s) listed in the detail. Detail: qa/white/branch.json.
+- 50 of 50 branches of the ported functions taken on the original. On the port (coverage.py --branch): 266 of 5596 lines, 80 of 2124 branches
+- 5330 unreached block(s) listed in the detail. Detail: qa/white/branch.json.
 
 ### path
 
@@ -181,7 +181,7 @@ Bar: each function has at least the cases its risk level requires (low 10, mediu
 Bar: the impacted functions' calls replay first, then every tape replays, and every call matches.
 Tape: `shadow/qa/*.jsonl`. Side: both.
 
-- no release tag yet: every function counts as impacted
+- since v0.2.0: 73 file(s) changed
 - impacted: documented:close, documented:judge, documented:match_rate, documented:cluster, documented:parse_tape, documented:is_sensitive, documented:replay, documented:record, documented:roundtrip, documented:scrubbed, documented:wrap
 - impacted first: 2885 of 2885 call(s) match
 - then everything: 2921 of 2921 call(s) on 11 tape(s) match
@@ -229,19 +229,19 @@ Tape: `shadow/qa/*.jsonl`. Side: artifact.
 Bar: no known vulnerable dependency, no input taking over 1 s on a 100 KB adversarial string, no crash or hang on a 10 MB input within the time and memory limits, no secret or stray file in the package.
 
 - pip-audit on 18 dependency(ies) -> exit 0
-- documented:judge call at about 10 MB: answered in 1.8s, peak 177 MiB
-- documented:match_rate oks at about 10 MB: answered in 4.8s, peak 253 MiB
-- documented:cluster results at about 10 MB: answered in 0.8s, peak 78 MiB
-- documented:parse_tape text at about 10 MB: answered in 0.2s, peak 78 MiB
-- documented:is_sensitive name at about 10 MB: answered in 2.9s, peak 60 MiB
-- documented:replay calls at about 10 MB: answered in 0.7s, peak 91 MiB
-- documented:replay lines at about 10 MB: answered in 0.5s, peak 77 MiB
-- documented:record steps at about 10 MB: answered in 0.6s, peak 78 MiB
-- documented:roundtrip calls at about 10 MB: answered in 0.9s, peak 77 MiB
-- documented:scrubbed host at about 10 MB: answered in 1.8s, peak 176 MiB
-- documented:scrubbed extra at about 10 MB: answered in 3.9s, peak 269 MiB
+- documented:judge call at about 10 MB: answered in 1.4s, peak 176 MiB
+- documented:match_rate oks at about 10 MB: answered in 2.4s, peak 247 MiB
+- documented:cluster results at about 10 MB: answered in 0.3s, peak 76 MiB
+- documented:parse_tape text at about 10 MB: answered in 0.1s, peak 78 MiB
+- documented:is_sensitive name at about 10 MB: answered in 2.1s, peak 60 MiB
+- documented:replay calls at about 10 MB: answered in 0.3s, peak 77 MiB
+- documented:replay lines at about 10 MB: answered in 0.3s, peak 82 MiB
+- documented:record steps at about 10 MB: answered in 0.3s, peak 78 MiB
+- documented:roundtrip calls at about 10 MB: answered in 0.4s, peak 78 MiB
+- documented:scrubbed host at about 10 MB: answered in 0.9s, peak 177 MiB
+- documented:scrubbed extra at about 10 MB: answered in 2.8s, peak 262 MiB
 - documented:scrubbed keep at about 10 MB: answered in 0.5s, peak 100 MiB
-- documented:wrap argv at about 10 MB: answered in 1.7s, peak 137 MiB
+- documented:wrap argv at about 10 MB: answered in 0.8s, peak 140 MiB
 - backtracking probe: 16 of 16 adversarial 100 KB input(s) answered within 1s
 - scanned pgchangeling-0.3.0-py3-none-any.whl and pgchangeling-0.3.0.tar.gz: no secrets or stray files
 

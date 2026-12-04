@@ -149,3 +149,32 @@ def test_report_command_rewrites_markdown(tmp_path: Path) -> None:
     assert res.exit_code == 0, res.output
     assert QAReport.model_validate_json((tmp_path / "report.json").read_text()).verdict == "pass"
     assert (tmp_path / "REPORT.md").exists()
+
+
+def test_missing_tools_names_coverage_ruff_and_mypy(monkeypatch: pytest.MonkeyPatch) -> None:
+    from pgchangeling.qa import cli as qcli
+
+    monkeypatch.setattr(qcli, "_have_module", lambda name: False)
+    monkeypatch.setattr(qcli.shutil, "which", lambda name: None)
+    assert qcli.missing_tools("python") == ["coverage", "ruff", "mypy"]
+    # the original is always Python, so coverage.py is needed whatever the port's language
+    assert qcli.missing_tools("go") == ["coverage"]
+    monkeypatch.setattr(qcli, "_have_module", lambda name: True)
+    assert qcli.missing_tools("python") == []
+
+
+def test_run_says_up_front_which_tool_is_missing(monkeypatch: pytest.MonkeyPatch) -> None:
+    from pgchangeling.qa import cli as qcli
+
+    order: list[str] = []
+    monkeypatch.setattr(qcli, "missing_tools", lambda language: ["coverage", "mypy"])
+    monkeypatch.setattr(qcli, "run_all", lambda *a, **k: order.append("run") or [])
+    monkeypatch.setattr(qcli, "write_report", lambda *a, **k: None)
+    spec = Path(__file__).parent / "qa_fixture" / "qa" / "spec.toml"
+    res = CliRunner().invoke(app, ["qa", "run", "--spec", str(spec)])
+    assert res.exit_code == 0, res.output
+    first = res.output.splitlines()[0]
+    assert "coverage" in first and "mypy" in first
+    assert "pip install 'pgchangeling[qa]'" in res.output
+    assert "uv tool install 'pgchangeling[qa]'" in res.output
+    assert order == ["run"]

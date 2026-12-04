@@ -37,6 +37,25 @@ from pgchangeling.qa.mutation import mutation
 from pgchangeling.qa.spec import Spec, load_spec
 
 PART_B_IDS = tuple(i for i in WHITE_IDS if i != "mutation")
+QA_INSTALL = ("pip install 'pgchangeling[qa]'  (or: uv tool install 'pgchangeling[qa]')")
+
+
+def _have_module(name: str) -> bool:
+    import importlib.util
+
+    return importlib.util.find_spec(name) is not None
+
+
+def missing_tools(language: str) -> list[str]:
+    """The tools of the `qa` extra this interpreter lacks: coverage.py always (the original is
+    Python), ruff and mypy when the port is Python too."""
+    missing = [] if _have_module("coverage") else ["coverage"]
+    if language.lower() in ("python", "py"):
+        if not (shutil.which("ruff") or _have_module("ruff")):
+            missing.append("ruff")
+        if not _have_module("mypy"):
+            missing.append("mypy")
+    return missing
 
 
 def port_argv(spec: Spec, override: str | None) -> list[str]:
@@ -236,6 +255,10 @@ def register(app: typer.Typer) -> None:
     ) -> None:
         """Run the techniques and write qa/report.json and qa/REPORT.md."""
         spec = load_spec(spec_path)
+        missing = missing_tools(spec.package.language)
+        if missing:
+            typer.echo(f"missing {', '.join(missing)}: the techniques that need them will "
+                       f"fail. Install them with: {QA_INSTALL}")
         ids = [i.strip() for item in only for i in item.split(",") if i.strip()]
         ctx = QAContext(root=spec.root, port_cmd=port_argv(spec, port_cmd), seed=seed,
                         fuzz_cases=fuzz_cases, time_limit_s=time_limit,
@@ -285,5 +308,6 @@ def register(app: typer.Typer) -> None:
         typer.echo(f"verdict {rep.verdict}; wrote {qa_dir / 'REPORT.md'}")
 
 
-__all__ = ["FAMILY_OF", "build_report", "load_report", "merge", "port_argv", "register",
+__all__ = ["FAMILY_OF", "build_report", "load_report", "merge", "missing_tools", "port_argv",
+           "register",
            "render_markdown", "run_all", "write_report"]

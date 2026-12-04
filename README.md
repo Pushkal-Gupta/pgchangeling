@@ -42,12 +42,15 @@ uv tool install pgchangeling
 ```
 
 Then the commands below work as written: `pgchangeling --help`, `pgchangeling replay ...`
-and `python -m pgchangeling ...`. Two extras add optional parts. `record` installs pytest,
-which `pgchangeling record` uses to run the original's tests, and `coverage` installs
-coverage.py for `--coverage`:
+and `python -m pgchangeling ...`. Three extras add optional parts. `record` installs pytest,
+which `pgchangeling record` uses to run the original's tests, `coverage` installs
+coverage.py for `--coverage`, and `qa` installs coverage.py, ruff and mypy, which
+`pgchangeling qa run` needs (see [Release testing](#release-testing)):
 
 ```sh
 pip install "pgchangeling[record,coverage]"
+pip install 'pgchangeling[qa]'
+uv tool install 'pgchangeling[qa]'
 ```
 
 For development, see [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -227,6 +230,17 @@ and gates the release on it. The Python original is the oracle: every black-box 
 gray-box case is called on the original through the recorder, saved as a tape under
 `shadow/qa/<id>.jsonl`, and replayed on the port, which must give the same answer.
 
+It needs the `qa` extra: coverage.py for the white-box measures, and ruff and mypy for
+`static` on a Python port. Install it with one of:
+
+```sh
+pip install 'pgchangeling[qa]'
+uv tool install 'pgchangeling[qa]'
+```
+
+Without them `qa run` names the missing tools before it starts, and the techniques that
+need them fail with the reason.
+
 ```sh
 pgchangeling qa run          # every technique; writes qa/report.json and qa/REPORT.md
 pgchangeling qa run --only ep,bva --port-cmd "python port.py"
@@ -273,6 +287,13 @@ Some details that matter when reading a report:
 its bar or is marked not applicable with a reason of at least one sentence
 (`[not_applicable]` in the spec). A missing technique, a failed one, or a reasonless
 "not applicable" each fail it. A technique that needs the port never passes without one.
+
+The quickstart's report was made with 100 fuzz cases per function and the default seed 0:
+
+```sh
+cd examples/quickstart
+pgchangeling qa run --fuzz-cases 100 --seed 0
+```
 
 On the quickstart, with its two planted bugs, `qa run` ends with verdict `fail`. Bugs show
 up in `ep`, `decision`, `usecase`, `errorguess`, `pairwise`, `fuzz`, `oat`, `pattern` and

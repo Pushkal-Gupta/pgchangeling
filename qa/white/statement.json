@@ -15,11 +15,11 @@
   "port": {
     "available": true,
     "branches_hit": 80,
-    "branches_total": 2116,
+    "branches_total": 2124,
     "command": "coverage run --branch qa/port/serve.py < tapes",
     "hit": 266,
     "tool": "coverage.py --branch",
-    "total": 5581,
+    "total": 5596,
     "unit": "lines",
     "unreached": [
       {
@@ -8792,11 +8792,15 @@
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
-        "line": 42
+        "line": 40
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
-        "line": 45
+        "line": 43
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
+        "line": 44
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
@@ -8804,19 +8808,15 @@
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
-        "line": 47
-      },
-      {
-        "file": "src/pgchangeling/qa/cli.py",
-        "line": 48
-      },
-      {
-        "file": "src/pgchangeling/qa/cli.py",
-        "line": 51
+        "line": 49
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
         "line": 52
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
+        "line": 53
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
@@ -8840,23 +8840,7 @@
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
-        "line": 59
-      },
-      {
-        "file": "src/pgchangeling/qa/cli.py",
-        "line": 60
-      },
-      {
-        "file": "src/pgchangeling/qa/cli.py",
         "line": 61
-      },
-      {
-        "file": "src/pgchangeling/qa/cli.py",
-        "line": 62
-      },
-      {
-        "file": "src/pgchangeling/qa/cli.py",
-        "line": 63
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
@@ -8876,14 +8860,6 @@
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
-        "line": 68
-      },
-      {
-        "file": "src/pgchangeling/qa/cli.py",
-        "line": 69
-      },
-      {
-        "file": "src/pgchangeling/qa/cli.py",
         "line": 70
       },
       {
@@ -8892,7 +8868,19 @@
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
+        "line": 73
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
         "line": 74
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
+        "line": 75
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
+        "line": 76
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
@@ -8916,6 +8904,18 @@
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
+        "line": 82
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
+        "line": 83
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
+        "line": 84
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
         "line": 85
       },
       {
@@ -8925,6 +8925,14 @@
       {
         "file": "src/pgchangeling/qa/cli.py",
         "line": 87
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
+        "line": 88
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
+        "line": 89
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
@@ -8956,14 +8964,6 @@
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
-        "line": 101
-      },
-      {
-        "file": "src/pgchangeling/qa/cli.py",
-        "line": 103
-      },
-      {
-        "file": "src/pgchangeling/qa/cli.py",
         "line": 104
       },
       {
@@ -8976,31 +8976,11 @@
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
-        "line": 108
-      },
-      {
-        "file": "src/pgchangeling/qa/cli.py",
         "line": 109
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
-        "line": 110
-      },
-      {
-        "file": "src/pgchangeling/qa/cli.py",
-        "line": 111
-      },
-      {
-        "file": "src/pgchangeling/qa/cli.py",
         "line": 112
-      },
-      {
-        "file": "src/pgchangeling/qa/cli.py",
-        "line": 113
-      },
-      {
-        "file": "src/pgchangeling/qa/cli.py",
-        "line": 114
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
@@ -9028,10 +9008,6 @@
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
-        "line": 121
-      },
-      {
-        "file": "src/pgchangeling/qa/cli.py",
         "line": 122
       },
       {
@@ -9045,10 +9021,6 @@
       {
         "file": "src/pgchangeling/qa/cli.py",
         "line": 125
-      },
-      {
-        "file": "src/pgchangeling/qa/cli.py",
-        "line": 126
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
@@ -9096,7 +9068,23 @@
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
+        "line": 138
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
+        "line": 139
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
         "line": 140
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
+        "line": 141
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
+        "line": 142
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
@@ -9105,6 +9093,14 @@
       {
         "file": "src/pgchangeling/qa/cli.py",
         "line": 144
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
+        "line": 145
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
+        "line": 146
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
@@ -9128,11 +9124,31 @@
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
+        "line": 152
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
+        "line": 153
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
+        "line": 154
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
         "line": 155
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
-        "line": 157
+        "line": 156
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
+        "line": 159
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
+        "line": 162
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
@@ -9140,7 +9156,7 @@
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
-        "line": 164
+        "line": 166
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
@@ -9152,15 +9168,15 @@
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
-        "line": 171
+        "line": 169
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
-        "line": 172
+        "line": 170
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
-        "line": 173
+        "line": 174
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
@@ -9168,27 +9184,11 @@
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
-        "line": 177
-      },
-      {
-        "file": "src/pgchangeling/qa/cli.py",
-        "line": 178
-      },
-      {
-        "file": "src/pgchangeling/qa/cli.py",
-        "line": 180
-      },
-      {
-        "file": "src/pgchangeling/qa/cli.py",
-        "line": 181
-      },
-      {
-        "file": "src/pgchangeling/qa/cli.py",
         "line": 182
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
-        "line": 184
+        "line": 183
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
@@ -9197,14 +9197,6 @@
       {
         "file": "src/pgchangeling/qa/cli.py",
         "line": 187
-      },
-      {
-        "file": "src/pgchangeling/qa/cli.py",
-        "line": 188
-      },
-      {
-        "file": "src/pgchangeling/qa/cli.py",
-        "line": 189
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
@@ -9220,14 +9212,6 @@
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
-        "line": 193
-      },
-      {
-        "file": "src/pgchangeling/qa/cli.py",
-        "line": 194
-      },
-      {
-        "file": "src/pgchangeling/qa/cli.py",
         "line": 195
       },
       {
@@ -9237,10 +9221,6 @@
       {
         "file": "src/pgchangeling/qa/cli.py",
         "line": 197
-      },
-      {
-        "file": "src/pgchangeling/qa/cli.py",
-        "line": 198
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
@@ -9256,11 +9236,11 @@
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
-        "line": 202
+        "line": 203
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
-        "line": 203
+        "line": 205
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
@@ -9280,6 +9260,14 @@
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
+        "line": 210
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
+        "line": 211
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
         "line": 212
       },
       {
@@ -9292,6 +9280,14 @@
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
+        "line": 215
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
+        "line": 216
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
         "line": 217
       },
       {
@@ -9300,7 +9296,15 @@
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
+        "line": 219
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
         "line": 220
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
+        "line": 221
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
@@ -9308,11 +9312,39 @@
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
-        "line": 223
+        "line": 225
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
-        "line": 238
+        "line": 226
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
+        "line": 227
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
+        "line": 228
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
+        "line": 231
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
+        "line": 232
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
+        "line": 233
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
+        "line": 236
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
+        "line": 237
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
@@ -9320,43 +9352,11 @@
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
-        "line": 240
+        "line": 241
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
-        "line": 243
-      },
-      {
-        "file": "src/pgchangeling/qa/cli.py",
-        "line": 244
-      },
-      {
-        "file": "src/pgchangeling/qa/cli.py",
-        "line": 245
-      },
-      {
-        "file": "src/pgchangeling/qa/cli.py",
-        "line": 246
-      },
-      {
-        "file": "src/pgchangeling/qa/cli.py",
-        "line": 247
-      },
-      {
-        "file": "src/pgchangeling/qa/cli.py",
-        "line": 248
-      },
-      {
-        "file": "src/pgchangeling/qa/cli.py",
-        "line": 251
-      },
-      {
-        "file": "src/pgchangeling/qa/cli.py",
-        "line": 252
-      },
-      {
-        "file": "src/pgchangeling/qa/cli.py",
-        "line": 256
+        "line": 242
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
@@ -9376,23 +9376,11 @@
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
-        "line": 261
-      },
-      {
-        "file": "src/pgchangeling/qa/cli.py",
         "line": 262
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
         "line": 263
-      },
-      {
-        "file": "src/pgchangeling/qa/cli.py",
-        "line": 264
-      },
-      {
-        "file": "src/pgchangeling/qa/cli.py",
-        "line": 265
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
@@ -9456,7 +9444,79 @@
       },
       {
         "file": "src/pgchangeling/qa/cli.py",
+        "line": 286
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
+        "line": 287
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
         "line": 288
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
+        "line": 289
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
+        "line": 290
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
+        "line": 291
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
+        "line": 292
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
+        "line": 293
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
+        "line": 294
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
+        "line": 297
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
+        "line": 298
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
+        "line": 302
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
+        "line": 303
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
+        "line": 304
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
+        "line": 305
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
+        "line": 306
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
+        "line": 307
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
+        "line": 308
+      },
+      {
+        "file": "src/pgchangeling/qa/cli.py",
+        "line": 311
       },
       {
         "file": "src/pgchangeling/qa/gray.py",

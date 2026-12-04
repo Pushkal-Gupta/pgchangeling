@@ -28,6 +28,8 @@ dependencies = [
 record = ["pytest>=8"]
 # `pgchangeling record --coverage` measures branch coverage of the original.
 coverage = ["coverage>=7.6"]
+# `pgchangeling qa run` measures coverage and runs ruff and mypy on a Python port.
+qa = ["coverage>=7.6", "ruff>=0.6", "mypy>=1.11"]
 
 [project.urls]
 Homepage = "https://changeling.pgremlin.com"

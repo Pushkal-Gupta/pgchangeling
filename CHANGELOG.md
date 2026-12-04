@@ -14,6 +14,8 @@ removed, and tapes, reports and case files keep their format.
   (black box, white box and gray box), one report per package in `qa/report.json` and
   `qa/REPORT.md`, and a gate that fails unless every technique met its bar or is marked not
   applicable with a reason.
+- A `qa` extra (coverage.py, ruff, mypy) for `pgchangeling qa run`, which names any of
+  them that is missing before it starts.
 - `qa/spec.toml`, a per-package spec of the ported functions (parameters, domains,
   equivalence classes, boundaries, decision rules, use cases, state machines, error
   guesses, defect patterns and risk ratings), and generators that derive cases from it.

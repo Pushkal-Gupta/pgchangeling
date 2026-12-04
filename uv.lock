@@ -541,6 +541,11 @@ dependencies = [
 coverage = [
     { name = "coverage" },
 ]
+qa = [
+    { name = "coverage" },
+    { name = "mypy" },
+    { name = "ruff" },
+]
 record = [
     { name = "pytest" },
 ]
@@ -556,12 +561,15 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "coverage", marker = "extra == 'coverage'", specifier = ">=7.6" },
+    { name = "coverage", marker = "extra == 'qa'", specifier = ">=7.6" },
     { name = "httpx", specifier = ">=0.27" },
+    { name = "mypy", marker = "extra == 'qa'", specifier = ">=1.11" },
     { name = "pydantic", specifier = ">=2.7" },
     { name = "pytest", marker = "extra == 'record'", specifier = ">=8" },
+    { name = "ruff", marker = "extra == 'qa'", specifier = ">=0.6" },
     { name = "typer", specifier = ">=0.12" },
 ]
-provides-extras = ["record", "coverage"]
+provides-extras = ["record", "coverage", "qa"]
 
 [package.metadata.requires-dev]
 dev = [
