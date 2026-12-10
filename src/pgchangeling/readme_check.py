@@ -20,6 +20,10 @@ the package's own version and, when given, the API coverage report:
 * **names**: a name the README calls not ported is not one the port has, every public
   callable the port lacks is named as not ported, and the generated API coverage line is
   in the README as generated;
+* **branches**: with branch coverage in the manifest, the README carries the generated
+  line with both figures (the measured modules, and ported code), every missed branch in
+  ported code has a verdict, and nothing declared not ported is a name the API report says
+  the port has;
 * **unsupported**: "answers `unsupported` for a float, list or dict" is false when the
   tapes hold such arguments and every call matches.
 
@@ -38,6 +42,7 @@ from pathlib import Path
 from typing import Any
 
 from . import Call, load_tape
+from . import branches as br
 
 # The Unicode version of each Python's unicodedata module.
 UNICODE = {"3.8": "12.1", "3.9": "13.0", "3.10": "13.0", "3.11": "14.0", "3.12": "15.0",
@@ -488,6 +493,25 @@ def check_unsupported(lines: Sequence[str], manifest: Mapping[str, Any],
     return out
 
 
+# --- branches ----------------------------------------------------------------------------------
+
+def check_branches(lines: Sequence[str], manifest: Mapping[str, Any],
+                   api: Mapping[str, Any] | None = None) -> list[Finding]:
+    """With branch coverage in the manifest: the split into ported code stands (each miss
+    there judged, no declaration the API report contradicts) and the README carries the
+    generated line with both figures."""
+    cov = manifest.get("coverage")
+    if not isinstance(cov, Mapping) or "branches" not in cov:
+        return []
+    out = [Finding("branches", 0, "", p) for p in br.problems(cov, api)]
+    if isinstance(cov.get("ported"), Mapping):
+        want = br.line(cov)
+        if want not in " ".join(x.strip() for x in lines):
+            out.append(Finding("branches", 0, "", "the README does not carry the generated "
+                                                  f"branch line: {want!r}"))
+    return out
+
+
 # --- all of it ---------------------------------------------------------------------------------
 
 def check(root: Path, manifest: Mapping[str, Any], *, readme: Path | None = None,
@@ -510,11 +534,12 @@ def check(root: Path, manifest: Mapping[str, Any], *, readme: Path | None = None
     out += check_unicode(lines, manifest, calls)
     out += check_mutation(lines, manifest)
     out += check_unsupported(lines, manifest, calls)
+    out += check_branches(lines, manifest, api)
     if api is not None:
         out += check_names(lines, api)
     return out
 
 
-__all__ = ["UNICODE", "Finding", "check", "check_mutation", "check_names", "check_python",
-           "check_tapes", "check_unicode", "check_unsupported", "check_version",
+__all__ = ["UNICODE", "Finding", "check", "check_branches", "check_mutation", "check_names",
+           "check_python", "check_tapes", "check_unicode", "check_unsupported", "check_version",
            "package_version"]

@@ -9,6 +9,7 @@ from pathlib import Path
 
 import typer
 
+from . import branches as br
 from . import manifest as mf
 from . import mutate as mu
 from .cover import coverage_path
@@ -48,6 +49,33 @@ def _tapes(root: Path, tape: list[str]) -> list[Path]:
 
 
 OPERATOR_HELP = "Only these operators (repeatable): " + ", ".join(mu.OPERATORS)
+
+
+def _coverage_reports(root: Path, doc: dict[str, object], given: list[str]) -> list[Path]:
+    """The per-tape coverage reports the manifest's figure was merged from: --report globs,
+    else one per `by_tape` key (a tape file, or a role naming the manifest's tapes)."""
+    if given:
+        return [root / p for p in _globs(root, given)]
+    cov = doc.get("coverage")
+    keys = list(cov.get("by_tape", {})) if isinstance(cov, dict) else []
+    raw = doc.get("tapes")
+    tapes = [t for t in raw if isinstance(t, dict)] if isinstance(raw, list) else []
+    out: list[Path] = []
+    for k in keys:
+        if "/" in k:
+            hits = [coverage_path(root / k)]
+        else:
+            hits = [coverage_path(root / t["file"]) for t in tapes if t.get("role") == k]
+            hits = [h for h in hits if h.exists()] or [root / "shadow" / f"{k}.coverage.json"]
+        for h in hits:
+            if not h.exists():
+                raise typer.BadParameter(f"no coverage report for {k} (looked for {h})")
+            if h not in out:
+                out.append(h)
+    if not out:
+        raise typer.BadParameter("no coverage reports: the manifest's coverage has no "
+                                 "by_tape; name them with --report")
+    return out
 
 
 def register(app: typer.Typer) -> None:
@@ -195,6 +223,90 @@ def register(app: typer.Typer) -> None:
             matched = f", {t['matched']:,} matched" if "matched" in t else ""
             typer.echo(f"{t['file']} ({t['role']}): {t['calls']:,} calls{matched}")
         typer.echo(f"wrote {root / file}")
+
+    @app.command("branches")
+    def branches_cmd(
+        root: Path = typer.Option(Path("."), help="The port's tree"),
+        file: Path = typer.Option(Path("shadow/verification.json"),
+                                  help="The manifest, relative to --root"),
+        original: list[Path] = typer.Option([], help="Where the original's source is, as "
+                                                     "it was recorded (repeatable); needed "
+                                                     "for reports without function regions"),
+        report: list[str] = typer.Option([], help="Coverage report or glob, relative to "
+                                                  "--root (default: the manifest's by_tape)"),
+        api: Path | None = typer.Option(None, help="The API coverage report (default "
+                                                   "shadow/api.json when present)"),
+        write: bool = typer.Option(False, "--write", help="Write the split into the "
+                                                          "manifest, keeping verdicts"),
+    ) -> None:
+        """Split branch coverage into the measured modules and ported code, and name each
+        missed branch in ported code with its verdict."""
+        root = root.resolve()
+        path = root / file
+        doc = mf.load(path)
+        cov = doc.get("coverage")
+        if not isinstance(cov, dict) or "branches" not in cov:
+            raise typer.BadParameter(f"{path}: no branch coverage")
+        reps = [json.loads(p.read_text(encoding="utf-8"))
+                for p in _coverage_reports(root, doc, report)]
+        scope = list(cov.get("scope") or [])
+        missing: dict[str, set[tuple[int, int]]] = {}
+        totals: dict[str, int] = {}
+        for rep in reps:
+            for name, f in rep.get("files", {}).items():
+                if not br.in_scope(name, scope):
+                    continue
+                arcs = {(int(a), int(b)) for a, b in f["missing_branches"]}
+                totals.setdefault(name, int(f["branches"][1]))
+                missing[name] = missing[name] & arcs if name in missing else arcs
+        whole = [sum(totals.values()) - sum(map(len, missing.values())), sum(totals.values())]
+        if whole != list(cov["branches"]):
+            typer.echo(f"error: the reports give {whole[0]} of {whole[1]} branches; the "
+                       f"manifest says {cov['branches'][0]} of {cov['branches'][1]}", err=True)
+            raise typer.Exit(2)
+        try:
+            regs = br.regions_from_reports(reps)
+            if regs is None:
+                if not original:
+                    raise typer.BadParameter("the reports have no function regions; give "
+                                             "--original")
+                regs = br.regions(original, sorted(totals))
+            declared = [{k: v for k, v in e.items() if k != "branches"}
+                        for e in cov.get("not_ported", [])]
+            got = br.split(missing, totals, regs, declared)
+        except (ValueError, RuntimeError) as exc:
+            typer.echo(f"error: {exc}", err=True)
+            raise typer.Exit(2) from exc
+        got["ported"]["missed"] = br.keep_verdicts(
+            got["ported"]["missed"], (cov.get("ported") or {}).get("missed", []))
+        new = {**cov, "ported": got["ported"]}
+        if declared:
+            new["not_ported"] = got["not_ported"]
+        api_path = api or root / "shadow" / "api.json"
+        api_doc = (json.loads(api_path.read_text(encoding="utf-8"))
+                   if api_path.is_file() else None)
+        typer.echo(br.line(new))
+        for e in new.get("not_ported", []):
+            typer.echo(f"  not ported: {e['name']} ({e['branches'][0]} of "
+                       f"{e['branches'][1]} branches run): {e['why']}")
+        for m in new["ported"]["missed"]:
+            verdict = (f"{m['verdict']}: {m.get('why', '')}" if "verdict" in m
+                       else "no verdict")
+            typer.echo(f"  missed in ported code: {m['where']} ({m['function']}): {verdict}")
+        problems = [f"declared not ported, but no measured file or function has that name: "
+                    f"{u}" for u in got["unknown"]] + br.problems(new, api_doc)
+        for p in problems:
+            typer.echo(f"problem: {p}")
+        if write:
+            doc["coverage"] = new
+            errors = mf.validate(doc)
+            if errors:
+                typer.echo("error: " + "; ".join(errors), err=True)
+                raise typer.Exit(2)
+            mf.dump(path, doc)
+            typer.echo(f"wrote {path}")
+        if problems:
+            raise typer.Exit(1)
 
     @manifest_app.command("check")
     def manifest_check(

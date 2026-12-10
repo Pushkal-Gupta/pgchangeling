@@ -56,7 +56,42 @@
             }
           }
         },
-        "missed": {"type": "array", "items": {"type": "string"}}
+        "missed": {"type": "array", "items": {"type": "string"}},
+        "not_ported": {
+          "description": "What the port leaves out on purpose: a file (pkg/cli.py) or a function in it (pkg/version.py:Version.next_version, with the functions nested in it), each with the reason; branches is computed.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "why"],
+            "properties": {
+              "name": {"type": "string"},
+              "why": {"type": "string"},
+              "branches": {"type": "array", "items": {"type": "integer"}}
+            }
+          }
+        },
+        "ported": {
+          "description": "Branches in ported code: the measured modules less what not_ported declares. of_whole is the whole figure it was split from; each missed branch carries a person's verdict.",
+          "type": "object",
+          "properties": {
+            "branches": {"type": "array", "items": {"type": "integer"}},
+            "of_whole": {"type": "array", "items": {"type": "integer"}},
+            "missed": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["where", "function"],
+                "properties": {
+                  "where": {"type": "string"},
+                  "function": {"type": "string"},
+                  "verdict": {"type": "string", "enum": ["reachable", "unreachable"]},
+                  "why": {"type": "string"},
+                  "call": {"type": "string"}
+                }
+              }
+            }
+          }
+        }
       }
     },
     "mutation": {

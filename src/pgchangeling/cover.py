@@ -22,6 +22,8 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
+from .branches import MODULE, functions_of
+
 
 class CoverageMissing(RuntimeError):
     """coverage.py is not installed."""
@@ -89,7 +91,9 @@ class CoverageProbe:
                     self._cov.stop()
 
     def report(self) -> dict[str, Any]:
-        """Lines and branches run, overall and per file, with what never ran."""
+        """Lines and branches run, overall and per file, with what never ran: each missed
+        branch with its file, line pair and enclosing function (coverage.py's function
+        regions), and each function's branches run."""
         fd, tmp = tempfile.mkstemp(suffix=".json")
         os.close(fd)
         try:
@@ -98,6 +102,7 @@ class CoverageProbe:
         finally:
             os.unlink(tmp)
         files: dict[str, Any] = {}
+        missed: list[dict[str, Any]] = []
         lines = [0, 0]
         branches = [0, 0]
         for name, data in sorted(raw.get("files", {}).items(), key=lambda kv: _short(kv[0])):
@@ -106,14 +111,21 @@ class CoverageProbe:
             fb = [int(s.get("covered_branches", 0)), int(s.get("num_branches", 0))]
             lines = [lines[0] + fl[0], lines[1] + fl[1]]
             branches = [branches[0] + fb[0], branches[1] + fb[1]]
-            files[_short(name)] = {
+            short = _short(name)
+            regions = functions_of(data)
+            files[short] = {
                 "lines": fl, "branches": fb,
                 "missing_lines": sorted(int(n) for n in data.get("missing_lines", [])),
                 "missing_branches": sorted([int(a), int(b)]
                                            for a, b in data.get("missing_branches", [])),
+                "functions": {q: [t - len(m), t] for q, (t, m) in regions.items()},
             }
+            owner = {arc: q for q, (_, m) in regions.items() for arc in m}
+            missed += [{"file": short, "arc": list(arc), "function": owner.get(arc, MODULE)}
+                       for arc in sorted(map(tuple, files[short]["missing_branches"]))]
         return {"tool": f"coverage.py {self.version} --branch", "scope": self.scope,
-                "lines": lines, "branches": branches, "files": files}
+                "lines": lines, "branches": branches, "files": files,
+                "missed_branches": missed}
 
 
 def write_report(path: Path | str, report: dict[str, Any]) -> None:

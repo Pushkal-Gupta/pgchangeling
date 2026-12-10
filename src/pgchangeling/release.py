@@ -9,7 +9,8 @@
 3. **blind review**: a review of the current source covers every survivor in the
    manifest, and no survivor is unexplained, refuted or stale;
 4. **API coverage**: a coverage report of the current source is present;
-5. **README check**: no finding.
+5. **README check**: no finding; its detail gives both branch figures, the measured
+   modules and ported code.
 
 The ledger (`shadow/ledger.jsonl`, one JSON object a line) keeps each gate verdict, each
 release and each defect found after a release. A port counts as reliable when its newest
@@ -28,6 +29,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from . import branches as br
 from . import manifest as mf
 from . import readme_check as rc
 from . import review as rv
@@ -128,9 +130,12 @@ def api_stage(root: Path, path: Path) -> Stage:
 def readme_stage(root: Path, manifest: Mapping[str, Any], api: Mapping[str, Any] | None
                  ) -> tuple[Stage, list[rc.Finding]]:
     found = rc.check(root, manifest, api=api)
+    cov = manifest.get("coverage")
+    figures = (f"; {br.short(cov)}" if isinstance(cov, Mapping)
+               and isinstance(cov.get("ported"), Mapping) and "branches" in cov else "")
     if found:
-        return Stage("README check", "fail", f"{len(found)} finding(s)"), found
-    return Stage("README check", "pass", "every checked claim holds"), found
+        return Stage("README check", "fail", f"{len(found)} finding(s){figures}"), found
+    return Stage("README check", "pass", f"every checked claim holds{figures}"), found
 
 
 def release_check(root: Path, *, file: Path | None = None, review: Path | None = None,

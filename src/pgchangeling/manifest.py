@@ -18,6 +18,8 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
+from . import branches as br
+
 ROLES = ("suite", "random", "holdout", "edge", "fuzz")
 SCHEMA_PATH = Path(__file__).with_name("verification.schema.json")
 
@@ -172,6 +174,21 @@ def merge_coverage(reports: Mapping[str, Mapping[str, Any]],
     }
     if "missed" in old:
         out["missed"] = old["missed"]  # a person's notes
+    for key in ("not_ported", "ported"):
+        if key in old:
+            out[key] = old[key]
+    regs = br.regions_from_reports(reports.values())
+    if regs is not None:
+        declared = [{k: v for k, v in e.items() if k != "branches"}
+                    for e in old.get("not_ported", [])]
+        got = br.split({k: v["missing_branches"] for k, v in files.items()},
+                       {k: v["branches"] for k, v in files.items()}, regs, declared)
+        if declared:
+            out["not_ported"] = got["not_ported"]
+        ported = got["ported"]
+        ported["missed"] = br.keep_verdicts(ported["missed"],
+                                            (old.get("ported") or {}).get("missed", []))
+        out["ported"] = ported
     return out
 
 
