@@ -57,6 +57,31 @@ def tri(rng: random.Random) -> Any:
     return rng.choice([None, True, False])
 
 
+OTHERS = [1, 0, 1.5, None, True, [], {}, "1.0"]
+
+
+def version_operand(rng: random.Random) -> Any:
+    """The other operand of <= and >=: mostly a Version, sometimes another type."""
+    return rng.choice(OTHERS) if rng.random() < 0.1 else {"Version": version(rng)}
+
+
+def spec_operand(rng: random.Random) -> Any:
+    """The other operand of Specifier ==: text, a Specifier, or another type."""
+    roll = rng.random()
+    if roll < 0.1:
+        return rng.choice(OTHERS + [{"Version": version(rng)}])
+    return spec(rng) if roll < 0.55 else {"Specifier": spec(rng)}
+
+
+def same_or_other(rng: random.Random) -> list[str]:
+    """Two versions, often one spelt two ways so that they compare equal."""
+    a = version(rng)
+    if rng.random() < 0.5:
+        return [a, version(rng)]
+    b = a + rng.choice([".0", ".0.0", ""]) if "+" not in a else a.upper()
+    return [a, b]
+
+
 FUNCTIONS = [
     Fn("pep440:version", params=["str"], gen=lambda r: ([version(r)], {}),
        base=(["1.2.3rc1.post2.dev3+abc"], {})),
@@ -84,4 +109,14 @@ FUNCTIONS = [
     Fn("pep440:specifier_set_filter", params=["str", "list"],
        gen=lambda r: ([specset(r), [version(r) for _ in range(r.randint(0, 5))]], {}),
        base=([">=1.0,<2", ["0.9", "1.1"]], {}), sweep=lambda ch: []),
+    Fn("pep440:specifier_eq", params=["str", "str|dict"],
+       gen=lambda r: ([spec(r), spec_operand(r)], {}), base=(["==1.0", "==1.0.0"], {})),
+    Fn("pep440:version_le", params=["str", "dict"],
+       gen=lambda r: ([version(r), version_operand(r)], {}),
+       base=(["1.0", {"Version": "1.0.0"}], {})),
+    Fn("pep440:version_ge", params=["str", "dict"],
+       gen=lambda r: ([version(r), version_operand(r)], {}),
+       base=(["1.0", {"Version": "1.0.0"}], {})),
+    Fn("pep440:version_hash", params=["str", "str"], gen=lambda r: (same_or_other(r), {}),
+       base=(["1.0", "1.0.0"], {})),
 ]
