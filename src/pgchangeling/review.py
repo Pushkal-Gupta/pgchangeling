@@ -11,9 +11,14 @@ changes, and for each survivor it:
 
 1. applies the mutant to a copy of the tree and builds it (a build failure: *unviable*);
 2. **probes** it through the port's public answer with generated inputs: calls made by
-   changing one argument of a recorded call (ints and floats moved and flipped, text
-   emptied, doubled, padded and given non-ASCII digits, lists and dicts emptied and
-   reordered), sent as the replay sends them, and answered by the unchanged port and the
+   changing one or two places of a recorded call, its state included, or of a base call
+   for each public function a fresh-input spec lists (recorded or not). The values come
+   from the shared probe library (wide characters at each position of a text, regular
+   expression syntax and character classes, boundary numbers) and from near the old value
+   (ints and floats moved and flipped, text emptied, doubled and padded, lists and dicts
+   emptied and reordered, an element added to a list); two places change together where a
+   pattern and the text it reads, or a wide character and a flag beside it, decide the
+   answer. Each is sent as the replay sends it and answered by the unchanged port and the
    mutant; any answer that differs is a call the tapes lack: *killed by probe*;
 3. sends recorded calls again in spellings the replay never uses (compact separators, raw
    UTF-8, keys in another order); a difference there is *out of reach*: reachable through
@@ -41,7 +46,7 @@ import tempfile
 import threading
 import tomllib
 from collections import Counter
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from concurrent.futures import ProcessPoolExecutor
 from contextlib import suppress
 from dataclasses import dataclass, field
@@ -49,7 +54,9 @@ from pathlib import Path
 from typing import Any
 
 from . import Adapter, Call, _judge, load_tape
+from .fresh import Fn
 from .mutate import LANGS, Mutant, Plan, _copy_tree, _shell, apply, find_mutants
+from .probes import default_value, positional, probes_for, regex_probes
 
 TOOL = (__package__ or "changeling").rsplit(".", 1)[-1]
 VERDICTS = ("killed by probe", "out of reach", "killed by tests", "equivalent",
@@ -226,34 +233,224 @@ def _put(v: Any, path: tuple[Any, ...], new: Any) -> Any:
     return {**v, head: _put(v[head], rest, new)}
 
 
-def generate(calls: Sequence[Call], n: int, seed: int = 0) -> list[Call]:
-    """`n` new calls, each a recorded call with one argument changed, spread over the
-    functions round robin. The same calls and seed always give the same list."""
-    if n <= 0 or not calls:
+# Two changes at once: a pattern in one text place and a text it might wrongly match in
+# another (a class in a word the state holds, and the word the call asks about).
+PAIR_PATTERNS = ("[\\d]", "[\\s]", "[\\w]", "[^\\d]", "[\\D]", "\\d", ".")
+PAIR_TEXTS = ("i", "I", "\u0130", "\u0131", "1", " ", "_", "\u0661")
+
+# A slot is a place a probe may change: ("value", path) replaces the value there, and
+# ("append", path) adds an element to the list there.
+Slot = tuple[str, tuple[Any, ...]]
+
+
+def _slots(body: Any, depth: int = 0, path: tuple[Any, ...] = ()) -> list[Slot]:
+    """The places in a call body (args, kwargs and state) a probe may change: each value to
+    three levels deep (a list's arguments each, a nested list's first element), and the end
+    of each nested list."""
+    out: list[Slot] = [("value", path)] if len(path) >= 2 else []
+    if depth < 4 and isinstance(body, list):
+        if len(path) >= 2:
+            out.append(("append", path))
+        for i, x in enumerate(body if len(path) < 2 else body[:1]):
+            out += _slots(x, depth + 1, (*path, i))
+    elif depth < 4 and isinstance(body, dict):
+        for k in list(body)[:8]:
+            out += _slots(body[k], depth + 1, (*path, k))
+    return out
+
+
+def _library(v: Any) -> list[Any]:
+    """Values from the shared probe library for a place that now holds `v`."""
+    if isinstance(v, bool):
+        return [None]
+    if isinstance(v, int):
+        return [p.value for p in probes_for("int")]
+    if isinstance(v, float):
+        return [p.value for p in probes_for("float")]
+    if isinstance(v, str):
+        lib = [p.value for p in probes_for("str") if len(p.value) <= 64]
+        return ([p.value for p in positional(v)] + [p.value for p in regex_probes()]
+                + list(PAIR_TEXTS) + lib)
+    return []
+
+
+def _additions(items: list[Any]) -> list[Any]:
+    """Elements to add to a list that holds `items`."""
+    if not items or all(isinstance(x, str) for x in items):
+        return [p.value for p in regex_probes()] + list(PAIR_TEXTS) + ["", " "]
+    return _variants(items[0]) + _library(items[0])[:40]
+
+
+def _textual(body: Any, slot: Slot) -> bool:
+    old = _get(body, slot[1])
+    if slot[0] == "append":
+        return isinstance(old, list) and all(isinstance(x, str) for x in old)
+    return isinstance(old, str)
+
+
+def _scalar(body: Any, slot: Slot) -> bool:
+    old = _get(body, slot[1])
+    return slot[0] == "value" and (old is None or isinstance(old, (bool, int, float)))
+
+
+def _change(body: Any, slot: Slot, new: Any) -> Any:
+    kind, path = slot
+    if kind == "append":
+        return _put(body, path, [*_get(body, path), new])
+    return _put(body, path, new)
+
+
+def _values(body: Any, slot: Slot) -> list[Any]:
+    old = _get(body, slot[1])
+    if slot[0] == "append":
+        return _additions(old)
+    seen = {_spelled(old)}
+    out = []
+    for v in _variants(old) + _library(old):
+        key = _spelled(v)
+        if key not in seen:
+            seen.add(key)
+            out.append(v)
+    return out
+
+
+def _related(a: Slot, b: Slot) -> bool:
+    """Whether two slots overlap: one inside the other, or both inside one list."""
+    pa, pb = a[1], b[1]
+    if pa[:len(pb)] == pb or pb[:len(pa)] == pa:
+        return True
+    return len(pa) > 2 and len(pb) > 2 and pa[:-1] == pb[:-1] and isinstance(pa[-1], int)
+
+
+def _singles(body: Any, sl: Slot) -> Iterator[Any]:
+    for v in _values(body, sl):
+        yield _change(body, sl, v)
+
+
+def _pattern_pairs(body: Any, a: Slot, b: Slot, ends: Sequence[str]) -> Iterator[Any]:
+    """A pattern in slot `a` and a text it might match in slot `b`, each alone and followed
+    by a common ending of the text `b` holds (so a pattern that must match a whole word's
+    end, "[\\d]s" against "is", is reached)."""
+    old = _get(body, b[1])
+    tails = list(dict.fromkeys(["", old[-1:] if isinstance(old, str) else "", *ends]))
+    for pat in PAIR_PATTERNS:
+        for word in PAIR_TEXTS:
+            for tail in tails:
+                yield _change(_change(body, a, pat + tail), b, word + tail)
+
+
+def _wide_pairs(body: Any, a: Slot, b: Slot) -> Iterator[Any]:
+    """A wide character in the text at `a`, with the scalar at `b` changed too."""
+    for wide in positional(_get(body, a[1])):
+        for other in _variants(_get(body, b[1]))[:3]:
+            yield _change(_change(body, a, wide.value), b, other)
+
+
+def _candidates(body: dict[str, Any], ends: Mapping[tuple[Any, ...], Sequence[str]]
+                ) -> Iterator[dict[str, Any]]:
+    """New bodies from one recorded body, taken in turn from one stream per place (its
+    values, first to last) and one per pair of places (a pattern and a text in two text
+    places; a wide character in a text place and a scalar beside it changed), so every
+    place and pair gets its first values before any gets more. `ends` gives, per place,
+    the endings common in the texts the tapes put there."""
+    slots = _slots(body)
+    text = [sl for sl in slots if _textual(body, sl)]
+    streams: list[Iterator[Any]] = []
+    for sl in slots:
+        streams.append(_singles(body, sl))
+    for a in text:
+        for b in text:
+            if a != b and not _related(a, b):
+                streams.append(_pattern_pairs(body, a, b, ends.get(b[1], ())))
+    for a in (sl for sl in text if sl[0] == "value"):
+        for b in (sl for sl in slots if _scalar(body, sl) and not _related(a, sl)):
+            streams.append(_wide_pairs(body, a, b))
+    return _round_robin(streams)
+
+
+def _ends(calls: Sequence[Call], most: int = 2) -> dict[tuple[Any, ...], list[str]]:
+    """Per text argument of a function's recorded calls, its commonest last characters."""
+    seen: dict[tuple[Any, ...], Counter[str]] = {}
+    for c in calls:
+        for i, a in enumerate(c.args):
+            if isinstance(a, str) and a:
+                seen.setdefault(("args", i), Counter())[a[-1]] += 1
+        for k, v in c.kwargs.items():
+            if isinstance(v, str) and v:
+                seen.setdefault(("kwargs", k), Counter())[v[-1]] += 1
+    return {path: [ch for ch, _ in n.most_common(most)] for path, n in seen.items()}
+
+
+def _bases(calls: Sequence[Call], rng: random.Random, most: int = 3) -> list[Call]:
+    """Up to `most` recorded calls of one function: one of each of its commonest shapes
+    (argument count and types, keyword names, whether it carries state), then others of
+    those shapes until there are `most`."""
+    shapes: dict[Any, list[Call]] = {}
+    for c in calls:
+        key = (tuple(type(a).__name__ for a in c.args), tuple(sorted(c.kwargs)),
+               tuple(sorted(c.state or {})))
+        shapes.setdefault(key, []).append(c)
+    groups = [rng.sample(g, min(len(g), most))
+              for g in sorted(shapes.values(), key=len, reverse=True)[:most]]
+    out = [g[0] for g in groups]
+    for g in groups:
+        out += g[1:most - len(out) + 1] if len(out) < most else []
+    return out[:most]
+
+
+def _spec_base(fn: Fn, rng: random.Random) -> Call:
+    if fn.base is not None:
+        args, kwargs = list(fn.base[0]), dict(fn.base[1])
+    elif fn.gen is not None:
+        a, k = fn.gen(rng)
+        args, kwargs = list(a), dict(k)
+    else:
+        args, kwargs = [default_value(d) for d in fn.params], {}
+    return Call(fn=fn.target, args=args, kwargs=kwargs)
+
+
+def _from_base(base: Call, ends: Mapping[tuple[Any, ...], Sequence[str]]) -> Iterator[Call]:
+    body: dict[str, Any] = {"args": base.args, "kwargs": base.kwargs}
+    if base.state is not None:
+        body["state"] = base.state
+    for new in _candidates(body, ends):
+        yield Call(fn=base.fn, args=new["args"], kwargs=new["kwargs"],
+                   state=new.get("state", base.state))
+
+
+def _round_robin(its: list[Iterator[Any]]) -> Iterator[Any]:
+    live = list(its)
+    while live:
+        for it in list(live):
+            nxt = next(it, None)
+            if nxt is None:
+                live.remove(it)
+            else:
+                yield nxt
+
+
+def generate(calls: Sequence[Call], n: int, seed: int = 0,
+             functions: Sequence[Fn] = ()) -> list[Call]:
+    """`n` new calls, spread over the functions round robin: the recorded functions and
+    each public function in `functions` (a fresh-input spec's), recorded or not. Each is a
+    call (recorded, or the spec's base call) with one or two places changed, the state's
+    included, to values from the shared probe library (`probes.py`: wide characters at each
+    position, regular expression syntax, boundary numbers) and near the old value. The
+    same calls, functions and seed always give the same list."""
+    if n <= 0 or not (calls or functions):
         return []
     rng = random.Random(seed)
     by_fn: dict[str, list[Call]] = {}
     for c in calls:
         by_fn.setdefault(c.fn, []).append(c)
-    fns = sorted(by_fn)
+    bases: dict[str, list[Call]] = {fn: _bases(cs, rng) for fn, cs in sorted(by_fn.items())}
+    for f in functions:
+        bases.setdefault(f.target, []).append(_spec_base(f, rng))
+    per_fn = [_round_robin([_from_base(b, _ends(by_fn.get(fn, []))) for b in bs])
+              for fn, bs in sorted(bases.items())]
     seen: set[str] = set()
     out: list[Call] = []
-    attempts = 0
-    while len(out) < n and attempts < n * 20:
-        fn = fns[attempts % len(fns)]
-        attempts += 1
-        base = rng.choice(by_fn[fn])
-        body = {"args": base.args, "kwargs": base.kwargs}
-        places = [p for p in _paths(body) if len(p) >= 2]
-        if not places:
-            continue
-        place = rng.choice(places)
-        old = _get(body, place)
-        options = [o for o in _variants(old) if _spelled(o) != _spelled(old)]
-        if not options:
-            continue
-        new = _put(body, place, rng.choice(options))
-        call = Call(fn=fn, args=new["args"], kwargs=new["kwargs"], state=base.state)
+    for call in _round_robin(per_fn):
         try:
             key = json.dumps(call.model_dump(include={"fn", "args", "kwargs", "state"}),
                              allow_nan=False, sort_keys=True)
@@ -263,6 +460,8 @@ def generate(calls: Sequence[Call], n: int, seed: int = 0) -> list[Call]:
             continue
         seen.add(key)
         out.append(call)
+        if len(out) >= n:
+            break
     return out
 
 
@@ -296,10 +495,12 @@ class Probe:
     line: str  # the request, without the newline
 
 
-def probes(calls: Sequence[Call], n: int, seed: int = 0) -> list[Probe]:
-    """Generated calls spelled as the replay spells them, then up to `n` recorded calls in
-    each spelling the replay never uses."""
-    out = [Probe("generated", ENCODINGS["replay"](_request(c))) for c in generate(calls, n, seed)]
+def probes(calls: Sequence[Call], n: int, seed: int = 0, *, generated: int | None = None,
+           functions: Sequence[Fn] = ()) -> list[Probe]:
+    """`generated` calls (default `n`) spelled as the replay spells them, then up to `n`
+    recorded calls in each spelling the replay never uses."""
+    made = generate(calls, n if generated is None else generated, seed, functions)
+    out = [Probe("generated", ENCODINGS["replay"](_request(c))) for c in made]
     sample = list(calls)
     random.Random(seed + 1).shuffle(sample)
     sample = sample[:n]
@@ -459,7 +660,9 @@ def first_difference(argv: Sequence[str], cwd: Path, probe_list: Sequence[Probe]
 class ReviewPlan:
     plan: Plan  # root, files (the mutated source), build, replay, tapes, timeout, link, ignore
     tests: list[str] = field(default_factory=list)  # the port's own tests, shell commands
-    probes: int = 300
+    probes: int = 300  # recorded calls sent in each spelling the replay never uses
+    generated: int = 5000  # generated calls (see `generate`)
+    functions: list[Fn] = field(default_factory=list)  # public functions, from a fresh spec
     seed: int = 0
     test_timeout_s: float = 900.0
     recheck: bool = True  # replay the tapes on a survivor that matches more than one mutant
@@ -591,7 +794,8 @@ def review(rp: ReviewPlan, survivors: Sequence[Sequence[Any]], *, jobs: int = 1,
     calls: list[Call] = []
     for p in rp.plan.tapes:
         calls += load_tape(p if p.is_absolute() else rp.plan.root / p)
-    probe_list = probes(calls, rp.probes, rp.seed)
+    probe_list = probes(calls, rp.probes, rp.seed, generated=rp.generated,
+                        functions=rp.functions)
     verdicts: list[Verdict] = []
     with tempfile.TemporaryDirectory(prefix="changeling-review-") as tmp:
         work = Path(tmp) / "base"

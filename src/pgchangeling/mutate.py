@@ -21,6 +21,7 @@ JavaScript) keeps comments and string literals out of it.
 
 from __future__ import annotations
 
+import hashlib
 import os
 import random
 import re
@@ -35,6 +36,8 @@ from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
+
+TOOL = (__package__ or "changeling").rsplit(".", 1)[-1]
 
 # --- lexing ---------------------------------------------------------------------------------
 
@@ -314,7 +317,7 @@ def apply(src: str, m: Mutant) -> str:
 @dataclass
 class Outcome:
     mutant: Mutant
-    status: str  # killed | survived | unviable | timeout
+    status: str  # killed | survived | unviable | timeout | equivalent
     killed_by: list[str] = field(default_factory=list)  # tapes with a call that noticed
     calls_failed: dict[str, int] = field(default_factory=dict)
     seconds: float = 0.0
@@ -332,6 +335,26 @@ class Plan:
     build_timeout_s: float = 300.0
     link: list[str] = field(default_factory=list)
     ignore: list[str] = field(default_factory=lambda: [".git"])
+    # A file the build writes (relative to the tree). A mutant whose build gives the same
+    # bytes as the unchanged port's cannot behave differently: it is equivalent, it is not
+    # replayed, and it is left out of the score (Trivial Compiler Equivalence).
+    artifact: str | None = None
+
+
+def _read(path: Path) -> str:
+    """The file's text with its line endings as they are (Path.read_text has no newline
+    argument before Python 3.13)."""
+    with open(path, encoding="utf-8", newline="") as f:
+        return f.read()
+
+
+def _digest(plan: Plan, work: Path) -> str | None:
+    if not plan.artifact:
+        return None
+    path = work / plan.artifact
+    if not path.is_file():
+        return None
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def _shell(cmd: str, cwd: Path, timeout_s: float) -> tuple[bool, str]:
@@ -391,20 +414,24 @@ def _replay_all(plan: Plan, tapes: _Tapes, cwd: Path) -> tuple[list[list[bool]],
     return out, timed_out
 
 
-def _judge_mutant(plan: Plan, tapes: _Tapes, work: Path, m: Mutant) -> Outcome:
+def _judge_mutant(plan: Plan, tapes: _Tapes, work: Path, m: Mutant,
+                  unchanged: str | None = None) -> Outcome:
     t0 = time.monotonic()
     path = work / m.file
-    original = path.read_text(encoding="utf-8")
+    original = _read(path)
     try:
-        path.write_text(apply(original, m), encoding="utf-8")
+        path.write_text(apply(original, m), encoding="utf-8", newline="")
         if plan.build:
             ok, tail = _shell(plan.build, work, plan.build_timeout_s)
             if not ok:
                 return Outcome(m, "unviable", seconds=time.monotonic() - t0,
                                detail=tail.strip().splitlines()[-1] if tail.strip() else "")
+            if unchanged is not None and _digest(plan, work) == unchanged:
+                return Outcome(m, "equivalent", seconds=time.monotonic() - t0,
+                               detail="identical build output")
         oks, timed_out = _replay_all(plan, tapes, work)
     finally:
-        path.write_text(original, encoding="utf-8")
+        path.write_text(original, encoding="utf-8", newline="")
     failed: dict[str, int] = {}
     for p, base, now in zip(tapes.paths, tapes.baseline, oks, strict=True):
         n = sum(1 for b, x in zip(base, now, strict=True) if b and not x)
@@ -422,7 +449,7 @@ def discover(plan: Plan) -> list[Mutant]:
         lang = LANGS.get(Path(rel).suffix)
         if lang is None:
             raise ValueError(f"{rel}: no lexer for {Path(rel).suffix!r} files")
-        src = (plan.root / rel).read_text(encoding="utf-8")
+        src = _read(plan.root / rel)
         out.extend(find_mutants(src, lang, rel))
     return out
 
@@ -439,18 +466,22 @@ def choose(mutants: Sequence[Mutant], sample: int | None, seed: int) -> list[Mut
 _WORKER: dict[str, Any] = {}
 
 
-def _start_worker(plan: Plan, tmp: str, baseline: list[list[bool]]) -> None:
+def _start_worker(plan: Plan, tmp: str, baseline: list[list[bool]], compare: bool) -> None:
     work = Path(tmp) / f"p{os.getpid()}"
     _copy_tree(plan, work)
     if plan.build:
         _shell(plan.build, work, plan.build_timeout_s)
     tapes = _Tapes(plan.root, plan.tapes)
     tapes.baseline = baseline
-    _WORKER.update(plan=plan, tapes=tapes, work=work)
+    # Each worker compares with its own build of the unchanged tree, so a path the build
+    # writes into its output cannot make every mutant look different.
+    _WORKER.update(plan=plan, tapes=tapes, work=work,
+                   unchanged=_digest(plan, work) if compare else None)
 
 
 def _in_worker(m: Mutant) -> Outcome:
-    return _judge_mutant(_WORKER["plan"], _WORKER["tapes"], _WORKER["work"], m)
+    return _judge_mutant(_WORKER["plan"], _WORKER["tapes"], _WORKER["work"], m,
+                         _WORKER["unchanged"])
 
 
 def run(plan: Plan, *, sample: int | None = None, seed: int = 0, jobs: int = 1,
@@ -465,46 +496,69 @@ def run(plan: Plan, *, sample: int | None = None, seed: int = 0, jobs: int = 1,
     tapes = _Tapes(plan.root, plan.tapes)
     jobs = max(1, min(jobs, len(chosen) or 1))
     outcomes: list[Outcome] = []
-    with tempfile.TemporaryDirectory(prefix="pgchangeling-mutate-") as tmp:
+    with tempfile.TemporaryDirectory(prefix=f"{TOOL}-mutate-") as tmp:
         work = Path(tmp) / "base"
         _copy_tree(plan, work)
         if plan.build:
             ok, tail = _shell(plan.build, work, plan.build_timeout_s)
             if not ok:
                 raise RuntimeError(f"the unchanged port does not build:\n{tail}")
+        unchanged, equivalence = _reproducible(plan, work)
         baseline, timed_out = _replay_all(plan, tapes, work)
         if timed_out:
             raise RuntimeError("the unchanged port timed out on a tape")
         tapes.baseline = baseline
         if jobs == 1:
-            results: Iterable[Outcome] = (_judge_mutant(plan, tapes, work, m) for m in chosen)
+            results: Iterable[Outcome] = (_judge_mutant(plan, tapes, work, m, unchanged)
+                                          for m in chosen)
             for o in results:
                 outcomes.append(o)
                 if progress:
                     progress(o)
         else:
             with ProcessPoolExecutor(max_workers=jobs, initializer=_start_worker,
-                                     initargs=(plan, tmp, baseline)) as pool:
+                                     initargs=(plan, tmp, baseline,
+                                               unchanged is not None)) as pool:
                 for o in pool.map(_in_worker, chosen):
                     outcomes.append(o)
                     if progress:
                         progress(o)
-    return report(plan, every, outcomes, baseline, sample=sample, seed=seed)
+    rep = report(plan, every, outcomes, baseline, sample=sample, seed=seed)
+    rep["mutation"]["equivalence"] = equivalence
+    return rep
+
+
+def _reproducible(plan: Plan, work: Path) -> tuple[str | None, str]:
+    """The unchanged build's digest, and how equivalence is judged: only when the unchanged
+    port, built twice, gives the same bytes; otherwise off, and the report says why."""
+    if not (plan.artifact and plan.build):
+        return None, "off"
+    first = _digest(plan, work)
+    if first is None:
+        return None, f"off: the build wrote no {plan.artifact}"
+    ok, tail = _shell(plan.build, work, plan.build_timeout_s)
+    if not ok:
+        raise RuntimeError(f"the unchanged port does not build twice:\n{tail}")
+    if _digest(plan, work) != first:
+        return None, ("off: the unchanged port built twice gave different "
+                      f"{plan.artifact} bytes")
+    return first, "by identical build output"
 
 
 def report(plan: Plan, every: Sequence[Mutant], outcomes: Sequence[Outcome],
            baseline: Sequence[Sequence[bool]], *, sample: int | None,
            seed: int) -> dict[str, Any]:
     count = {s: sum(1 for o in outcomes if o.status == s)
-             for s in ("killed", "survived", "unviable", "timeout")}
+             for s in ("killed", "survived", "unviable", "timeout", "equivalent")}
     by_tape = {p.as_posix(): sum(1 for o in outcomes if p.as_posix() in o.killed_by)
                for p in plan.tapes}
     summary: dict[str, Any] = {
-        "tool": "pgchangeling mutate",
+        "tool": f"{TOOL} mutate",
         "driven_by": "tape replay only",
         "mutants": len(outcomes),
         **count,
         "score": _score(count),
+        "equivalence": "off",
         "by_tape": by_tape,
         "operators": sorted({m.operator for m in every}),
         "survivors": [{"where": f"{o.mutant.file}:{o.mutant.line}", "change": o.mutant.change,
@@ -528,7 +582,8 @@ def report(plan: Plan, every: Sequence[Mutant], outcomes: Sequence[Outcome],
 
 
 def _score(count: dict[str, int]) -> float | None:
-    """Killed over the mutants that built and finished (timeouts count as neither)."""
+    """Killed over the mutants that built and finished (timeouts and mutants equivalent by
+    build output count as neither)."""
     judged = count["killed"] + count["survived"]
     return round(count["killed"] / judged, 4) if judged else None
 

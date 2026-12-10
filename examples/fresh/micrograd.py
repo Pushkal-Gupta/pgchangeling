@@ -18,6 +18,11 @@ from pgchangeling.fresh import Fn
 
 sys.path.insert(0, os.environ["MICROGRAD_WRAPPERS"])
 
+# The port's tapes were recorded by its fuzz/record.py, which calls each wrapper from its
+# main(): one frame below a script's top level. Near the recursion limit that frame decides
+# the answer, so the fresh stage records at the same depth.
+CALLER_FRAMES = 1
+
 BIN = ["add", "sub", "mul", "div"]
 CONST = ["add_c", "radd_c", "sub_c", "rsub_c", "mul_c", "rmul_c", "div_c", "rdiv_c"]
 UN = ["neg", "tanh", "relu", "exp"]

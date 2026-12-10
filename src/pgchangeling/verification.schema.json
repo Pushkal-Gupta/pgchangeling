@@ -69,6 +69,8 @@
         "survived": {"type": "integer"},
         "unviable": {"type": "integer"},
         "timeout": {"type": "integer"},
+        "equivalent": {"type": "integer"},
+        "equivalence": {"type": "string"},
         "score": {"type": ["number", "null"]},
         "by_tape": {"type": "object", "additionalProperties": {"type": "integer"}},
         "sampled": {

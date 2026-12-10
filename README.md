@@ -251,14 +251,22 @@ pgchangeling fresh spec.py --out fresh.json -- ./adapter
 - **The probe library** (`pgchangeling.probes`) runs on every parameter of every port:
   strings of 4,300 and 4,301 digits (signed, padded, with `_`, in other scripts), big ints,
   floats at their limits and signed zero, every Unicode decimal digit and every character
-  Python counts as space, case edge cases, control characters, dicts whose key order a
-  JavaScript object would change, lists nested past the recursion limit, empty and
-  negative values and a value of every type the parameter does not take.
+  Python counts as space, case edge cases, control characters, a character of each UTF-8
+  length at each position of a text, regular expression syntax and character classes
+  (`[\d]`, `[\n]`, `[\q]`), dicts whose key order a JavaScript object would change,
+  lists nested past the recursion limit, empty and negative values and a value of every
+  type the parameter does not take.
 - **A code point sweep** of every text parameter, one code point per call: planes 0 to 3
   and 14 by default (`--sweep full` for all), where every character assigned so far lives.
-- **Recorded in this Python**, the reference, with the recorder's rules. Each call starts
-  at the same shallow stack depth, in a thread with a large stack, so a recursion limit is
-  met as a user's call meets it. Run `fresh` under the Python the port's README names.
+- **Recorded in this Python**, the reference, through the recorder's own wrapper and at
+  the depth the port's tapes were recorded at, so a recursion limit is met where the tapes
+  met it. Every tape is recorded through the recorder, whose wrapper is one frame under the
+  call (a recursive target calls itself through it too). `fresh` installs the same wrapper
+  and records each call as if it came from a script's top level; a spec whose tapes were
+  recorded from a function the script calls, such as a `main()`, says so with
+  `CALLER_FRAMES = 1`. Each call runs in a thread with a large stack, with the recursion
+  limit moved by exactly the frames the stage itself adds. Run `fresh` under the Python the
+  port's README names.
 - **Every disagreement** is grouped by function, input class (`random`, `probe:<name>`,
   `sweep`) and kind, and gets a minimal reproducer: the input is shrunk while it still
   disagrees the same way. The call is then recorded again in `--layouts` fresh processes
@@ -314,10 +322,16 @@ The review sees each survivor's place and change (from the manifest, and from
 `[[survivor]]` tables in `--spec`), never the reason written for it. For each one it
 builds the mutant on a copy of the tree, then:
 
-1. **probes** it with generated calls (one argument of a recorded call changed: numbers
-   moved and flipped, text emptied, doubled, padded and given non-ASCII digits, lists and
-   dicts emptied and reordered), answered by the unchanged port and the mutant. A
-   difference is a call the tapes lack: *killed by probe*.
+1. **probes** it with generated calls (`--generated`, 5,000 by default), answered by the
+   unchanged port and the mutant. Each is a recorded call with one or two places changed,
+   the call's state included: values from the probe library (a character of two, three and
+   four bytes in UTF-8 at each position of a text, regular expression syntax and character
+   classes, boundary numbers), values near the old one (numbers moved and flipped, text
+   emptied, doubled and padded, lists and dicts emptied and reordered, an element added to
+   a list), and two places changed together where a pattern and a text, or a wide character
+   and a flag beside it, decide the answer. `--functions spec.py` (a fresh-input spec) adds
+   a base call for each public function it lists, so a function no tape calls is probed
+   too. A difference is a call the tapes lack: *killed by probe*.
 2. sends recorded calls in spellings the replay never uses: compact separators, raw
    UTF-8, keys in another order. A difference there is *out of reach*: the port can be
    told apart, but not by a replay.

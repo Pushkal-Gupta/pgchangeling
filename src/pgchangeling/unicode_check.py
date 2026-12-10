@@ -74,7 +74,8 @@ def run_unicode_check(spec: Spec, adapter: Adapter, *, sweep: str = "default",
 
     def flush(batch: list[Item]) -> None:
         nonlocal calls, unassigned
-        recorded = record([(it.target, it.args, it.kwargs) for it in batch])
+        recorded = record([(it.target, it.args, it.kwargs) for it in batch],
+                          caller_frames=spec.caller_frames)
         kept = [(it, c) for it, c in zip(batch, recorded, strict=True) if c is not None]
         results = replay([c for _, c in kept], adapter, exact=exact, window=window)
         for (it, _), r in zip(kept, results, strict=True):

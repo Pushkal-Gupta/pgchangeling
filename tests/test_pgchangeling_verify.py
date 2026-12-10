@@ -415,6 +415,48 @@ def test_cli_manifest_wants_a_role_for_an_unnamed_tape(tmp_path: Path) -> None:
     assert "verified" not in doc  # nothing was replayed
 
 
+# ---- equivalent mutants by identical build output (Trivial Compiler Equivalence) -----------
+
+DEAD = "\n# dead\ndef unused(a, b):\n    return a * b + 1\n"
+# The build keeps only the code above "# dead", as a compiler drops code nothing reaches.
+STRIP = ("import pathlib; s = pathlib.Path('port.py').read_text(); "
+         "pathlib.Path('out.bin').write_text(s.split('# dead')[0])")
+
+
+def test_a_mutant_with_the_same_build_output_is_equivalent_and_not_scored(
+        tmp_path: Path) -> None:
+    root = _port(tmp_path)
+    (root / "port.py").write_text(PORT + DEAD)
+    plan = _plan(root, artifact="out.bin")
+    plan.build = f'{sys.executable} -c "{STRIP}"'
+    for jobs in (1, 2):
+        rep = mu.run(plan, jobs=jobs)
+        m = rep["mutation"]
+        dead = [x for x in rep["mutants"] if x["line"] > PORT.count("\n")]
+        assert dead and all(x["status"] == "equivalent" for x in dead)
+        assert all(x["detail"] == "identical build output" for x in dead)
+        live = [x for x in rep["mutants"] if x["line"] <= PORT.count("\n")]
+        assert all(x["status"] != "equivalent" for x in live)
+        assert m["equivalent"] == len(dead)
+        assert m["equivalence"] == "by identical build output"
+        assert m["score"] == round(m["killed"] / (m["killed"] + m["survived"]), 4)
+
+
+def test_an_unreproducible_build_turns_equivalence_off_and_says_so(tmp_path: Path) -> None:
+    root = _port(tmp_path)
+    plan = _plan(root, artifact="out.bin")
+    plan.build = (f"{sys.executable} -c \"import pathlib, time; "
+                  f"pathlib.Path('out.bin').write_text(str(time.time_ns()))\"")
+    m = mu.run(plan)["mutation"]
+    assert m["equivalent"] == 0
+    assert m["equivalence"].startswith("off: the unchanged port built twice gave different")
+
+
+def test_without_an_artifact_nothing_is_called_equivalent(tmp_path: Path) -> None:
+    m = mu.run(_plan(_port(tmp_path)))["mutation"]
+    assert m["equivalent"] == 0 and m["equivalence"] == "off"
+
+
 def test_cli_manifest_write_keeps_coverage_of_two_tapes_with_one_role(tmp_path: Path) -> None:
     # Two tapes with the role "edge" each have a coverage report; keyed by role, the second
     # replaced the first (found on the semver port, 9 December 2026). Keyed by file, both stay.
@@ -437,6 +479,21 @@ def test_cli_manifest_write_keeps_coverage_of_two_tapes_with_one_role(tmp_path: 
         "coverage"]["by_tape"]
     assert set(by_tape) == {"shadow/suite.jsonl", "shadow/edge.jsonl", "shadow/kill.jsonl"}
     assert by_tape["shadow/kill.jsonl"]["lines"] == [4, 10]
+
+
+def test_merge_mutation_keeps_a_person_s_notes_beside_the_new_run() -> None:
+    # A reviewed score and its rule are a person's notes; a new run's numbers replace the
+    # old numbers but must not drop the notes (two ports lost them on 9 December 2026).
+    old = {"mutants": 9, "score": 0.5, "reviewed_score": 1.0,
+           "reviewed_score_rule": "(killed + timeouts) / (viable - equivalent)",
+           "survivors": [{"where": "a.go:3", "change": "'<' -> '<='", "why": "equivalent"}]}
+    new = {"mutants": 10, "score": 0.9,
+           "survivors": [{"where": "a.go:3", "change": "'<' -> '<='"}]}
+    out = mf.merge_mutation(new, old)
+    assert out["mutants"] == 10 and out["score"] == 0.9
+    assert out["reviewed_score"] == 1.0
+    assert out["reviewed_score_rule"].startswith("(killed")
+    assert out["survivors"][0]["why"] == "equivalent"
 
 
 def test_mutate_survivors_carry_the_column_that_tells_twins_apart(tmp_path: Path) -> None:

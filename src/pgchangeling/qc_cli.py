@@ -15,6 +15,7 @@ from . import manifest as mf
 from . import readme_check as rc
 from . import release as rl
 from . import review as rv
+from .fresh import load_spec
 from .mutate import Plan
 
 
@@ -62,8 +63,13 @@ def register(app: typer.Typer) -> None:
                                                     "'where=change' (repeatable)"),
         sample: int | None = typer.Option(None, help="Review this many survivors, picked "
                                                      "with --seed"),
-        probes: int = typer.Option(300, help="Generated calls, and recorded calls per "
-                                             "other spelling"),
+        probes: int = typer.Option(300, help="Recorded calls sent in each spelling the "
+                                             "replay never uses"),
+        generated: int = typer.Option(5000, help="Generated calls: recorded calls with one or "
+                                                 "two places changed to probe-library values"),
+        functions: Path | None = typer.Option(None, help="A fresh-input spec: each public "
+                                                         "function it lists is probed too, "
+                                                         "recorded or not"),
         seed: int = typer.Option(0, help="Seed for the probes and --sample"),
         timeout: float = typer.Option(10.0, help="Seconds to wait for each answer"),
         build_timeout: float = typer.Option(600.0, help="Seconds a build may take"),
@@ -96,8 +102,9 @@ def register(app: typer.Typer) -> None:
         plan = Plan(root=root, files=files, build=build, replay=list(command),
                     tapes=_tapes(root, tape), timeout_s=timeout,
                     build_timeout_s=build_timeout, link=list(link), ignore=list(ignore))
-        rp = rv.ReviewPlan(plan=plan, tests=list(test), probes=probes, seed=seed,
-                           test_timeout_s=test_timeout)
+        fns = load_spec(functions).functions if functions else []
+        rp = rv.ReviewPlan(plan=plan, tests=list(test), probes=probes, generated=generated,
+                           functions=fns, seed=seed, test_timeout_s=test_timeout)
         done = [0]
 
         def progress(v: rv.Verdict) -> None:

@@ -78,6 +78,11 @@ def register(app: typer.Typer) -> None:
                                                 "of copying it, e.g. node_modules"),
         ignore: list[str] = typer.Option([".git"], help="File or directory name never "
                                                         "copied (repeatable)"),
+        artifact: str | None = typer.Option(None, help="A file the build writes, relative to "
+                                                        "--root: a mutant whose build gives "
+                                                        "the same bytes is equivalent and not "
+                                                        "scored (needs --build; checked by "
+                                                        "building the unchanged port twice)"),
         out: Path | None = typer.Option(None, help="Write the full report as JSON"),
         list_only: bool = typer.Option(False, "--list", help="Print the mutants and stop"),
     ) -> None:
@@ -91,7 +96,8 @@ def register(app: typer.Typer) -> None:
             raise typer.BadParameter(f"unknown operator(s): {', '.join(bad)}")
         plan = mu.Plan(root=root, files=files, build=build, replay=list(command),
                        tapes=_tapes(root, tape), timeout_s=timeout,
-                       build_timeout_s=build_timeout, link=list(link), ignore=list(ignore))
+                       build_timeout_s=build_timeout, link=list(link), ignore=list(ignore),
+                       artifact=artifact)
         if list_only:
             every = [m for m in mu.discover(plan) if m.operator in (operator or mu.OPERATORS)]
             for m in mu.choose(every, sample, seed):
@@ -113,8 +119,10 @@ def register(app: typer.Typer) -> None:
         m = rep["mutation"]
         score = "n/a" if m["score"] is None else f"{m['score'] * 100:.1f}%"
         typer.echo(f"{m['mutants']} mutant(s): {m['killed']} killed, {m['survived']} "
-                   f"survived, {m['unviable']} unviable, {m['timeout']} timed out; "
-                   f"score {score}")
+                   f"survived, {m['unviable']} unviable, {m['timeout']} timed out, "
+                   f"{m['equivalent']} equivalent; score {score}")
+        if m["equivalence"] != "off" or artifact:
+            typer.echo(f"  equivalence: {m['equivalence']}")
         if "sampled" in m:
             typer.echo(f"  sampled {m['sampled']['taken']} of {m['sampled']['from']} "
                        f"(seed {m['sampled']['seed']})")
@@ -170,7 +178,7 @@ def register(app: typer.Typer) -> None:
         mut = None
         if mutation:
             mut = json.loads(mutation.read_text(encoding="utf-8"))["mutation"]
-        slug = port or root.name.removeprefix("pgchangeling-")
+        slug = port or root.name.removeprefix("pgchangeling-").removeprefix("changeling-")
         try:
             doc = mf.write(root / file, port=slug, tapes=entries, coverage=covs or None,
                            mutation=mut)

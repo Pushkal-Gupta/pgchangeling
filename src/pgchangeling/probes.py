@@ -8,7 +8,9 @@ the library's grammar; these probes run on every port, whoever built it.
 Values are grouped by domain, the kind of value a parameter takes:
 
 - `int`, `float`, `bool`, `none`: the JSON scalars.
-- `str`: any text. Text parameters also get the code point sweep (`fresh.py`).
+- `str`: any text, with multi-byte and astral characters, regular expression syntax and
+  character classes (a library that builds a pattern from its input reads them). Text
+  parameters also get the code point sweep (`fresh.py`).
 - `numstr`: text a library reads as a number (`int(s)`, `float(s)`).
 - `list`, `dict`: containers.
 - `any`: all of the above.
@@ -122,7 +124,7 @@ def _str_probes() -> list[Probe]:
     out = [Probe("whitespace", s) for s in _spaces()]
     out += [Probe("whitespace", f"a{s}b") for s in _spaces()]
     out += [Probe("unicode-digits", z) for z in _decimal_zeros()]
-    case = ["\u0130", "\u0131", "\u00df", "\ufb03", "\u01c5", "\u03a3", "\u0391\u03a3",
+    case = ["i", "I", "\u0130", "\u0131", "\u00df", "\ufb03", "\u01c5", "\u03a3", "\u0391\u03a3",
             "\u017f", "\u212a", "\u1e9e", "\u2126", "e\u0301", "\u0345", "\u0149", "\u1f80",
             "Stra\u00dfe", "I\u0307", "\u0587"]
     out += [Probe("unicode-case", s) for s in case]
@@ -135,7 +137,37 @@ def _str_probes() -> list[Probe]:
     out += [Probe("non-bmp", s) for s in other]
     out += [Probe("empty-negative", s) for s in ("", " ", "-", "a", "A", "0")]
     out += [Probe("long", s) for s in ("a" * 10_000, "ab " * 3_000, "\u00e9" * 5_000)]
+    out += regex_probes()
+    out += positional("ab")
     return out
+
+
+# Text a library may turn into a regular expression: metacharacters, escapes and character
+# classes, with the class escapes Python reads inside a class and ones it refuses.
+REGEX = ("[\\d]", "[\\s]", "[\\w]", "[\\n]", "[\\t]", "[\\q]", "[\\D]", "[\\S]", "[\\W]",
+         "[^\\d]", "[\\d\\s]", "[\\da]", "[\\a]", "[\\f]", "[\\v]", "[\\b]", "[\\x41]",
+         "[\\u0041]", "[\\z]", "[a]", "[^a]", "[a-z]", "x[\\n]s", "x[\\d]s", ".", "^", "$",
+         "*", "+", "?", "(", ")", "[", "]", "{", "}", "|", "\\", "a.b", "a|b", "(a)", "a{2}",
+         "\\d", "\\w", "\\s", "\\b", "\\B", "\\A", "\\Z", "(?i)a", "(?:a)")
+
+
+def regex_probes() -> list[Probe]:
+    return [Probe("regex", v) for v in REGEX]
+
+
+# A character of each UTF-8 length (2, 3 and 4 bytes; a letter and an emoji outside the
+# BMP) and one whose lowercase is longer than itself.
+WIDE_CHARS = ("\u00e9", "\u20ac", "\U0001d400", "\U0001f600", "\u0130")
+
+
+def positional(s: str) -> list[Probe]:
+    """`s` with a multi-byte or astral character at each position: in place of its first
+    character, before it, in the middle, at the end, and alone."""
+    out: list[str] = []
+    mid = len(s) // 2
+    for ch in WIDE_CHARS:
+        out += [ch + s[1:], ch + s, s[:mid] + ch + s[mid:], s + ch, ch]
+    return [Probe("multi-byte", v) for v in dict.fromkeys(out)]
 
 
 def _list_probes() -> list[Probe]:

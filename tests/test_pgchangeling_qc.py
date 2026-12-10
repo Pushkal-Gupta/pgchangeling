@@ -101,14 +101,38 @@ def test_agreement_rules() -> None:
     assert rv.agreement("equivalent", "stale") == "stale"
 
 
-def test_generated_calls_change_one_argument_and_repeat_with_the_seed() -> None:
+def test_generated_calls_change_one_or_two_arguments_and_repeat_with_the_seed() -> None:
     calls = [Call(fn="m:add", args=[1, 2], result=3), Call(fn="m:x", args=["ab"], result=1)]
     one = rv.generate(calls, 20, seed=3)
     assert one == rv.generate(calls, 20, seed=3)
     assert len(one) == 20 and {c.fn for c in one} == {"m:add", "m:x"}
     for c in one:
         orig = next(x for x in calls if x.fn == c.fn)
-        assert sum(a != b for a, b in zip(c.args, orig.args, strict=True)) == 1
+        assert 1 <= sum(a != b for a, b in zip(c.args, orig.args, strict=True)) <= 2
+
+
+def test_generated_calls_draw_on_the_probe_library_and_combine_two_changes() -> None:
+    state = {"m:WORDS": ["sheep"]}
+    calls = [Call(fn="m:camel", args=["ab", True], result="Ab"),
+             Call(fn="m:singular", args=["cats"], result="cat", state=state)]
+    got = rv.generate(calls, 5000)
+    camel = [c.args for c in got if c.fn == "m:camel"]
+    # A four-byte character first, with the other argument changed too.
+    assert ["\U0001d400b", False] in camel
+    words = [(c.args, c.state) for c in got if c.fn == "m:singular"]
+    # A regex class added to a list the call's state holds, alone and with a new argument.
+    assert (["cats"], {"m:WORDS": ["sheep", "[\\n]"]}) in words
+    assert (["is"], {"m:WORDS": ["sheep", "[\\d]s"]}) in words
+
+
+def test_generated_calls_reach_public_functions_no_tape_calls() -> None:
+    from pgchangeling.fresh import Fn
+
+    calls = [Call(fn="m:add", args=[1, 2], result=3)]
+    got = rv.generate(calls, 200, functions=[Fn("m:shout", params=["str"])])
+    shout = [c for c in got if c.fn == "m:shout"]
+    assert shout and all(len(c.args) == 1 and isinstance(c.args[0], str) for c in shout)
+    assert {"\U0001d400", "[\\d]", "\u0130"} <= {c.args[0] for c in shout}
 
 
 def test_probes_spell_recorded_calls_as_the_replay_never_does() -> None:
@@ -157,6 +181,128 @@ def test_review_refuses_a_port_whose_own_tests_fail(tmp_path: Path) -> None:
     root = _port(tmp_path)
     with pytest.raises(RuntimeError, match="own tests fail"):
         rv.review(rv.ReviewPlan(plan=_plan(root), tests=["exit 3"]), [])
+
+
+# A port with three mutants a probe changing one argument of a recorded call cannot reach,
+# each a kind that survived the review of inflection 0.2.2: a buffer one byte too small for a
+# four-byte first character (lib.rs:886 '4' -> '3'), an escape refused in a class of a word
+# the state holds (lib.rs:176 removed '!'), and a case-insensitive digit class that matches
+# 'i' (lib.rs:162 '==' -> '!='). `shout` has no tape call at all.
+WIDE = r'''import json, re, sys
+
+BUF = 4
+WORDS = ["sheep"]
+
+
+def camel(s, upper):
+    if upper:
+        return s[:1].upper() + s[1:]
+    first = s[:1]
+    if len(first.encode("utf-8")) > BUF:
+        raise OverflowError("buffer")
+    return first.lower() + s[1:]
+
+
+def translate(pat):
+    out, k, in_class, has_i = [], 0, False, False
+    while k < len(pat):
+        c = pat[k]
+        if c == "\\" and k + 1 < len(pat):
+            n = pat[k + 1]
+            if in_class and n in "wds":
+                out.append({"w": "a-zA-Z0-9_", "d": "0-9", "s": " \\t"}[n])
+                has_i = has_i or n == "w"
+            elif in_class and n.isalpha() and not n in "afnrtv":
+                raise ValueError("bad escape")
+            else:
+                out.append("\\" + n)
+            k += 2
+            continue
+        if c == "[":
+            in_class, has_i = True, False
+        elif c == "]" and in_class:
+            out.append("i" if has_i else "")
+            in_class = False
+        out.append(c)
+        k += 1
+    return "".join(out)
+
+
+def singular(word):
+    for w in WORDS:
+        if re.search(r"(?i)\b(%s)\Z" % translate(w), word):
+            return word
+    return word[:-1] if word.endswith("s") else word
+
+
+def shout(s):
+    return s.upper() + "!" * 1
+
+
+FNS = {"m:camel": camel, "m:singular": singular, "m:shout": shout}
+for line in sys.stdin:
+    req = json.loads(line)
+    if "state" in req:
+        WORDS[:] = req["state"]["m:WORDS"]
+    try:
+        out = {"result": FNS[req["fn"]](*req["args"], **req["kwargs"])}
+    except Exception as e:
+        out = {"error": type(e).__name__}
+    print(json.dumps(out), flush=True)
+'''
+
+
+def _wide_port(tmp_path: Path) -> tuple[Path, dict[str, tuple[str, str]]]:
+    root = tmp_path / "wide"
+    (root / "shadow").mkdir(parents=True)
+    (root / "port.py").write_text(WIDE)
+    state = {"m:WORDS": ["sheep"]}
+    save_tape(root / "shadow" / "suite.jsonl", [
+        Call(fn="m:camel", args=["ab", True], result="Ab"),
+        Call(fn="m:singular", args=["cats"], result="cat", state=state),
+        Call(fn="m:singular", args=["sheep"], result="sheep", state=state)])
+    lines = WIDE.splitlines()
+
+    def at(text: str) -> str:
+        return f"port.py:{next(i for i, ln in enumerate(lines, 1) if text in ln)}"
+
+    return root, {"buffer": (at("BUF = 4"), "'4' -> '3'"),
+                  "equivalent": (at("BUF = 4"), "'4' -> '5'"),
+                  "escape": (at("not n in"), "removed 'not'"),
+                  "case": (at('n == "w"'), "'==' -> '!='"),
+                  "unrecorded": (at('"!" * 1'), "'1' -> '2'")}
+
+
+def test_wide_probes_kill_what_one_changed_argument_cannot(tmp_path: Path) -> None:
+    from pgchangeling.fresh import Fn
+
+    root, m = _wide_port(tmp_path)
+    for key, (where, change) in m.items():
+        assert rv.resolve(root, where, change), key
+    rp = rv.ReviewPlan(plan=_plan(root), probes=20,
+                       functions=[Fn("m:shout", params=["str"])])
+    out = rv.review(rp, list(m.values()))
+    got = {(s["where"], s["change"]): s for s in out["survivors"]}
+    for key in ("buffer", "escape", "case", "unrecorded"):
+        assert got[m[key]]["verdict"] == "killed by probe", (key, got[m[key]])
+    assert got[m["equivalent"]]["verdict"] == "equivalent"
+    assert (root / "port.py").read_text() == WIDE
+
+
+def test_review_command_probes_the_functions_a_spec_lists(tmp_path: Path) -> None:
+    root, m = _wide_port(tmp_path)
+    (tmp_path / "spec.py").write_text(
+        "from pgchangeling.fresh import Fn\nFUNCTIONS = [Fn('m:shout', params=['str'])]\n")
+    where, change = m["unrecorded"]
+    out = tmp_path / "review.json"
+    res = CliRunner().invoke(app, [
+        "review", "--root", str(root), "--src", "port.py", "--build", f"{sys.executable} -c pass",
+        "--survivor", f"{where}={change}", "--functions", str(tmp_path / "spec.py"),
+        "--generated", "400", "--out", str(out), "--", sys.executable, "port.py"])
+    assert res.exit_code == 1, res.output  # reviewed, and no reason was written for it
+    doc = json.loads(out.read_text())
+    assert doc["survivors"][0]["verdict"] == "killed by probe"
+    assert doc["review"]["probes"]["sent"]["generated"] == 400
 
 
 def test_join_marks_wrong_equivalence_claims_and_scores_without_counting_them(

@@ -24,12 +24,14 @@ import functools
 import importlib
 import json
 import math
+import os
 import queue
+import signal
 import subprocess
 import threading
 import time
 from collections.abc import Callable, Sequence
-from contextlib import AbstractContextManager, nullcontext
+from contextlib import AbstractContextManager, nullcontext, suppress
 from pathlib import Path
 from typing import Any
 
@@ -243,8 +245,8 @@ class Adapter:
     """The new implementation, as a long-running JSON-lines process.
 
     It starts through `runner` (default: a plain subprocess) with a scrubbed environment:
-    the host variables in `pgchangeling.runner.ENV_ALLOWLIST`, those named in `keep_env`,
-    then `env`. The plain runner does not isolate the program; see `pgchangeling.runner`.
+    the host variables in `runner.ENV_ALLOWLIST`, those named in `keep_env`, then `env`.
+    The plain runner does not isolate the program; see `runner.py`.
     """
 
     def __init__(self, argv: Sequence[str], *, cwd: Path | str | None = None,
@@ -256,10 +258,24 @@ class Adapter:
         self.keep_env = list(keep_env)
 
     def start(self) -> subprocess.Popen[str]:
+        # Its own process group, so a timeout kills what it started too (a port run through
+        # `sh -c`, `cargo run` or `npm` is several processes). Undecodable output becomes
+        # U+FFFD and then a protocol error, not a silent stall.
         return subprocess.Popen(self.runner.wrap(self.argv), cwd=self.cwd,
                                 env=scrubbed_env(self.env, self.keep_env),
                                 stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                stderr=subprocess.DEVNULL, text=True, bufsize=1)
+                                stderr=subprocess.DEVNULL, text=True, encoding="utf-8",
+                                errors="replace", bufsize=1,
+                                start_new_session=os.name == "posix")
+
+
+def _kill(proc: subprocess.Popen[str]) -> None:
+    """Kill the adapter and everything in its process group."""
+    if os.name == "posix":
+        with suppress(ProcessLookupError, PermissionError):
+            os.killpg(proc.pid, signal.SIGKILL)
+    if proc.poll() is None:
+        proc.kill()
 
 
 def _close(a: Any, b: Any, path: str = "$") -> str | None:
@@ -322,7 +338,7 @@ def _exact(a: Any, b: Any, path: str = "$") -> str | None:
 def _judge(call: Call, answer: dict[str, Any], *, exact: bool = False) -> Result:
     if answer.get("unsupported"):
         return Result(call=call, ok=False, kind="unsupported", detail="not implemented")
-    if "error" in answer:
+    if answer.get("error") is not None:  # {"result": 3, "error": null} is a result
         got_err = str(answer["error"])
         if call.error == got_err:
             return Result(call=call, ok=True, kind="match", got_error=got_err)
@@ -362,9 +378,36 @@ def replay(tape: Sequence[Call], adapter: Adapter, *, exact: bool = False,
 
     def pump() -> None:
         assert proc.stdout is not None
-        for line in proc.stdout:
-            lines.put_nowait(line)
-        lines.put_nowait(None)
+        try:
+            for line in proc.stdout:
+                lines.put_nowait(line)
+        except (OSError, ValueError):
+            pass
+        finally:
+            lines.put_nowait(None)
+
+    def send(text: str) -> bool:
+        """Write one request; False when the port does not take it within the timeout (a
+        request bigger than the pipe buffer blocks on a port that never reads)."""
+        assert proc.stdin is not None
+        box: list[BaseException] = []
+
+        def write() -> None:
+            assert proc.stdin is not None
+            try:
+                proc.stdin.write(text)
+                proc.stdin.flush()
+            except BaseException as exc:  # noqa: BLE001  (reported to the caller)
+                box.append(exc)
+
+        t = threading.Thread(target=write, daemon=True)
+        t.start()
+        t.join(adapter.timeout_s)
+        if t.is_alive():
+            return False
+        if box:
+            raise box[0]
+        return True
 
     threading.Thread(target=pump, daemon=True).start()
     out: list[Result] = []
@@ -375,8 +418,8 @@ def replay(tape: Sequence[Call], adapter: Adapter, *, exact: bool = False,
                 out.append(Result(call=call, ok=False, kind="crash", detail=dead))
                 continue
             try:
-                proc.stdin.write(_request(call))
-                proc.stdin.flush()
+                if not send(_request(call)):
+                    raise queue.Empty
                 line = lines.get(timeout=adapter.timeout_s)
             except (BrokenPipeError, OSError):
                 line = None
@@ -396,8 +439,7 @@ def replay(tape: Sequence[Call], adapter: Adapter, *, exact: bool = False,
                 continue
             out.append(_judge(call, answer if isinstance(answer, dict) else {}, exact=exact))
     finally:
-        if proc.poll() is None:
-            proc.kill()
+        _kill(proc)
         proc.wait()
     return out
 
@@ -431,8 +473,7 @@ def _replay_pipelined(tape: Sequence[Call], adapter: Adapter, *, exact: bool,
         while not stop.wait(0.2):
             if time.monotonic() - last[0] > adapter.timeout_s:
                 timed_out.set()
-                if proc.poll() is None:
-                    proc.kill()
+                _kill(proc)
                 return
 
     writer = threading.Thread(target=feed, daemon=True)
@@ -464,8 +505,7 @@ def _replay_pipelined(tape: Sequence[Call], adapter: Adapter, *, exact: bool,
             out.append(_judge(call, answer if isinstance(answer, dict) else {}, exact=exact))
     finally:
         stop.set()
-        if proc.poll() is None:
-            proc.kill()
+        _kill(proc)
         proc.wait()
         writer.join(timeout=5)
     return out

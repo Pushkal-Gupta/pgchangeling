@@ -303,36 +303,63 @@ def test_cli_fresh_writes_a_report_and_exits_by_verdict(world: Path) -> None:
     assert "Wilson" in res.output and "int-digit-limit" in res.output
 
 
-def test_recording_meets_the_recursion_limit_where_a_top_level_call_does(
-        world: Path) -> None:
-    (world / "deeplib.py").write_text(
-        "def down(n):\n    return 0 if n == 0 else 1 + down(n - 1)\n")
+# How a tape is recorded: the targets wrapped by the Recorder, called from a script's top
+# level (caller 0) or from a function the script calls (caller 1, as a `main()` does). The
+# search for the deepest n the recorded call survives runs at that level.
+SEARCH = textwrap.dedent('''
+    lo, hi = 1, 5000
+    while lo < hi:
+        mid = (lo + hi + 1) // 2
+        try:
+            deeplib.down(mid)
+            lo = mid
+        except RecursionError:
+            hi = mid - 1
+''')
+
+
+def _recorded_limit(world: Path, caller: int) -> int:
     import subprocess
 
-    script = textwrap.dedent('''
-        import deeplib
-        lo, hi = 1, 5000
-        while lo < hi:  # the deepest n a call from the top level survives
-            mid = (lo + hi + 1) // 2
-            try:
-                deeplib.down(mid)
-                lo = mid
-            except RecursionError:
-                hi = mid - 1
-        print(lo)
-    ''')
-    top = int(subprocess.run([sys.executable, "-c", script], capture_output=True, text=True,
-                             check=True, cwd=world).stdout)
+    if caller:
+        body = "def main():\n" + textwrap.indent(SEARCH, "    ") + "    return lo\n"
+        body += "with Recorder(['deeplib:down']):\n    print(main())\n"
+    else:
+        body = "with Recorder(['deeplib:down']):\n" + textwrap.indent(SEARCH, "    ")
+        body += "print(lo)\n"
+    script = "from pgchangeling import Recorder\nimport deeplib\n" + body
+    out = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True,
+                         check=True, cwd=world)
+    return int(out.stdout)
+
+
+@pytest.mark.parametrize("caller", [0, 1])
+def test_recording_meets_the_recursion_limit_where_the_recorder_does(
+        world: Path, caller: int) -> None:
+    """Every tape is recorded through the Recorder, whose wrapper is one frame under the
+    caller; fresh records through the same wrapper at the same depth, so a call at the
+    boundary gets the tape's answer, not a top-level call's."""
+    (world / "deeplib.py").write_text(
+        "def down(n):\n    return 0 if n == 0 else 1 + down(n - 1)\n")
+    top = _recorded_limit(world, caller)
     sys.modules.pop("deeplib", None)
     from pgchangeling.fresh import record
 
     def deep() -> list[object]:  # called from a deeper stack: the answer must not change
-        return record([("deeplib:down", [top], {}), ("deeplib:down", [top + 1], {})])
+        return record([("deeplib:down", [top - 1], {}), ("deeplib:down", [top], {}),
+                       ("deeplib:down", [top + 1], {})], caller_frames=caller)
 
     def deeper(k: int) -> list[object]:
         return deeper(k - 1) if k else deep()
 
     for calls in (deep(), deeper(30)):
-        ok, over = calls
+        below, ok, over = calls
+        assert below is not None and below.result == top - 1  # type: ignore[attr-defined]
         assert ok is not None and ok.result == top  # type: ignore[attr-defined]
         assert over is not None and over.error == "RecursionError"  # type: ignore[attr-defined]
+
+
+def test_a_spec_states_how_deep_its_tapes_were_recorded(world: Path) -> None:
+    (world / "deep_spec.py").write_text(SPEC + "\nCALLER_FRAMES = 1\n")
+    assert load_spec(world / "deep_spec.py").caller_frames == 1
+    assert load_spec(world / "spec.py").caller_frames == 0

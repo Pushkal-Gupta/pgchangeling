@@ -16,9 +16,12 @@ checks a port on calls nobody tuned it on:
    depth, empty, negative and wrong types.
 4. **A code point sweep** of every text parameter: each code point alone, so a table from
    another Unicode version shows up as the code points it moves.
-5. **Recorded in the reference Python**, the one this command runs under, with the same
-   rules as the `Recorder`; each call starts at the same shallow stack depth, in a thread
-   with a large stack, so recursion limits are hit as a user's call would hit them.
+5. **Recorded in the reference Python**, the one this command runs under, through the
+   `Recorder`'s own wrapper, at the depth the port's tapes were recorded at: a target
+   called from a script's top level, or `CALLER_FRAMES` frames below it when the spec says
+   so (a recording script that calls each target from its `main()` sets 1). Each call runs
+   in a thread with a large stack, with the recursion limit moved by exactly the frames
+   this harness adds, so recursion limits are hit where the tapes hit them.
 6. **Replayed on the port** with the replay's own equivalence (or `exact`).
 7. **Every disagreement grouped** by function, input class and kind, with a minimal
    reproducer found by shrinking the input while the disagreement stays, and checked for
@@ -51,7 +54,7 @@ from typing import Any
 
 from pydantic import BaseModel
 
-from pgchangeling import Adapter, Call, Result, _judge, _plain, _resolve, replay
+from pgchangeling import Adapter, Call, Recorder, Result, _judge, _plain, _resolve, replay
 from pgchangeling.probes import default_value, domains, probes_for, random_value, wrong_types
 
 Args = tuple[list[Any], dict[str, Any]]
@@ -84,6 +87,9 @@ class Fn:
 class Spec:
     path: Path
     functions: list[Fn]
+    # Frames between a script's top level and the Recorder's wrapper when the port's tapes
+    # were recorded: 0 for a target called from the top level, 1 from a `main()`.
+    caller_frames: int = 0
 
 
 @dataclass
@@ -167,7 +173,10 @@ def load_spec(path: Path | str) -> Spec:
     fns = getattr(module, "FUNCTIONS", None)
     if not isinstance(fns, list) or not all(isinstance(f, Fn) for f in fns):
         raise ValueError(f"{path}: FUNCTIONS must be a list of Fn")
-    return Spec(path=path, functions=fns)
+    caller = getattr(module, "CALLER_FRAMES", 0)
+    if not isinstance(caller, int) or isinstance(caller, bool) or not 0 <= caller <= 100:
+        raise ValueError(f"{path}: CALLER_FRAMES must be an int from 0 to 100")
+    return Spec(path=path, functions=fns, caller_frames=caller)
 
 
 # --- the plan ---------------------------------------------------------------------------
@@ -278,41 +287,34 @@ def plan(spec: Spec, settings: FreshSettings, seed: int) -> Iterator[Item]:
 
 # --- recording in the reference Python ---------------------------------------------------
 
-_FNS: dict[str, Callable[..., Any]] = {}
-
-
-def _target(name: str) -> Callable[..., Any]:
-    if name not in _FNS:
-        _FNS[name] = _resolve(name)[2]
-    return _FNS[name]
-
-
-def _record_one(target: str, args: list[Any], kwargs: dict[str, Any],
-                extra: int = 0) -> Call | None:
-    """One call as the `Recorder` keeps it, or None when it would be skipped. The original
-    gets the JSON round trip of the arguments, exactly what the port will get. Only the
-    call itself runs with the recursion limit raised by `extra` (see `record`)."""
+def _record_one(rec: Recorder, fn: Callable[..., Any], target: str, args: list[Any],
+                kwargs: dict[str, Any], extra: int = 0) -> Call | None:
+    """One call as the `Recorder` keeps it, or None when it skips it. `rec` is active, so
+    the target is the Recorder's own wrapper, installed where the original looks it up: the
+    frames (a recursive target calls itself through the wrapper too), the argument and
+    result rules and the error are the ones every tape was recorded with. The original gets
+    the JSON round trip of the arguments, exactly what the port will get. Only the call
+    itself runs with the recursion limit moved by `extra` (see `record`). `fn` is the
+    target as `rec` installed it."""
     try:
         a = _plain(args, faithful=True)
         k = _plain(kwargs, faithful=True)
     except (TypeError, ValueError):
         return None
-    fn = _target(target)
+    before = len(rec.calls)
     limit = sys.getrecursionlimit()
     sys.setrecursionlimit(limit + extra)
     try:
-        out = fn(*a, **k)
-    except Exception as exc:
+        fn(*a, **k)
+    except Exception:  # noqa: BLE001, S110  (the Recorder has kept the error)
+        pass
+    finally:
         sys.setrecursionlimit(limit)
-        # The arguments as they were before the call (the original may change its own).
-        return Call(fn=target, args=_plain(args), kwargs=_plain(kwargs),
-                    error=type(exc).__name__)
-    sys.setrecursionlimit(limit)
-    try:
-        res = _plain(out)
-    except (TypeError, ValueError):
+    if len(rec.calls) == before:
         return None
-    return Call(fn=target, args=_plain(args), kwargs=_plain(kwargs), result=res)
+    call = rec.calls.pop()
+    # The arguments as they were before the call (the original may change its own).
+    return call.model_copy(update={"args": _plain(args), "kwargs": _plain(kwargs)})
 
 
 def _frames() -> int:
@@ -324,25 +326,32 @@ def _frames() -> int:
     return n
 
 
-def record(items: Sequence[tuple[str, list[Any], dict[str, Any]]]) -> list[Call | None]:
-    """Record `items` on the original as if each were called from a script's top level.
+def record(items: Sequence[tuple[str, list[Any], dict[str, Any]]], *,
+           caller_frames: int = 0) -> list[Call | None]:
+    """Record `items` on the original as the `Recorder` records a target called from a
+    script's top level, or `caller_frames` frames below it (1: from the script's `main()`).
 
     Near the recursion limit the original's answer depends on how deep the caller's stack
-    already is: one frame more can turn a result into RecursionError. So each call runs in
-    a new thread (with a 256 MiB stack, so deep recursion meets Python's limit before the
-    end of the thread's stack), and the recursion limit is raised by exactly the frames
-    this harness puts under the call beyond the one a top-level call has. The answer is
-    then the same wherever this function is called from."""
+    already is: one frame more can turn a result into RecursionError, and the port follows
+    the depth its tapes were recorded at. So each call goes through the Recorder's wrapper,
+    in a new thread (with a 256 MiB stack, so deep recursion meets Python's limit before the
+    end of the thread's stack), and the recursion limit is moved by exactly the frames this
+    harness puts under the wrapper beyond the ones a recording script has there. The answer
+    is then the same wherever this function is called from."""
     out: list[Call | None] = []
     box: list[BaseException] = []
 
     def work() -> None:
-        # Frames under the original: the thread's own, this one's and _record_one's. A
-        # call from a script's top level has one (the module's).
-        extra = _frames() + 1 - 1
+        # Frames under the wrapper: the thread's own, this one's and _record_one's (the
+        # count below, plus one). A recording script has its module's frame there, plus
+        # `caller_frames`.
+        extra = _frames() + 1 - (1 + caller_frames)
         try:
-            for target, args, kwargs in items:
-                out.append(_record_one(target, args, kwargs, extra))
+            names = sorted({target for target, _, _ in items})
+            with Recorder(names) as rec:
+                fns = {name: _resolve(name)[2] for name in names}
+                for target, args, kwargs in items:
+                    out.append(_record_one(rec, fns[target], target, args, kwargs, extra))
         except BaseException as exc:  # noqa: BLE001  (re-raised in the caller)
             box.append(exc)
 
@@ -376,11 +385,11 @@ def _rerecord_main() -> None:
     for p in reversed(json.loads(path_json)):
         if p not in sys.path:
             sys.path.insert(0, p)
-    load_spec(spec_path)
+    spec = load_spec(spec_path)
     ballast = [object() for _ in range(pad)] + [bytearray(pad % 4093 + 1)]
     items = [(r["fn"], r["args"], r["kwargs"])
              for r in (json.loads(line) for line in sys.stdin if line.strip())]
-    calls = record(items)
+    calls = record(items, caller_frames=spec.caller_frames)
     for c in calls:
         sys.stdout.write((c.model_dump_json() if c else "null") + "\n")
     del ballast
@@ -495,7 +504,8 @@ def _signature(r: Result) -> tuple[str, str]:
             if r.kind == "error" else "")
 
 
-def shrink(first: Result, adapter: Adapter, settings: FreshSettings) -> Result:
+def shrink(first: Result, adapter: Adapter, settings: FreshSettings, *,
+           caller_frames: int = 0) -> Result:
     """The smallest input found that still disagrees the same way as `first`."""
     best = first
     budget = settings.shrink_budget
@@ -505,7 +515,8 @@ def shrink(first: Result, adapter: Adapter, settings: FreshSettings) -> Result:
         if not cands:
             break
         budget -= len(cands)
-        recorded = [c for c in record([(best.call.fn, a, k) for a, k in cands]) if c]
+        recorded = [c for c in record([(best.call.fn, a, k) for a, k in cands],
+                                      caller_frames=caller_frames) if c]
         if not recorded:
             break
         results = replay(recorded, adapter, exact=settings.exact, window=settings.window)
@@ -586,7 +597,8 @@ def run_fresh(spec: Spec, adapter: Adapter, settings: FreshSettings, *,
 
     def flush(batch: list[Item]) -> None:
         nonlocal calls, matched, unsupported
-        recorded = record([(it.target, it.args, it.kwargs) for it in batch])
+        recorded = record([(it.target, it.args, it.kwargs) for it in batch],
+                          caller_frames=spec.caller_frames)
         kept = [(it, c) for it, c in zip(batch, recorded, strict=True) if c is not None]
         for it, c in zip(batch, recorded, strict=True):
             if c is None:
@@ -622,7 +634,8 @@ def run_fresh(spec: Spec, adapter: Adapter, settings: FreshSettings, *,
     for key, items in sorted(failures.items(), key=lambda kv: -counts[kv[0]]):
         fn, source, kind, sub = key
         first, cp = min(items, key=lambda x: _size([x[0].call.args, x[0].call.kwargs]))
-        small = shrink(first, adapter, settings) if kind != "crash" else first
+        small = (shrink(first, adapter, settings, caller_frames=spec.caller_frames)
+                 if kind != "crash" else first)
         reproducer = {"fn": fn, "args": small.call.args, "kwargs": small.call.kwargs,
                       "original": _original(small.call), "port": _answer(small),
                       **_cp_note(cp)}
@@ -652,7 +665,8 @@ def run_fresh(spec: Spec, adapter: Adapter, settings: FreshSettings, *,
         if n == 0:
             reasons.append(f"no call to {fn_name} could be recorded")
     return FreshReport(
-        spec=spec.path.name, seed=seed, reference=reference(), exact=settings.exact,
+        spec=spec.path.name, seed=seed,
+        reference={**reference(), "caller_frames": spec.caller_frames}, exact=settings.exact,
         sweep=settings.sweep, calls=calls, matched=matched, agreement=agreement,
         wilson95=wilson(matched, calls), unsupported=unsupported, calls_by_fn=by_fn,
         sources=dict(sorted(sources.items())), skipped=dict(sorted(skipped.items())),
