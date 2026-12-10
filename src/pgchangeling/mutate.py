@@ -30,6 +30,7 @@ import shutil
 import signal
 import subprocess
 import tempfile
+import threading
 import time
 from collections.abc import Callable, Iterable, Sequence
 from concurrent.futures import ProcessPoolExecutor
@@ -462,6 +463,29 @@ def choose(mutants: Sequence[Mutant], sample: int | None, seed: int) -> list[Mut
     return [mutants[i] for i in picked]
 
 
+# A pool worker exits with this code when the run that started it has died.
+ORPHANED = 86
+
+
+def _watch_parent(ppid: int, *, getppid: Callable[[], int] = os.getppid,
+                  interval: float = 2.0, sleep: Callable[[float], Any] = time.sleep,
+                  die: Callable[[int], Any] = os._exit) -> None:
+    """Return only after calling `die(ORPHANED)`, once the parent pid is no longer `ppid`
+    (the worker was reparented to init or launchd because its parent died)."""
+    while getppid() == ppid:
+        sleep(interval)
+    die(ORPHANED)
+
+
+def _pool_init(start: Callable[..., None], *args: Any) -> None:
+    """A pool worker's initializer: watch the parent from a daemon thread, so a killed run
+    leaves no workers behind, then run the pool's own `start(*args)`. Polls with getppid,
+    which works on macOS and Linux alike."""
+    threading.Thread(target=_watch_parent, args=(os.getppid(),), daemon=True,
+                     name="changeling-parent-watch").start()
+    start(*args)
+
+
 # One worker process's tree and tapes, set up once by `_start_worker`.
 _WORKER: dict[str, Any] = {}
 
@@ -516,8 +540,8 @@ def run(plan: Plan, *, sample: int | None = None, seed: int = 0, jobs: int = 1,
                 if progress:
                     progress(o)
         else:
-            with ProcessPoolExecutor(max_workers=jobs, initializer=_start_worker,
-                                     initargs=(plan, tmp, baseline,
+            with ProcessPoolExecutor(max_workers=jobs, initializer=_pool_init,
+                                     initargs=(_start_worker, plan, tmp, baseline,
                                                unchanged is not None)) as pool:
                 for o in pool.map(_in_worker, chosen):
                     outcomes.append(o)

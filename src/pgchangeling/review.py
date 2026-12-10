@@ -55,7 +55,7 @@ from typing import Any
 
 from . import Adapter, Call, _judge, load_tape
 from .fresh import Fn
-from .mutate import LANGS, Mutant, Plan, _copy_tree, _shell, apply, find_mutants
+from .mutate import LANGS, Mutant, Plan, _copy_tree, _pool_init, _shell, apply, find_mutants
 from .probes import default_value, positional, probes_for, regex_probes
 
 TOOL = (__package__ or "changeling").rsplit(".", 1)[-1]
@@ -818,11 +818,11 @@ def review(rp: ReviewPlan, survivors: Sequence[Sequence[Any]], *, jobs: int = 1,
                 if progress:
                     progress(v)
         else:
-            with ProcessPoolExecutor(max_workers=jobs, initializer=_start_worker,
+            with ProcessPoolExecutor(max_workers=jobs, initializer=_pool_init,
                                      # the probes are already made: a worker needs no
                                      # spec functions, whose module cannot be pickled
-                                     initargs=(replace(rp, functions=[]), tmp, probe_list,
-                                               base)) as pool:
+                                     initargs=(_start_worker, replace(rp, functions=[]),
+                                               tmp, probe_list, base)) as pool:
                 for v in pool.map(_in_worker, survivors):
                     verdicts.append(v)
                     if progress:
