@@ -413,3 +413,61 @@ def test_cli_manifest_wants_a_role_for_an_unnamed_tape(tmp_path: Path) -> None:
     doc = json.loads((root / "shadow" / "verification.json").read_text())
     assert {t["role"] for t in doc["tapes"]} == {"edge", "suite"}
     assert "verified" not in doc  # nothing was replayed
+
+
+def test_cli_manifest_write_keeps_coverage_of_two_tapes_with_one_role(tmp_path: Path) -> None:
+    # Two tapes with the role "edge" each have a coverage report; keyed by role, the second
+    # replaced the first (found on the semver port, 9 December 2026). Keyed by file, both stay.
+    root = _port(tmp_path)
+    save_tape(root / "shadow" / "kill.jsonl", [Call(fn="m:bigger", args=[5, 1], result=True)])
+
+    def cov(lines: int) -> dict[str, object]:
+        return {"tool": "coverage.py 7 --branch", "scope": ["m"],
+                "lines": [lines, 10], "branches": [1, 4],
+                "files": {"m.py": {"lines": [lines, 10], "branches": [1, 4],
+                                   "missing_lines": list(range(lines + 1, 11)),
+                                   "missing_branches": [[1, 2], [3, 4], [5, -1]]}}}
+
+    for name, lines in (("suite", 6), ("edge", 3), ("kill", 4)):
+        (root / "shadow" / f"{name}.coverage.json").write_text(json.dumps(cov(lines)))
+    res = CliRunner().invoke(app, ["manifest", "write", "--root", str(root), "--port", "demo",
+                                   "--role", "kill.jsonl=edge", "--coverage"])
+    assert res.exit_code == 0, res.output
+    by_tape = json.loads((root / "shadow" / "verification.json").read_text())[
+        "coverage"]["by_tape"]
+    assert set(by_tape) == {"shadow/suite.jsonl", "shadow/edge.jsonl", "shadow/kill.jsonl"}
+    assert by_tape["shadow/kill.jsonl"]["lines"] == [4, 10]
+
+
+def test_mutate_survivors_carry_the_column_that_tells_twins_apart(tmp_path: Path) -> None:
+    plan = _plan(_port(tmp_path))
+    plan.tapes = [Path("shadow/edge.jsonl")]  # one call: plenty survive
+    m = mu.run(plan)["mutation"]
+    assert m["survivors"] and all(isinstance(s.get("col"), int) for s in m["survivors"])
+
+
+def test_merge_mutation_matches_reasons_by_the_whole_mutant_not_the_line() -> None:
+    # Two mutants on one line with the same change differ only in their column; matched by
+    # file:line and change, the reason of one landed on the other (semver-ts, 10 December).
+    twin = {"where": "py.ts:217", "change": "'0' -> '1'"}
+    old = {"survivors": [{**twin, "col": 9, "why": "in tests: py.test.ts covers it"},
+                         {**twin, "col": 30, "why": "equivalent: a bound never reached"}]}
+    new = {"survivors": [{**twin, "col": 30}, {**twin, "col": 9}]}
+    out = mf.merge_mutation(new, old)["survivors"]
+    assert out == [{**twin, "col": 30, "why": "equivalent: a bound never reached"},
+                   {**twin, "col": 9, "why": "in tests: py.test.ts covers it"}]
+
+
+def test_merge_mutation_drops_an_old_reason_it_cannot_place_for_certain() -> None:
+    twin = {"where": "py.ts:217", "change": "'0' -> '1'"}
+    lone = {"where": "py.ts:50", "change": "'<' -> '<='"}
+    # An old manifest without columns: a reason is carried only where one mutant fits it.
+    old = {"survivors": [{**twin, "why": "equivalent: a"}, {**twin, "why": "in tests: b"},
+                         {**lone, "why": "equivalent: c"}]}
+    new = {"survivors": [{**twin, "col": 9}, {**twin, "col": 30}, {**lone, "col": 4}]}
+    out = mf.merge_mutation(new, old)["survivors"]
+    assert [s.get("why") for s in out] == [None, None, "equivalent: c"]
+    # A reason for a mutant that has moved column is not given to its twin.
+    old2 = {"survivors": [{**twin, "col": 12, "why": "equivalent: a"}]}
+    assert "why" not in mf.merge_mutation({"survivors": [{**twin, "col": 9}]},
+                                          old2)["survivors"][0]

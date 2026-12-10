@@ -3,6 +3,30 @@
 All notable changes to this project are written down here. Versions follow
 [semantic versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `pgchangeling fresh`: tests a port on inputs its builder never chose (a spec of the
+  original's public functions, new seeds, the shared probe library and a code point sweep),
+  recorded in the reference Python, with a minimal reproducer and a check for an original
+  that varies with hash seed and memory layout for every disagreement, and a Wilson 95%
+  interval. It fails on any disagreement not explained.
+- `pgchangeling.probes`: the probe library (the 4,300-digit limit, Unicode digits,
+  whitespace and case, dict order, recursion depth, float limits and signed zero, wrong
+  types).
+- `pgchangeling unicode-check`: a build-time check that a port's Unicode behaviour is the
+  reference Python's, and that the README names that Unicode version.
+- `replay --exact` and `fresh --exact`: compare types, reprs and dict key order.
+- `replay(..., window=N)` streams requests to the port; much faster on long tapes.
+- `examples/fresh/`: specs for six ports.
+
+### Changed
+
+- The recorder skips and counts a call whose arguments would change type through JSON (a
+  tuple, a non-string dict key, a subclass of a JSON type), and one too deeply nested for
+  JSON, instead of recording arguments that do not give the recorded result or raising.
+
 ## [0.3.0] - 2026-12-03
 
 A feature release: it adds `pgchangeling qa`, release testing for a port. Nothing is

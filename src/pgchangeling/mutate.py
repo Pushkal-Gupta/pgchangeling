@@ -507,7 +507,8 @@ def report(plan: Plan, every: Sequence[Mutant], outcomes: Sequence[Outcome],
         "score": _score(count),
         "by_tape": by_tape,
         "operators": sorted({m.operator for m in every}),
-        "survivors": [{"where": f"{o.mutant.file}:{o.mutant.line}", "change": o.mutant.change}
+        "survivors": [{"where": f"{o.mutant.file}:{o.mutant.line}", "change": o.mutant.change,
+                       "col": o.mutant.col}
                       for o in outcomes if o.status == "survived"],
     }
     if sample is not None and sample < len(every):

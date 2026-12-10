@@ -87,6 +87,7 @@
             "properties": {
               "where": {"type": "string"},
               "change": {"type": "string"},
+              "col": {"type": "integer"},
               "why": {"type": "string"}
             }
           }

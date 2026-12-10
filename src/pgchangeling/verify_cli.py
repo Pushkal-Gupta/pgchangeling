@@ -49,6 +49,9 @@ def register(app: typer.Typer) -> None:
                                help="shadow/verification.json: write it, or check it still "
                                     "holds.")
     app.add_typer(manifest_app, name="manifest")
+    from .qc_cli import register as register_qc
+
+    register_qc(app)
 
     @app.command("mutate")
     def mutate_cmd(
@@ -160,7 +163,8 @@ def register(app: typer.Typer) -> None:
             for entry in entries:
                 cp = coverage_path(root / entry["file"])
                 if cp.exists():
-                    covs[entry["role"]] = json.loads(cp.read_text(encoding="utf-8"))
+                    # by file: two tapes may share a role
+                    covs[entry["file"]] = json.loads(cp.read_text(encoding="utf-8"))
             if not covs:
                 raise typer.BadParameter("--coverage: no <tape>.coverage.json next to the tapes")
         mut = None

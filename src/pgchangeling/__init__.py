@@ -27,6 +27,7 @@ import math
 import queue
 import subprocess
 import threading
+import time
 from collections.abc import Callable, Sequence
 from contextlib import AbstractContextManager, nullcontext
 from pathlib import Path
@@ -68,12 +69,44 @@ class Cluster(BaseModel):
 
 # --- recording ------------------------------------------------------------------------------
 
-def _plain(value: Any) -> Any:
+def _faithful(value: Any) -> None:
+    """Raise TypeError unless `value` comes back from JSON as the same types: a tuple would
+    come back a list, a non-string dict key a string, and a subclass (an IntEnum, a str
+    subclass) its base type, so a call recorded with them may not give the recorded result
+    when it is made again (`intcomma((1, 2))` is "(1, 2)", `intcomma([1, 2])` "[1, 2]")."""
+    stack = [value]
+    while stack:
+        item = stack.pop()
+        kind = type(item)
+        if item is None or kind in (str, int, float, bool):
+            continue
+        if kind is list:
+            stack.extend(item)
+        elif kind is dict:
+            for key, val in item.items():
+                if type(key) is not str:
+                    raise TypeError(f"a {type(key).__name__} dict key comes back a string")
+                stack.append(val)
+        else:
+            raise TypeError(f"a {kind.__name__} does not come back from JSON as itself")
+
+
+def _plain(value: Any, *, faithful: bool = False) -> Any:
     """`value` through a JSON round trip, or raise TypeError or ValueError. Text that cannot
-    be written as UTF-8 (a lone surrogate) is refused here, before it can break the tape."""
-    text = json.dumps(value, allow_nan=False, ensure_ascii=False)
+    be written as UTF-8 (a lone surrogate) is refused here, before it can break the tape.
+    With `faithful`, a value whose types would change on the way (see `_faithful`) is
+    refused too; arguments are recorded that way. Too deep for JSON is a ValueError."""
+    if faithful:
+        _faithful(value)
+    try:
+        text = json.dumps(value, allow_nan=False, ensure_ascii=False)
+    except RecursionError as exc:
+        raise ValueError("too deeply nested for JSON") from exc
     text.encode("utf-8")  # UnicodeEncodeError is a ValueError
-    return json.loads(text)
+    try:
+        return json.loads(text)
+    except RecursionError as exc:
+        raise ValueError("too deeply nested for JSON") from exc
 
 
 def _state_value(value: Any) -> Any:
@@ -126,7 +159,8 @@ class Recorder:
                 if depth:
                     return fn(*args, **kwargs)
                 try:
-                    a, k = _plain(list(args[1:] if skip_first else args)), _plain(kwargs)
+                    a = _plain(list(args[1:] if skip_first else args), faithful=True)
+                    k = _plain(kwargs, faithful=True)
                 except (TypeError, ValueError):
                     a = k = None
                 before = rec._snapshot()  # the state the call starts from
@@ -258,7 +292,34 @@ def _close(a: Any, b: Any, path: str = "$") -> str | None:
     return None if a == b else path
 
 
-def _judge(call: Call, answer: dict[str, Any]) -> Result:
+def _exact(a: Any, b: Any, path: str = "$") -> str | None:
+    """None when `a` and `b` are the same down to the type and the repr of every value
+    (an int is not a float, 0.0 is not -0.0, floats agree to the last bit) and the order
+    of every dict's keys; else where they first differ."""
+    if type(a) is not type(b):
+        return path
+    if isinstance(a, dict):
+        if list(a) != list(b):
+            return f"{path}[keys]"
+        for key in a:
+            where = _exact(a[key], b[key], f"{path}.{key}")
+            if where:
+                return where
+        return None
+    if isinstance(a, list):
+        if len(a) != len(b):
+            return f"{path}[len]"
+        for i, (x, y) in enumerate(zip(a, b, strict=True)):
+            where = _exact(x, y, f"{path}[{i}]")
+            if where:
+                return where
+        return None
+    if isinstance(a, float):
+        return None if repr(a) == repr(b) else path
+    return None if a == b else path
+
+
+def _judge(call: Call, answer: dict[str, Any], *, exact: bool = False) -> Result:
     if answer.get("unsupported"):
         return Result(call=call, ok=False, kind="unsupported", detail="not implemented")
     if "error" in answer:
@@ -273,13 +334,28 @@ def _judge(call: Call, answer: dict[str, Any]) -> Result:
     if call.error is not None:
         return Result(call=call, ok=False, kind="error", got=got,
                       detail=f"expected {call.error}, got a result")
-    where = _close(call.result, got)
+    where = _exact(call.result, got) if exact else _close(call.result, got)
     if where is None:
         return Result(call=call, ok=True, kind="match", got=got)
-    return Result(call=call, ok=False, kind="value", got=got, detail=f"differs at {where}")
+    return Result(call=call, ok=False, kind="value", got=got,
+                  detail=f"differs at {where}" + (" (exact)" if exact else ""))
 
 
-def replay(tape: Sequence[Call], adapter: Adapter) -> list[Result]:
+def _request(call: Call) -> str:
+    request: dict[str, Any] = {"fn": call.fn, "args": call.args, "kwargs": call.kwargs}
+    if call.state is not None:
+        request["state"] = call.state
+    return json.dumps(request) + "\n"
+
+
+def replay(tape: Sequence[Call], adapter: Adapter, *, exact: bool = False,
+           window: int = 1) -> list[Result]:
+    """Send each call to the port and judge its answer. `exact` compares types and reprs
+    (see `_exact`) instead of numbers within a tolerance. `window` above 1 keeps up to that
+    many requests in flight (the port still answers them one by one, in order), which is
+    much faster for a long tape; the results are the same."""
+    if window > 1:
+        return _replay_pipelined(tape, adapter, exact=exact, window=window)
     proc = adapter.start()
     assert proc.stdin is not None and proc.stdout is not None
     lines: queue.Queue[str | None] = queue.Queue()
@@ -299,11 +375,7 @@ def replay(tape: Sequence[Call], adapter: Adapter) -> list[Result]:
                 out.append(Result(call=call, ok=False, kind="crash", detail=dead))
                 continue
             try:
-                request: dict[str, Any] = {"fn": call.fn, "args": call.args,
-                                           "kwargs": call.kwargs}
-                if call.state is not None:
-                    request["state"] = call.state
-                proc.stdin.write(json.dumps(request) + "\n")
+                proc.stdin.write(_request(call))
                 proc.stdin.flush()
                 line = lines.get(timeout=adapter.timeout_s)
             except (BrokenPipeError, OSError):
@@ -322,13 +394,81 @@ def replay(tape: Sequence[Call], adapter: Adapter) -> list[Result]:
                 out.append(Result(call=call, ok=False, kind="protocol",
                                   detail=f"not JSON: {line[:80]!r}"))
                 continue
-            out.append(_judge(call, answer if isinstance(answer, dict) else {}))
+            out.append(_judge(call, answer if isinstance(answer, dict) else {}, exact=exact))
     finally:
         if proc.poll() is None:
             proc.kill()
         proc.wait()
     return out
 
+
+def _replay_pipelined(tape: Sequence[Call], adapter: Adapter, *, exact: bool,
+                      window: int) -> list[Result]:
+    """`replay` with the requests streamed: a writer thread sends them all (the pipe
+    holds back a port that reads slowly) while this thread reads the answers in order. A
+    watchdog stops a port that gives no answer for `timeout_s`; a port that exits or stops
+    answering fails the call it owed and every call after it, as in `replay`. `window` is
+    kept for the signature; the pipe's own buffer bounds what is in flight."""
+    del window
+    proc = adapter.start()
+    assert proc.stdin is not None and proc.stdout is not None
+    stop = threading.Event()
+    timed_out = threading.Event()
+    last = [time.monotonic()]
+
+    def feed() -> None:
+        assert proc.stdin is not None
+        try:
+            for call in tape:
+                if stop.is_set():
+                    return
+                proc.stdin.write(_request(call))
+            proc.stdin.flush()
+        except (OSError, ValueError):
+            pass
+
+    def watch() -> None:
+        while not stop.wait(0.2):
+            if time.monotonic() - last[0] > adapter.timeout_s:
+                timed_out.set()
+                if proc.poll() is None:
+                    proc.kill()
+                return
+
+    writer = threading.Thread(target=feed, daemon=True)
+    writer.start()
+    threading.Thread(target=watch, daemon=True).start()
+    out: list[Result] = []
+    dead = ""
+    try:
+        for call in tape:
+            if dead:
+                out.append(Result(call=call, ok=False, kind="crash", detail=dead))
+                continue
+            try:
+                line = proc.stdout.readline()
+            except (OSError, ValueError):
+                line = ""
+            last[0] = time.monotonic()
+            if not line:
+                dead = (f"no answer within {adapter.timeout_s:g}s" if timed_out.is_set()
+                        else f"the implementation exited ({proc.wait()})")
+                out.append(Result(call=call, ok=False, kind="crash", detail=dead))
+                continue
+            try:
+                answer = json.loads(line)
+            except ValueError:
+                out.append(Result(call=call, ok=False, kind="protocol",
+                                  detail=f"not JSON: {line[:80]!r}"))
+                continue
+            out.append(_judge(call, answer if isinstance(answer, dict) else {}, exact=exact))
+    finally:
+        stop.set()
+        if proc.poll() is None:
+            proc.kill()
+        proc.wait()
+        writer.join(timeout=5)
+    return out
 
 def match_rate(results: Sequence[Result]) -> float:
     return sum(r.ok for r in results) / len(results) if results else 0.0

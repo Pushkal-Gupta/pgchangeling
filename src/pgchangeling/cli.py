@@ -11,6 +11,7 @@ from pathlib import Path
 import typer
 
 from pgchangeling import Adapter, cluster, load_tape, match_rate, replay
+from pgchangeling.fresh_cli import register as register_fresh
 from pgchangeling.qa.cli import register as register_qa
 from pgchangeling.runner import runner_from
 from pgchangeling.verify_cli import register
@@ -22,6 +23,7 @@ mirror_app = typer.Typer(no_args_is_help=True,
 app.add_typer(mirror_app, name="mirror")
 register(app)
 register_qa(app)
+register_fresh(app)
 
 WRAP_HELP = ("Command prefix that isolates the program, e.g. \"bwrap --ro-bind / / --dev /dev "
              "--unshare-net --\" or \"docker run --rm -i image\". Without it the program runs "
@@ -91,11 +93,13 @@ def replay_cmd(
     wrap: str | None = typer.Option(None, help=WRAP_HELP),
     keep_env: list[str] = typer.Option([], help="Host environment variable to pass on "
                                                 "(repeatable); secrets are never passed"),
+    exact: bool = typer.Option(False, "--exact", help="Compare types and reprs (an int is "
+                                                      "not a float), not within a tolerance"),
 ) -> None:
     """Replay TAPE on COMMAND (a JSON-lines program) and group what differs."""
     calls = load_tape(tape)
     adapter = Adapter(command, timeout_s=timeout, runner=runner_from(wrap), keep_env=keep_env)
-    results = replay(calls, adapter)
+    results = replay(calls, adapter, exact=exact)
     rate = match_rate(results)
     groups = cluster(results)
     typer.echo(_line(rate, len(results)))

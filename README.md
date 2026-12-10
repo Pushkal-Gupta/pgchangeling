@@ -199,7 +199,11 @@ tapes are missing. The report lists each one; a person decides which, and writes
 sha256, its calls and how many the port matched (by replaying it, given the port's command
 after `--`, or from `replay --out` reports with `--report tape=report.json`). `--coverage`
 merges the coverage files and `--mutation mutation.json` the mutation report. Fields a
-person wrote (a tape's origin and seed, divergences, a survivor's reason) are kept.
+person wrote (a tape's origin and seed, divergences, a survivor's reason) are kept. A
+survivor's reason stays with its own mutant: file, line, column and change, since two
+mutants on one line with one change differ only in their column; an old reason written
+without a column moves only when one mutant fits it. Coverage is kept per tape file, so two
+tapes with one role stay apart.
 `manifest check` fails when a tape's hash or call count changed, or, given the command, when
 the matched count did. The schema ships in the package (`verification.schema.json`).
 
@@ -222,6 +226,169 @@ with its four tapes (42,962 calls), all 1,460 mutants of its Go source (tests an
 tables left out) took 12 min 23 s with `-j 12` on an Apple M5 Max: 1,033 killed, 356
 survived, 62 unviable, 9 timed out, a score of 74.4%. The suite tape alone killed 644; the
 random, edge and holdout tapes killed 948, 829 and 1,008. The survivors are not reviewed yet.
+
+## Fresh inputs: test the port on calls its builder never chose
+
+A port's tapes come from generators its builder wrote, so they share the builder's blind
+spots. An independent audit of six ports found real bugs in two that matched every tape
+and had a reviewed mutation score of 100%, all where Python's own behaviour decides the
+answer: the 4,300-digit limit of `int()`, the Unicode database version, dict key order and
+the recursion limit. `fresh` checks a port where nobody tuned it.
+
+```sh
+pgchangeling fresh spec.py --out fresh.json -- ./adapter
+```
+
+- **A spec, not the tapes.** `spec.py` lists the original's public functions, written from
+  its documentation and the adapter protocol only: `FUNCTIONS = [Fn("pkg:fn",
+  params=["int|numstr"]), ...]`. A parameter's domain is one or more of `int`, `float`,
+  `bool`, `none`, `str`, `numstr` (text read as a number), `list`, `dict` and `any`. Where
+  the domain says too little (a version string, a graph), `gen=` gives a generator of
+  valid calls; `probes=` adds named edge cases of the library's own; `sweep=` says where
+  a character goes for the code point sweep. `examples/fresh/` has the specs for six ports.
+- **New seeds.** The random calls use a seed chosen at run time, printed with the report;
+  `--seed` repeats a run.
+- **The probe library** (`pgchangeling.probes`) runs on every parameter of every port:
+  strings of 4,300 and 4,301 digits (signed, padded, with `_`, in other scripts), big ints,
+  floats at their limits and signed zero, every Unicode decimal digit and every character
+  Python counts as space, case edge cases, control characters, dicts whose key order a
+  JavaScript object would change, lists nested past the recursion limit, empty and
+  negative values and a value of every type the parameter does not take.
+- **A code point sweep** of every text parameter, one code point per call: planes 0 to 3
+  and 14 by default (`--sweep full` for all), where every character assigned so far lives.
+- **Recorded in this Python**, the reference, with the recorder's rules. Each call starts
+  at the same shallow stack depth, in a thread with a large stack, so a recursion limit is
+  met as a user's call meets it. Run `fresh` under the Python the port's README names.
+- **Every disagreement** is grouped by function, input class (`random`, `probe:<name>`,
+  `sweep`) and kind, and gets a minimal reproducer: the input is shrunk while it still
+  disagrees the same way. The call is then recorded again in `--layouts` fresh processes
+  with other hash seeds and memory layouts. When the original disagrees with itself and the
+  port gives one of its answers, the group is explained.
+- **The gate.** `fresh` exits 0 only when every group is explained (by that check, or by a
+  person: `--explain accepted.json`, a list of `{fn, source, kind, sub, reason}`), the
+  agreement is at least `--min-agreement` (99.9%) and at least `--min-calls` (10,000)
+  calls ran. Agreement is printed with a Wilson 95% interval.
+
+**Unicode pinning.** A port that takes case mapping, normalisation, digits or whitespace
+from its own language (Rust std, Go's `unicode`, ICU in Node) follows that language's
+Unicode version, and its answers change with the toolchain that builds it. Generate every
+such table from the reference Python's `unicodedata`, never from the target's standard
+library or ICU, and name the reference Python and its Unicode version in the README. The
+build-time check:
+
+```sh
+pgchangeling unicode-check spec.py --expect-unicode 16.0.0 --readme README.md -- ./adapter
+```
+
+sweeps the code points through every text parameter, lists each one where the port
+differs with what the reference `unicodedata` says of it (a code point unassigned there
+but answered as a letter by the port means a newer table), and fails on any difference,
+on a reference Python with another Unicode version, and on a README that does not name it.
+
+**Exact mode.** `replay --exact` (and `fresh --exact`) compares the type and repr of every
+value, and the order of every dict's keys, instead of numbers within a tolerance: `1` is not
+`1.0`, `0.0` is not `-0.0`, and floats must agree to the last bit.
+
+**Faithful recording.** The recorder skips and counts a call whose arguments would not come
+back from JSON as the same types: a tuple (it would come back a list), a dict key that is
+not a string, a subclass such as an `IntEnum`. Before this, `intcomma((1, 2))` was recorded
+as `intcomma([[1, 2]])` with the result `"(1, 2)"`, which that call does not give.
+
+## Quality gates: blind review, API coverage, README check and the release gate
+
+A mutation score says the tapes catch most changes; it says nothing about the survivors a
+person then labels. The audit of six ports found two such labels wrong in one port: a
+mutant the port's own unit test kills, and one a compact JSON request kills, were both
+called equivalent. These four commands check the labels, the API and the README, and gate
+a release on all of them.
+
+**Blind review of survivors.**
+
+```sh
+pgchangeling review --src 'src/*.rs' --build "cargo build --release" \
+    --test "cargo test --release --lib" --spec qa/spec.toml --out review.json \
+    -- target/release/adapter
+```
+
+The review sees each survivor's place and change (from the manifest, and from
+`[[survivor]]` tables in `--spec`), never the reason written for it. For each one it
+builds the mutant on a copy of the tree, then:
+
+1. **probes** it with generated calls (one argument of a recorded call changed: numbers
+   moved and flipped, text emptied, doubled, padded and given non-ASCII digits, lists and
+   dicts emptied and reordered), answered by the unchanged port and the mutant. A
+   difference is a call the tapes lack: *killed by probe*.
+2. sends recorded calls in spellings the replay never uses: compact separators, raw
+   UTF-8, keys in another order. A difference there is *out of reach*: the port can be
+   told apart, but not by a replay.
+3. runs the port's own tests (`--test`). A failure is *killed by tests*.
+4. Otherwise the mutant is *equivalent*, as far as the review can tell.
+
+Only then are the reasons read, and each is marked as agreeing, refuted, unexplained (no
+reason) or stale (the mutant is not in the current source). A claim of equivalence is
+refuted by any of the three kills; a claim of "out of reach" is refuted by a probe. The
+command exits 1 on any refuted, unexplained or stale survivor, and reports the refutation
+rate of equivalence claims. "Out of reach" is its own label, never counted as equivalent,
+and the reviewed score counts neither as killed: killed / (killed + survived - equivalent
+by review).
+
+**API coverage.**
+
+```sh
+pgchangeling api --python python3.12 --module semver --src 'semver-ts/src/*.ts' \
+    --exclude semver-ts/src/adapter.ts --build "cd semver-ts && npx tsc -p ." \
+    --out api.json -- node semver-ts/dist/adapter.js
+```
+
+It lists the original's public names by importing it in the reference Python (`__all__`
+when there is one; the methods, properties and operator methods of public classes), reads
+the port's public names from its Rust, Go or TypeScript source (a trait such as
+`PartialOrd` counts as `__lt__`; `bump_major` meets `bumpMajor`), and marks each name
+ported, ported through the adapter only, or missing, with its tape calls. It prints one
+line for the README, for example "API coverage: 32 of 53 public callables of the original
+ported, 14 called by name on a tape; not ported: ...".
+
+It also finds answers the adapter computes without the port. For each port function a
+tape calls by name it builds the port with that function failing at its first line, and
+then with every public library function failing at once, and replays the function's calls.
+A recorded result that still matches in the first build while others fail means the
+adapter answers part of the calls without the function (flagged); one that still matches
+in the second was computed by the adapter alone (flagged). A function every call bypasses
+is reported, not flagged: the adapter reaches the library through another entry point.
+
+**README check.**
+
+```sh
+pgchangeling readme-check --api api.json
+```
+
+It compares the README's claims with the manifest, the tapes and the API report: install
+lines against the package's version, tape tables and "replaying N calls recorded" against
+the tapes, the reference Python and its Unicode version, the last mutation figures and
+"N mutants survive that a call could kill" against the manifest, "answers `unsupported`
+for a float, list or dict" against calls the tapes hold, names called not ported, names
+missing from the port that no line declares, functions the adapter partly computes that
+no line mentions, and the generated API line. Any finding exits 1.
+
+**Release gate and ledger.**
+
+```sh
+pgchangeling release-check --fresh-cmd "pgchangeling fresh spec.py -- ./adapter" --record
+pgchangeling ledger release 0.2.0
+pgchangeling ledger defect 0.2.0 "ordinal('1'*4301) answers 'th'; Python raises ValueError"
+pgchangeling ledger show */shadow/ledger.jsonl
+```
+
+`release-check` allows a release only when five stages pass: the manifest still matches
+the tapes; the fresh-input stage passes (`--fresh-cmd`, or its report in
+`shadow/fresh.json`; with neither it is required and missing); a blind review of the
+current source covers every survivor with none refuted, unexplained or stale
+(`shadow/review.json`); an API report of the current source is present
+(`shadow/api.json`); and the README check finds nothing. `--record` writes the verdict to
+`shadow/ledger.jsonl`. `ledger release` refuses a version the gate has not allowed
+(`--ungated` records a release made before the gate existed), `ledger defect` records a
+defect found after a release, and `ledger show` gives each port's record and the pipeline's
+rate of reliable ports (newest release gated, no defect since) with a Wilson 95% interval.
 
 ## Release testing
 
@@ -390,9 +557,15 @@ What the first two ports taught, from the notes kept while making them:
   files, clocks, network calls, or globals not named with `--state`. Record those as setup,
   or report them.
 - Only values that survive JSON are recorded. Calls with other values (objects, bytes,
-  NaN) are skipped and counted, so a high match rate on a tape with many skips means less.
+  NaN, and arguments whose type JSON would change, such as tuples) are skipped and
+  counted, so a high match rate on a tape with many skips means less. A tuple in a result
+  is still recorded as a list.
 - Errors are compared by exception type name only, not by message.
-- Floats compare with a relative tolerance of 1e-9 and an absolute tolerance of 1e-12.
+- Floats compare with a relative tolerance of 1e-9 and an absolute tolerance of 1e-12,
+  unless `--exact` is given.
+- `fresh` records each call as if it were made from a script's top level. Near the
+  recursion limit the original's answer depends on the caller's stack depth, so a port
+  that emulates the limit matches only that depth.
 - The recorder runs in Python, so the original must be Python. The port can be anything.
 - Mirror sends requests only to `http://127.0.0.1` and `http://localhost`. Its built-in
   normalization and correctness rules are tuned for OpenAI-style completion APIs.

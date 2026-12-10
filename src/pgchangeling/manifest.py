@@ -13,6 +13,7 @@ import datetime as _dt
 import hashlib
 import json
 import re
+from collections import Counter
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
@@ -145,7 +146,7 @@ def measure(root: Path, tapes: Sequence[Path], *, roles: Mapping[str, str] | Non
 
 def merge_coverage(reports: Mapping[str, Mapping[str, Any]],
                    old: Mapping[str, Any] | None = None) -> dict[str, Any]:
-    """The `coverage` field from per-tape coverage reports (keyed by role): what all the
+    """The `coverage` field from per-tape coverage reports (keyed by tape file): what all the
     tapes ran together, and each tape alone. A line counts as run when any tape ran it."""
     old = dict(old or {})
     first = next(iter(reports.values()))
@@ -166,23 +167,53 @@ def merge_coverage(reports: Mapping[str, Mapping[str, Any]],
         "tool": first["tool"],
         "scope": sorted({s for r in reports.values() for s in r.get("scope", [])}),
         "lines": [lt - lm, lt], "branches": [bt - bm, bt],
-        "by_tape": {role: {"lines": r["lines"], "branches": r["branches"]}
-                    for role, r in reports.items()},
+        "by_tape": {tape: {"lines": r["lines"], "branches": r["branches"]}
+                    for tape, r in reports.items()},
     }
     if "missed" in old:
         out["missed"] = old["missed"]  # a person's notes
     return out
 
 
+# what a mutate run writes; an old value of one of these is the old run's, never a note
+_RUN_KEYS = frozenset({"tool", "driven_by", "mutants", "killed", "survived", "unviable",
+                       "timeout", "equivalent", "equivalence", "score", "by_tape",
+                       "operators", "sampled", "survivors"})
+
+
+def _ident(s: Mapping[str, Any]) -> tuple[str, str, int | None]:
+    col = s.get("col")
+    return (s["where"], s["change"], col if isinstance(col, int) else None)
+
+
 def merge_mutation(new: Mapping[str, Any], old: Mapping[str, Any] | None = None
                    ) -> dict[str, Any]:
-    """`new` (a mutate report's `mutation`), keeping each survivor's `why` a person wrote."""
-    why = {(s["where"], s["change"]): s["why"] for s in (old or {}).get("survivors", [])
-           if "why" in s}
-    out = dict(new)
-    out["survivors"] = [{**s, **({"why": why[(s["where"], s["change"])]}
-                                 if (s["where"], s["change"]) in why else {})}
-                        for s in new.get("survivors", [])]
+    """`new` (a mutate report's `mutation`), keeping each survivor's `why` a person wrote
+    and any key a person added that a run never writes (a reviewed score, its rule).
+
+    A reason goes to the survivor of the same mutant: file, line, column and change. Two
+    mutants on one line with the same change differ only in their column, so an old entry
+    without a column is carried only when exactly one old and one new survivor have its
+    file, line and change; one it cannot place for certain is dropped, never guessed."""
+    olds = [s for s in (old or {}).get("survivors", []) if "why" in s]
+    news = list(new.get("survivors", []))
+    exact = {_ident(s): s["why"] for s in olds if _ident(s)[2] is not None}
+    loose: dict[tuple[str, str], list[str]] = {}
+    for s in olds:
+        if _ident(s)[2] is None:
+            loose.setdefault((s["where"], s["change"]), []).append(s["why"])
+    twins = Counter((s["where"], s["change"]) for s in news)
+    out = {**{k: v for k, v in (old or {}).items() if k not in new and k not in _RUN_KEYS},
+           **new}
+    merged = []
+    for s in news:
+        key = _ident(s)
+        why = exact.get(key) if key[2] is not None else None
+        place = (s["where"], s["change"])
+        if why is None and len(loose.get(place, [])) == 1 and twins[place] == 1:
+            why = loose[place][0]
+        merged.append({**s, **({"why": why} if why is not None else {})})
+    out["survivors"] = merged
     return out
 
 
@@ -236,9 +267,14 @@ def check(path: Path, root: Path, *, command: Sequence[str] | None = None,
     doc = load(path)
     problems = validate(doc)
     for t in doc.get("tapes", []) if isinstance(doc.get("tapes"), list) else []:
-        if not isinstance(t, dict) or "file" not in t:
-            continue
+        if not isinstance(t, dict) or not isinstance(t.get("file"), str):
+            continue  # validate() has already said what is wrong with it
         full = root / t["file"]
+        try:
+            full.resolve().relative_to(root.resolve())
+        except ValueError:
+            problems.append(f"{t['file']}: outside the port's tree")
+            continue
         if not full.exists():
             problems.append(f"{t['file']}: the tape is missing")
             continue
