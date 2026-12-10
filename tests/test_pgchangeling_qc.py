@@ -852,3 +852,24 @@ def test_resolve_and_claims_use_the_column_when_the_manifest_has_it(tmp_path: Pa
          "verdict": "equivalent", "evidence": ""}]}
     stands = [r["stands"] for r in rv.join(report, claims)["survivors"]]
     assert stands == ["agrees", "agrees"]
+
+
+def test_review_skips_the_ledger_and_runs_spec_functions_in_parallel(tmp_path: Path) -> None:
+    """Two failures on inflection 0.2.2 (2026-12-10): the default tape glob read
+    shadow/ledger.jsonl as a tape, and `--functions` with `-j 2` crashed the workers, which
+    could not unpickle the spec module loaded from its file."""
+    root, m = _wide_port(tmp_path)
+    (root / "shadow" / "ledger.jsonl").write_text(
+        '{"version": "0.1.0", "verdict": "allowed", "stages": {}}\n')
+    (tmp_path / "spec.py").write_text(
+        "from pgchangeling.fresh import Fn\nFUNCTIONS = [Fn('m:shout', params=['str'])]\n")
+    out = tmp_path / "review.json"
+    res = CliRunner().invoke(app, [
+        "review", "--root", str(root), "--src", "port.py", "--build", f"{sys.executable} -c pass",
+        "--survivor", "{}={}".format(*m["unrecorded"]),
+        "--survivor", "{}={}".format(*m["equivalent"]),
+        "--functions", str(tmp_path / "spec.py"), "-j", "2",
+        "--generated", "400", "--out", str(out), "--", sys.executable, "port.py"])
+    assert out.is_file(), res.output
+    verdicts = sorted(s["verdict"] for s in json.loads(out.read_text())["survivors"])
+    assert verdicts == ["equivalent", "killed by probe"]

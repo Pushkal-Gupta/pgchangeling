@@ -49,7 +49,7 @@ from collections import Counter
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from concurrent.futures import ProcessPoolExecutor
 from contextlib import suppress
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -819,7 +819,10 @@ def review(rp: ReviewPlan, survivors: Sequence[Sequence[Any]], *, jobs: int = 1,
                     progress(v)
         else:
             with ProcessPoolExecutor(max_workers=jobs, initializer=_start_worker,
-                                     initargs=(rp, tmp, probe_list, base)) as pool:
+                                     # the probes are already made: a worker needs no
+                                     # spec functions, whose module cannot be pickled
+                                     initargs=(replace(rp, functions=[]), tmp, probe_list,
+                                               base)) as pool:
                 for v in pool.map(_in_worker, survivors):
                     verdicts.append(v)
                     if progress:

@@ -34,8 +34,14 @@ def _pairs(items: list[str], what: str) -> dict[str, str]:
     return out
 
 
+# Files under shadow/ that are not tapes: the release ledger (`release-check --record`).
+NOT_TAPES = frozenset({"ledger.jsonl"})
+
+
 def _tapes(root: Path, tape: list[str]) -> list[Path]:
     found = [Path(p) for p in _globs(root, tape or ["shadow/*.jsonl"])]
+    if not tape:  # the default glob; a tape named on purpose is always read
+        found = [p for p in found if p.name not in NOT_TAPES]
     if not found:
         raise typer.BadParameter(f"no tapes found under {root}")
     return found
