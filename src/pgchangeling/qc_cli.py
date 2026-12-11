@@ -147,7 +147,8 @@ def register(app: typer.Typer) -> None:
                                                        "to ask about names and for knockouts"),
         root: Path = typer.Option(Path("."), help="The port's tree"),
         python: str = typer.Option(sys.executable, help="The reference Python, with the "
-                                                        "original installed"),
+                                                        "original installed",
+                                   show_default="the Python running this command"),
         module: list[str] = typer.Option(..., help="An original module to list (repeatable)"),
         path: list[str] = typer.Option([], help="A directory to put on PYTHONPATH"),
         src: list[str] = typer.Option(..., help="The port's library source, globs relative "
